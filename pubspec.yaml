@@ -1,0 +1,73 @@
+name: tawfeeri
+description: "توفيري | TAWFEERI — offline food budget, meal planning and home inventory assistant."
+publish_to: "none"
+version: 1.0.0+1
+
+environment:
+  sdk: ">=3.3.0 <4.0.0"
+  flutter: ">=3.22.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  intl: ^0.20.2
+  flutter_riverpod: ^2.5.1
+  go_router: ^14.2.0
+  sqflite: ^2.3.3
+  path: ^1.9.0
+  path_provider: ^2.1.3
+  shared_preferences: ^2.2.3
+  flutter_local_notifications: ^17.2.1
+  timezone: ^0.9.4
+  flutter_timezone: ^2.1.0
+  workmanager: ^0.5.2
+  image_picker: ^1.1.2
+  google_mlkit_text_recognition: ^0.13.0
+  fl_chart: ^0.68.0
+  share_plus: ^9.0.0
+  file_picker: ^8.0.6
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+  sqflite_common_ffi: ^2.3.3
+
+flutter:
+  uses-material-design: true
+  generate: true
+  assets:
+    - assets/logo_mark_gold.png
+    - assets/splash_mark.png
+    - assets/categories.json
+    - assets/products.json
+    - assets/recipes.json
+  fonts:
+    - family: IBMPlexSansArabic
+      fonts:
+        - asset: assets/IBMPlexSansArabic-Light.ttf
+          weight: 300
+        - asset: assets/IBMPlexSansArabic-Regular.ttf
+          weight: 400
+        - asset: assets/IBMPlexSansArabic-Medium.ttf
+          weight: 500
+        - asset: assets/IBMPlexSansArabic-SemiBold.ttf
+          weight: 600
+        - asset: assets/IBMPlexSansArabic-Bold.ttf
+          weight: 700
+    - family: Montserrat
+      fonts:
+        - asset: assets/Montserrat-Light.ttf
+          weight: 300
+        - asset: assets/Montserrat-Regular.ttf
+          weight: 400
+        - asset: assets/Montserrat-Medium.ttf
+          weight: 500
+        - asset: assets/Montserrat-SemiBold.ttf
+          weight: 600
+        - asset: assets/Montserrat-Bold.ttf
+          weight: 700
+        - asset: assets/Montserrat-ExtraBold.ttf
+          weight: 800
