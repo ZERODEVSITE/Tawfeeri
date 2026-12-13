@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:tawfeeri/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -16,19 +18,26 @@ class SplashScreen extends ConsumerStatefulWidget {
 
 class _SplashScreenState extends ConsumerState<SplashScreen> with SingleTickerProviderStateMixin {
   late final AnimationController _ctrl;
-  late final Animation<double> _fade;
+  bool _navigated = false;
+
+  // Logo aspect (assets/splash_mark.png is 512x309) and the y-fraction that
+  // separates the two leaves (top) from the bowl (bottom).
+  static const double _logoW = 250;
+  static const double _logoH = _logoW * 309 / 512;
+  static const double _split = 0.28;
 
   @override
   void initState() {
     super.initState();
-    _ctrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 700));
-    _fade = CurvedAnimation(parent: _ctrl, curve: Curves.easeOut);
-    _ctrl.forward();
-    Future.delayed(const Duration(milliseconds: 1100), _navigate);
+    _ctrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 3000));
+    _ctrl.forward().whenComplete(() {
+      Future.delayed(const Duration(milliseconds: 350), _navigate);
+    });
   }
 
   void _navigate() {
-    if (!mounted) return;
+    if (!mounted || _navigated) return;
+    _navigated = true;
     final done = ref.read(settingsControllerProvider).onboardingDone;
     context.go(done ? '/home' : '/onboarding');
   }
@@ -39,59 +48,266 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with SingleTickerPr
     super.dispose();
   }
 
+  double _t(double begin, double end, [Curve curve = Curves.easeOut]) =>
+      Interval(begin, end, curve: curve).transform(_ctrl.value);
+
+  Widget _band(double l, double t, double r, double b) => ClipRect(
+        clipper: _BandClipper(l, t, r, b),
+        child: Image.asset('assets/splash_mark.png', width: _logoW, height: _logoH, fit: BoxFit.contain),
+      );
+
+  Widget _leaf({required bool left, required double p}) {
+    final dir = left ? -1.0 : 1.0;
+    final opacity = (p * 3).clamp(0.0, 1.0);
+    return Opacity(
+      opacity: opacity,
+      child: Transform.translate(
+        offset: Offset(0, -(1 - p) * 34),
+        child: Transform.rotate(
+          angle: dir * (1 - p) * 0.9,
+          alignment: Alignment(dir * 0.16, -0.5),
+          child: Transform.scale(
+            scale: p,
+            alignment: Alignment(dir * 0.16, -0.5),
+            child: _band(left ? 0 : 0.5, 0, left ? 0.5 : 1, _split),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _logo() {
+    final bowlP = _t(0.10, 0.48, Curves.easeOutCubic);
+    final leafL = _t(0.40, 0.72, Curves.elasticOut);
+    final leafR = _t(0.48, 0.80, Curves.elasticOut);
+    final sweep = _t(0.74, 0.98, Curves.easeInOut);
+    final settle = _t(0.60, 0.80, Curves.easeOutBack);
+
+    final stack = SizedBox(
+      width: _logoW,
+      height: _logoH,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          // Bowl: wipes up from the bottom while scaling in.
+          Opacity(
+            opacity: bowlP.clamp(0.0, 1.0),
+            child: Transform.scale(
+              scale: 0.86 + 0.14 * bowlP,
+              child: _bandWipe(bowlP),
+            ),
+          ),
+          _leaf(left: true, p: leafL),
+          _leaf(left: false, p: leafR),
+        ],
+      ),
+    );
+
+    // Gold light sweep across the finished mark.
+    final shimmer = ShaderMask(
+      blendMode: BlendMode.srcATop,
+      shaderCallback: (rect) {
+        final c = (-0.3 + 1.6 * sweep);
+        double st(double v) => v.clamp(0.0, 1.0);
+        return LinearGradient(
+          begin: const Alignment(-1, -0.4),
+          end: const Alignment(1, 0.4),
+          colors: [
+            Colors.white.withValues(alpha: 0),
+            Colors.white.withValues(alpha: sweep > 0 && sweep < 1 ? 0.85 : 0),
+            Colors.white.withValues(alpha: 0),
+          ],
+          stops: [st(c - 0.14), st(c), st(c + 0.14)],
+        ).createShader(rect);
+      },
+      child: stack,
+    );
+
+    return Transform.scale(scale: 0.94 + 0.06 * settle.clamp(0.0, 1.2), child: shimmer);
+  }
+
+  Widget _bandWipe(double p) {
+    final top = 1 - (1 - _split) * p;
+    return _band(0, top, 1, 1);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppL10n.of(context);
     return Scaffold(
       backgroundColor: Tk.bgDeep,
-      body: AppBackdropAlways(
-        child: SafeArea(
-        child: FadeTransition(
-          opacity: _fade,
-          child: Column(
-            children: [
-              const Spacer(),
-              Container(
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  boxShadow: [BoxShadow(color: Tk.mint.withValues(alpha: 0.30), blurRadius: 60, spreadRadius: 6)],
-                ),
-                child: Image.asset('assets/splash_mark.png', width: 120, height: 120),
-              ),
-              const SizedBox(height: Tk.s20),
-              Text(
-                l10n.appTitle,
-                style: context.tt.headlineMedium?.copyWith(color: Colors.white, fontWeight: FontWeight.w700),
-              ),
-              const SizedBox(height: Tk.s8),
-              Text(
-                l10n.appTagline,
-                style: context.tt.bodyMedium?.copyWith(color: Tk.gold),
-              ),
-              const Spacer(),
-              Padding(
-                padding: const EdgeInsets.only(bottom: Tk.s24),
-                child: Column(
+      body: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: _navigate,
+        child: AppBackdropAlways(
+          child: SafeArea(
+            child: AnimatedBuilder(
+              animation: _ctrl,
+              builder: (context, _) {
+                final titleP = _t(0.62, 0.86);
+                final tagP = _t(0.76, 0.96);
+                final footP = _t(0.86, 1.0);
+                final glow = _t(0.30, 0.85, Curves.easeOut);
+                return Stack(
                   children: [
-                    Text(
-                      l10n.poweredBy,
-                      style: context.tt.labelMedium?.copyWith(color: Colors.white70),
+                    Align(
+                      alignment: Alignment.center,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          SizedBox(
+                            width: 320,
+                            height: 260,
+                            child: Stack(
+                              alignment: Alignment.center,
+                              clipBehavior: Clip.none,
+                              children: [
+                                // Mint halo that blooms as the mark forms.
+                                Container(
+                                  width: 300,
+                                  height: 300,
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    gradient: RadialGradient(colors: [
+                                      Tk.mint.withValues(alpha: 0.22 * glow),
+                                      Tk.mint.withValues(alpha: 0),
+                                    ]),
+                                  ),
+                                ),
+                                // Converging sparks + shockwave ring.
+                                Positioned.fill(
+                                  child: CustomPaint(painter: _FormPainter(_ctrl.value)),
+                                ),
+                                _logo(),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(height: Tk.s20),
+                          Opacity(
+                            opacity: titleP,
+                            child: Transform.translate(
+                              offset: Offset(0, (1 - titleP) * 18),
+                              child: Text(
+                                l10n.appTitle,
+                                style: context.tt.headlineMedium?.copyWith(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.w800,
+                                  letterSpacing: (1 - titleP) * 6,
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: Tk.s8),
+                          Opacity(
+                            opacity: tagP,
+                            child: Transform.translate(
+                              offset: Offset(0, (1 - tagP) * 12),
+                              child: Text(l10n.appTagline, style: context.tt.bodyMedium?.copyWith(color: Tk.gold)),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                    const SizedBox(height: 4),
-                    Text(
-                      l10n.offlineBadge,
-                      style: context.tt.labelSmall?.copyWith(color: Tk.mint),
+                    Align(
+                      alignment: Alignment.bottomCenter,
+                      child: Opacity(
+                        opacity: footP,
+                        child: Padding(
+                          padding: const EdgeInsets.only(bottom: Tk.s24),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(l10n.poweredBy, style: context.tt.labelMedium?.copyWith(color: Colors.white70)),
+                              const SizedBox(height: 4),
+                              Text(l10n.offlineBadge, style: context.tt.labelSmall?.copyWith(color: Tk.mint)),
+                            ],
+                          ),
+                        ),
+                      ),
                     ),
                   ],
-                ),
-              ),
-            ],
+                );
+              },
+            ),
           ),
-        ),
         ),
       ),
     );
   }
+}
+
+/// Clips a child to a rectangle given as fractions of its size.
+class _BandClipper extends CustomClipper<Rect> {
+  const _BandClipper(this.l, this.t, this.r, this.b);
+  final double l, t, r, b;
+
+  @override
+  Rect getClip(Size size) => Rect.fromLTRB(size.width * l, size.height * t, size.width * r, size.height * b);
+
+  @override
+  bool shouldReclip(covariant _BandClipper old) => old.l != l || old.t != t || old.r != r || old.b != b;
+}
+
+/// Mint/gold sparks that fly in and converge on the logo, plus a ring pulse
+/// when the mark locks together.
+class _FormPainter extends CustomPainter {
+  _FormPainter(this.t);
+  final double t; // 0..1 overall progress
+
+  static final List<_Spark> _sparks = () {
+    final rnd = math.Random(11);
+    return List.generate(46, (i) {
+      return _Spark(
+        angle: rnd.nextDouble() * math.pi * 2,
+        dist: 150 + rnd.nextDouble() * 190,
+        delay: rnd.nextDouble() * 0.22,
+        size: 1.6 + rnd.nextDouble() * 2.8,
+        gold: rnd.nextBool(),
+      );
+    });
+  }();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final c = size.center(Offset.zero);
+
+    for (final s in _sparks) {
+      final start = 0.02 + s.delay;
+      final end = start + 0.42;
+      final p = ((t - start) / (end - start)).clamp(0.0, 1.0);
+      if (p <= 0 || p >= 1) continue;
+      final e = Curves.easeInCubic.transform(p);
+      final r = s.dist * (1 - e);
+      final pos = c + Offset(math.cos(s.angle), math.sin(s.angle)) * r;
+      final alpha = (math.sin(p * math.pi)).clamp(0.0, 1.0);
+      final col = (s.gold ? Tk.gold : Tk.mint).withValues(alpha: alpha);
+      canvas.drawCircle(pos, s.size * 2.4, Paint()..color = col.withValues(alpha: alpha * 0.25));
+      canvas.drawCircle(pos, s.size, Paint()..color = col);
+    }
+
+    // Shockwave ring when the leaves land.
+    final rp = ((t - 0.52) / 0.34).clamp(0.0, 1.0);
+    if (rp > 0 && rp < 1) {
+      final e = Curves.easeOutCubic.transform(rp);
+      canvas.drawCircle(
+        c,
+        50 + 150 * e,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 3 * (1 - e) + 0.5
+          ..color = Tk.mint.withValues(alpha: 0.65 * (1 - e)),
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _FormPainter old) => old.t != t;
+}
+
+class _Spark {
+  const _Spark({required this.angle, required this.dist, required this.delay, required this.size, required this.gold});
+  final double angle, dist, delay, size;
+  final bool gold;
 }
 
 class OnboardingScreen extends ConsumerStatefulWidget {
