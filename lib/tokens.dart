@@ -9,9 +9,18 @@ class Tk {
   static const fresh = Color(0xFF2FA866);
   static const gold = Color(0xFFD6B062); // logo gold
   static const bgLight = Color(0xFFF7F8F5);
-  static const bgDark = Color(0xFF101713);
+  static const bgDark = Color(0xFF07140F);
   static const surfaceLight = Color(0xFFFFFFFF);
-  static const surfaceDark = Color(0xFF1B2520);
+  static const surfaceDark = Color(0xFF0F211A);
+
+  // Glass-dark dashboard palette (mint / teal glow).
+  static const mint = Color(0xFF2EE6B6);
+  static const mintSoft = Color(0xFF1FB892);
+  static const teal = Color(0xFF14B8C4);
+  static const bgDeep = Color(0xFF020B08);
+  static const bgGlow = Color(0xFF0C3A2D);
+  static const glassFill = Color(0xFF10261E);
+  static const glassEdge = Color(0xFF1F5C4A);
   static const success = Color(0xFF2E9E5B);
   static const warning = Color(0xFFE0A21B);
   static const error = Color(0xFFD8473F);

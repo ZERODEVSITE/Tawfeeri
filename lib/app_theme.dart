@@ -15,14 +15,14 @@ class AppTheme {
   static ThemeData _build(Brightness b, Locale l) {
     final isDark = b == Brightness.dark;
     final scheme = ColorScheme.fromSeed(seedColor: Tk.forest, brightness: b).copyWith(
-      primary: isDark ? Tk.fresh : Tk.forest,
-      onPrimary: isDark ? const Color(0xFF04210F) : Colors.white,
+      primary: isDark ? Tk.mint : Tk.forest,
+      onPrimary: isDark ? const Color(0xFF03211A) : Colors.white,
       secondary: Tk.fresh,
       tertiary: Tk.gold,
       surface: isDark ? Tk.surfaceDark : Tk.surfaceLight,
-      onSurface: isDark ? const Color(0xFFE8EFEA) : const Color(0xFF16201A),
+      onSurface: isDark ? const Color(0xFFEAF5F0) : const Color(0xFF16201A),
       error: isDark ? const Color(0xFFF07A72) : Tk.error,
-      outlineVariant: isDark ? const Color(0xFF2A3731) : const Color(0xFFE3E7DF),
+      outlineVariant: isDark ? const Color(0xFF1C4A3B) : const Color(0xFFE3E7DF),
     );
     final sem = isDark ? SemanticColors.dark : SemanticColors.light;
     final font = fontFor(l);
@@ -41,7 +41,7 @@ class AppTheme {
       ),
       cardTheme: CardThemeData(
         color: scheme.surface, elevation: 0, margin: EdgeInsets.zero,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Tk.r20), side: BorderSide(color: sem.softBorder)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Tk.r28), side: BorderSide(color: sem.softBorder)),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true, fillColor: scheme.surface,
@@ -65,8 +65,15 @@ class AppTheme {
         ),
       ),
       navigationBarTheme: NavigationBarThemeData(
-        backgroundColor: scheme.surface, indicatorColor: scheme.primary.withValues(alpha: 0.14), height: 68,
-        labelTextStyle: WidgetStatePropertyAll(TextStyle(fontFamily: font, fontSize: 11.5, fontWeight: FontWeight.w500)),
+        backgroundColor: isDark ? const Color(0xFF081811) : scheme.surface, surfaceTintColor: Colors.transparent,
+        indicatorColor: scheme.primary.withValues(alpha: isDark ? 0.18 : 0.14), height: 72,
+        labelTextStyle: WidgetStateProperty.resolveWith((st) => TextStyle(
+          fontFamily: font, fontSize: 11.5,
+          fontWeight: st.contains(WidgetState.selected) ? FontWeight.w700 : FontWeight.w500,
+          color: st.contains(WidgetState.selected) ? scheme.primary : sem.mutedText,
+        )),
+        iconTheme: WidgetStateProperty.resolveWith((st) =>
+            IconThemeData(color: st.contains(WidgetState.selected) ? scheme.primary : sem.mutedText)),
       ),
       dialogTheme: DialogThemeData(
         backgroundColor: scheme.surface,

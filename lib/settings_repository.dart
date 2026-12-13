@@ -4,7 +4,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 class AppSettings {
   const AppSettings({
     this.localeCode = 'ar',
-    this.themeMode = ThemeMode.system,
+    this.userName = '',
+    this.themeMode = ThemeMode.dark,
     this.onboardingDone = false,
     this.currencyCode = 'EGP',
     this.notifMealPlan = true,
@@ -15,6 +16,7 @@ class AppSettings {
   });
 
   final String localeCode;
+  final String userName;
   final ThemeMode themeMode;
   final bool onboardingDone;
   final String currencyCode;
@@ -28,6 +30,7 @@ class AppSettings {
 
   AppSettings copyWith({
     String? localeCode,
+    String? userName,
     ThemeMode? themeMode,
     bool? onboardingDone,
     String? currencyCode,
@@ -39,6 +42,7 @@ class AppSettings {
   }) =>
       AppSettings(
         localeCode: localeCode ?? this.localeCode,
+        userName: userName ?? this.userName,
         themeMode: themeMode ?? this.themeMode,
         onboardingDone: onboardingDone ?? this.onboardingDone,
         currencyCode: currencyCode ?? this.currencyCode,
@@ -52,6 +56,7 @@ class AppSettings {
 
 class SettingsRepository {
   static const _kLocale = 'locale_code';
+  static const _kUserName = 'user_name';
   static const _kTheme = 'theme_mode';
   static const _kOnboarding = 'onboarding_done';
   static const _kCurrency = 'currency_code';
@@ -63,7 +68,7 @@ class SettingsRepository {
 
   Future<AppSettings> load() async {
     final sp = await SharedPreferences.getInstance();
-    final themeStr = sp.getString(_kTheme) ?? 'system';
+    final themeStr = sp.getString(_kTheme) ?? 'dark';
     final theme = switch (themeStr) {
       'light' => ThemeMode.light,
       'dark' => ThemeMode.dark,
@@ -71,6 +76,7 @@ class SettingsRepository {
     };
     return AppSettings(
       localeCode: sp.getString(_kLocale) ?? 'ar',
+      userName: sp.getString(_kUserName) ?? '',
       themeMode: theme,
       onboardingDone: sp.getBool(_kOnboarding) ?? false,
       currencyCode: sp.getString(_kCurrency) ?? 'EGP',
@@ -85,6 +91,7 @@ class SettingsRepository {
   Future<void> save(AppSettings s) async {
     final sp = await SharedPreferences.getInstance();
     await sp.setString(_kLocale, s.localeCode);
+    await sp.setString(_kUserName, s.userName);
     await sp.setString(
       _kTheme,
       switch (s.themeMode) {

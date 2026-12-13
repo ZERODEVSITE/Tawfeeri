@@ -10,6 +10,7 @@ import 'package:tawfeeri/meals_screen.dart';
 import 'package:tawfeeri/recipes_screens.dart';
 import 'package:tawfeeri/shopping_screen.dart';
 import 'package:tawfeeri/splash_onboarding_screens.dart';
+import 'package:tawfeeri/tokens.dart';
 
 final appRouter = GoRouter(
   initialLocation: '/splash',
@@ -53,7 +54,9 @@ class _AppShell extends StatelessWidget {
     final l10n = AppL10n.of(context);
     return Scaffold(
       body: shell,
-      bottomNavigationBar: NavigationBar(
+      bottomNavigationBar: DecoratedBox(
+        decoration: BoxDecoration(border: Border(top: BorderSide(color: Theme.of(context).extension<SemanticColors>()!.softBorder))),
+        child: NavigationBar(
         selectedIndex: shell.currentIndex,
         onDestinationSelected: (i) => shell.goBranch(i, initialLocation: i == shell.currentIndex),
         destinations: [
@@ -63,6 +66,7 @@ class _AppShell extends StatelessWidget {
           NavigationDestination(icon: const Icon(LucideIcons.package), label: l10n.navInventory),
           NavigationDestination(icon: const Icon(LucideIcons.user), label: l10n.navAccount),
         ],
+      ),
       ),
     );
   }

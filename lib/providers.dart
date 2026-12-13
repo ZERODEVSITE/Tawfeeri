@@ -37,6 +37,11 @@ class SettingsController extends StateNotifier<AppSettings> {
     await _repo.save(state);
   }
 
+  Future<void> setUserName(String name) async {
+    state = state.copyWith(userName: name.trim());
+    await _repo.save(state);
+  }
+
   Future<void> completeOnboarding() async {
     state = state.copyWith(onboardingDone: true);
     await _repo.save(state);
