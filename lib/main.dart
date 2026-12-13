@@ -1,0 +1,58 @@
+import 'package:flutter/material.dart';
+import 'package:tawfeeri/app_localizations.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:tawfeeri/providers.dart';
+import 'package:tawfeeri/app_database.dart';
+import 'package:tawfeeri/app_theme.dart';
+import 'package:tawfeeri/settings_repository.dart';
+import 'package:tawfeeri/notification_service.dart';
+import 'package:tawfeeri/app_router.dart';
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  final db = await AppDatabase.instance();
+  final settingsRepo = SettingsRepository();
+  final initialSettings = await settingsRepo.load();
+
+  await NotificationService.instance.init();
+  await NotificationService.instance.registerBackgroundChecks();
+
+  runApp(
+    ProviderScope(
+      overrides: [
+        databaseProvider.overrideWithValue(db),
+        settingsControllerProvider.overrideWith((_) => SettingsController(settingsRepo, initialSettings)),
+      ],
+      child: const TawfeeriApp(),
+    ),
+  );
+}
+
+class TawfeeriApp extends ConsumerWidget {
+  const TawfeeriApp({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final settings = ref.watch(settingsControllerProvider);
+    final locale = settings.locale;
+
+    return MaterialApp.router(
+      debugShowCheckedModeBanner: false,
+      onGenerateTitle: (ctx) => AppL10n.of(ctx).appTitle,
+      locale: locale,
+      supportedLocales: const [Locale('ar'), Locale('en')],
+      localizationsDelegates: const [
+        AppL10n.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      theme: AppTheme.light(locale),
+      darkTheme: AppTheme.dark(locale),
+      themeMode: settings.themeMode,
+      routerConfig: appRouter,
+    );
+  }
+}
