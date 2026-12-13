@@ -532,7 +532,7 @@ class _StockRow extends StatelessWidget {
               style: context.tt.labelSmall?.copyWith(color: color)),
           if (showBar) ...[
             const SizedBox(height: 5),
-            GlowBar(value: (item.quantity / (th! * 2)).clamp(0.05, 1.0), color: color, height: 6),
+            GlowBar(value: (item.quantity / (th * 2)).clamp(0.05, 1.0), color: color, height: 6),
           ],
         ],
       ),
