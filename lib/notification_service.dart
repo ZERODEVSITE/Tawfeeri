@@ -1,62 +1,13 @@
 import 'dart:io';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
-import 'package:flutter_timezone/flutter_timezone.dart';
-import 'package:timezone/data/latest_all.dart' as tz;
-import 'package:timezone/timezone.dart' as tz;
-import 'package:workmanager/workmanager.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tawfeeri/app_database.dart';
 import 'package:tawfeeri/budget_repository.dart';
 import 'package:tawfeeri/inventory_repository.dart';
 import 'package:tawfeeri/notification_repository.dart';
 import 'package:tawfeeri/settings_repository.dart';
 
-const kBackgroundDailyCheckTask = 'tawfeeri_daily_check';
-
-@pragma('vm:entry-point')
-void callbackDispatcher() {
-  Workmanager().executeTask((task, inputData) async {
-    if (task == kBackgroundDailyCheckTask) {
-      try {
-        final db = await AppDatabase.instance();
-        final settings = await SettingsRepository().load();
-        final invRepo = InventoryRepository(db);
-        final budgetRepo = BudgetRepository(db);
-        final notifRepo = NotificationRepository(db);
-        final isAr = settings.localeCode == 'ar';
-
-        if (settings.notifExpiry) {
-          final items = await invRepo.getAll();
-          final expiring = items.where((i) => i.isExpiringSoon()).toList();
-          if (expiring.isNotEmpty) {
-            await notifRepo.add(
-              type: 'expiry',
-              title: isAr ? 'تنبيه صلاحية المنتجات' : 'Product Expiry Alert',
-              body: isAr
-                  ? 'يوجد ${expiring.length} منتجات قاربت على انتهاء الصلاحية.'
-                  : '${expiring.length} items are expiring soon.',
-            );
-          }
-        }
-
-        if (settings.notifBudget) {
-          final summary = await budgetRepo.getSummary();
-          if (summary.isExceeded) {
-            await notifRepo.add(
-              type: 'budget',
-              title: isAr ? 'تجاوز الميزانية' : 'Budget Exceeded',
-              body: isAr
-                  ? 'لقد تجاوزت ميزانية الطعام المحددة لهذه الفترة.'
-                  : 'You have exceeded your active food budget.',
-            );
-          }
-        }
-      } catch (_) {
-        // Respect OS background constraints without crashing
-      }
-    }
-    return Future.value(true);
-  });
-}
+const _kLastCheckKey = 'last_alert_check';
 
 class NotificationService {
   NotificationService._();
@@ -67,17 +18,8 @@ class NotificationService {
 
   Future<void> init() async {
     if (_initialized) return;
-    tz.initializeTimeZones();
-    try {
-      final tzName = await FlutterTimezone.getLocalTimezone();
-      tz.setLocalLocation(tz.getLocation(tzName));
-    } catch (_) {
-      tz.setLocalLocation(tz.UTC);
-    }
-
     const androidInit = AndroidInitializationSettings('@mipmap/ic_launcher');
-    const initSettings = InitializationSettings(android: androidInit);
-    await _plugin.initialize(initSettings);
+    await _plugin.initialize(const InitializationSettings(android: androidInit));
     _initialized = true;
   }
 
@@ -102,18 +44,45 @@ class NotificationService {
     await _plugin.show(id, title, body, details);
   }
 
-  Future<void> registerBackgroundChecks() async {
-    if (!Platform.isAndroid) return;
+  /// Runs the expiry / budget checks at most once per day when the app opens.
+  /// Alerts are stored in the notifications table and shown as a system notification.
+  Future<void> runDailyChecks(AppDatabase db) async {
     try {
-      await Workmanager().initialize(callbackDispatcher, isInDebugMode: false);
-      await Workmanager().registerPeriodicTask(
-        'tawfeeri_daily_check_unique',
-        kBackgroundDailyCheckTask,
-        frequency: const Duration(hours: 12),
-        existingWorkPolicy: ExistingWorkPolicy.keep,
-      );
+      final prefs = await SharedPreferences.getInstance();
+      final today = DateTime.now().toIso8601String().substring(0, 10);
+      if (prefs.getString(_kLastCheckKey) == today) return;
+      await prefs.setString(_kLastCheckKey, today);
+
+      final settings = await SettingsRepository().load();
+      final isAr = settings.localeCode == 'ar';
+      final notifRepo = NotificationRepository(db);
+
+      if (settings.notifExpiry) {
+        final items = await InventoryRepository(db).getAll();
+        final expiring = items.where((i) => i.isExpiringSoon()).length;
+        if (expiring > 0) {
+          final title = isAr ? 'تنبيه صلاحية المنتجات' : 'Product Expiry Alert';
+          final body = isAr
+              ? 'يوجد $expiring منتجات قاربت على انتهاء الصلاحية.'
+              : '$expiring items are expiring soon.';
+          await notifRepo.add(type: 'expiry', title: title, body: body);
+          await showInstant(id: 1, title: title, body: body);
+        }
+      }
+
+      if (settings.notifBudget) {
+        final summary = await BudgetRepository(db).getSummary();
+        if (summary.isExceeded) {
+          final title = isAr ? 'تجاوز الميزانية' : 'Budget Exceeded';
+          final body = isAr
+              ? 'لقد تجاوزت ميزانية الطعام المحددة لهذه الفترة.'
+              : 'You have exceeded your active food budget.';
+          await notifRepo.add(type: 'budget', title: title, body: body);
+          await showInstant(id: 2, title: title, body: body);
+        }
+      }
     } catch (_) {
-      // Safe fallback if background registration is restricted by OS
+      // Alerts are best-effort and must never block app start.
     }
   }
 }

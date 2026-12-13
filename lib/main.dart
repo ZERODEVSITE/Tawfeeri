@@ -17,7 +17,8 @@ Future<void> main() async {
   final initialSettings = await settingsRepo.load();
 
   await NotificationService.instance.init();
-  await NotificationService.instance.registerBackgroundChecks();
+  await NotificationService.instance.requestPermissionIfNeeded();
+  await NotificationService.instance.runDailyChecks(db);
 
   runApp(
     ProviderScope(
