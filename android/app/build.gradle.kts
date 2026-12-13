@@ -33,6 +33,10 @@ android {
             // Signed with the debug key so the CI APK installs directly.
             // Replace with a real signing config before publishing to a store.
             signingConfig = signingConfigs.getByName("debug")
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+            )
         }
     }
 }
