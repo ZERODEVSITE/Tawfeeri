@@ -1,0 +1,79 @@
+[
+  {
+    "code": "grains",
+    "name_ar": "حبوب وأرز ومكرونة",
+    "name_en": "Grains, Rice & Pasta",
+    "kind": "product",
+    "icon": "wheat"
+  },
+  {
+    "code": "legumes",
+    "name_ar": "بقوليات",
+    "name_en": "Legumes",
+    "kind": "product",
+    "icon": "bean"
+  },
+  {
+    "code": "vegetables",
+    "name_ar": "خضروات",
+    "name_en": "Vegetables",
+    "kind": "product",
+    "icon": "carrot"
+  },
+  {
+    "code": "fruits",
+    "name_ar": "فواكه",
+    "name_en": "Fruits",
+    "kind": "product",
+    "icon": "apple"
+  },
+  {
+    "code": "meat",
+    "name_ar": "لحوم ودواجن وأسماك",
+    "name_en": "Meat, Poultry & Fish",
+    "kind": "product",
+    "icon": "beef"
+  },
+  {
+    "code": "dairy",
+    "name_ar": "ألبان وأجبان وبيض",
+    "name_en": "Dairy & Eggs",
+    "kind": "product",
+    "icon": "milk"
+  },
+  {
+    "code": "pantry",
+    "name_ar": "زيوت وتوابل ومعلبات",
+    "name_en": "Oils, Spices & Pantry",
+    "kind": "product",
+    "icon": "package"
+  },
+  {
+    "code": "bakery",
+    "name_ar": "مخبوزات",
+    "name_en": "Bakery",
+    "kind": "product",
+    "icon": "croissant"
+  },
+  {
+    "code": "groceries",
+    "name_ar": "مشتريات غذائية",
+    "name_en": "Groceries",
+    "kind": "expense",
+    "icon": "shopping_cart"
+  },
+  {
+    "code": "dining",
+    "name_ar": "وجبات سريعة",
+    "name_en": "Quick Meals",
+    "kind": "expense",
+    "icon": "utensils"
+  },
+  {
+    "code": "delivery",
+    "name_ar": "توصيل طلبات",
+    "name_en": "Delivery",
+    "kind": "expense",
+    "icon": "truck"
+  }
+]

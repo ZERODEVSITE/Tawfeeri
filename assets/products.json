@@ -1,0 +1,522 @@
+[
+  {
+    "code": "rice",
+    "name_ar": "أرز مصري",
+    "name_en": "Egyptian Rice",
+    "category_code": "grains",
+    "unit": "kg",
+    "default_price": 3200
+  },
+  {
+    "code": "pasta",
+    "name_ar": "مكرونة",
+    "name_en": "Pasta",
+    "category_code": "grains",
+    "unit": "kg",
+    "default_price": 3000
+  },
+  {
+    "code": "vermicelli",
+    "name_ar": "شعرية",
+    "name_en": "Vermicelli",
+    "category_code": "grains",
+    "unit": "kg",
+    "default_price": 3200
+  },
+  {
+    "code": "spaghetti",
+    "name_ar": "مكرونة اسباجتي",
+    "name_en": "Spaghetti",
+    "category_code": "grains",
+    "unit": "kg",
+    "default_price": 3200
+  },
+  {
+    "code": "penne",
+    "name_ar": "مكرونة قلم",
+    "name_en": "Penne Pasta",
+    "category_code": "grains",
+    "unit": "kg",
+    "default_price": 3400
+  },
+  {
+    "code": "flour",
+    "name_ar": "دقيق",
+    "name_en": "All-Purpose Flour",
+    "category_code": "grains",
+    "unit": "kg",
+    "default_price": 2400
+  },
+  {
+    "code": "oats",
+    "name_ar": "شوفان",
+    "name_en": "Oats",
+    "category_code": "grains",
+    "unit": "kg",
+    "default_price": 7500
+  },
+  {
+    "code": "bread_baladi",
+    "name_ar": "خبز بلدي",
+    "name_en": "Baladi Bread",
+    "category_code": "bakery",
+    "unit": "pack",
+    "default_price": 1000
+  },
+  {
+    "code": "toast",
+    "name_ar": "خبز توست",
+    "name_en": "Toast Bread",
+    "category_code": "bakery",
+    "unit": "pack",
+    "default_price": 3500
+  },
+  {
+    "code": "fava_beans",
+    "name_ar": "فول تدميس",
+    "name_en": "Fava Beans",
+    "category_code": "legumes",
+    "unit": "kg",
+    "default_price": 5000
+  },
+  {
+    "code": "yellow_lentils",
+    "name_ar": "عدس أصفر",
+    "name_en": "Yellow Lentils",
+    "category_code": "legumes",
+    "unit": "kg",
+    "default_price": 6000
+  },
+  {
+    "code": "brown_lentils",
+    "name_ar": "عدس بجبة",
+    "name_en": "Brown Lentils",
+    "category_code": "legumes",
+    "unit": "kg",
+    "default_price": 5800
+  },
+  {
+    "code": "chickpeas",
+    "name_ar": "حمص",
+    "name_en": "Chickpeas",
+    "category_code": "legumes",
+    "unit": "kg",
+    "default_price": 7000
+  },
+  {
+    "code": "white_beans",
+    "name_ar": "فاصوليا بيضاء",
+    "name_en": "White Beans",
+    "category_code": "legumes",
+    "unit": "kg",
+    "default_price": 7500
+  },
+  {
+    "code": "tomatoes",
+    "name_ar": "طماطم",
+    "name_en": "Tomatoes",
+    "category_code": "vegetables",
+    "unit": "kg",
+    "default_price": 1500
+  },
+  {
+    "code": "potatoes",
+    "name_ar": "بطاطس",
+    "name_en": "Potatoes",
+    "category_code": "vegetables",
+    "unit": "kg",
+    "default_price": 2200
+  },
+  {
+    "code": "onions",
+    "name_ar": "بصل",
+    "name_en": "Onions",
+    "category_code": "vegetables",
+    "unit": "kg",
+    "default_price": 1800
+  },
+  {
+    "code": "garlic",
+    "name_ar": "ثوم",
+    "name_en": "Garlic",
+    "category_code": "vegetables",
+    "unit": "kg",
+    "default_price": 6000
+  },
+  {
+    "code": "cucumber",
+    "name_ar": "خيار",
+    "name_en": "Cucumber",
+    "category_code": "vegetables",
+    "unit": "kg",
+    "default_price": 2000
+  },
+  {
+    "code": "bell_pepper",
+    "name_ar": "فلفل رومي",
+    "name_en": "Bell Pepper",
+    "category_code": "vegetables",
+    "unit": "kg",
+    "default_price": 2500
+  },
+  {
+    "code": "chili_pepper",
+    "name_ar": "فلفل حار",
+    "name_en": "Chili Pepper",
+    "category_code": "vegetables",
+    "unit": "kg",
+    "default_price": 3000
+  },
+  {
+    "code": "eggplant",
+    "name_ar": "باذنجان",
+    "name_en": "Eggplant",
+    "category_code": "vegetables",
+    "unit": "kg",
+    "default_price": 1800
+  },
+  {
+    "code": "zucchini",
+    "name_ar": "كوسة",
+    "name_en": "Zucchini",
+    "category_code": "vegetables",
+    "unit": "kg",
+    "default_price": 2200
+  },
+  {
+    "code": "carrots",
+    "name_ar": "جزر",
+    "name_en": "Carrots",
+    "category_code": "vegetables",
+    "unit": "kg",
+    "default_price": 2000
+  },
+  {
+    "code": "molokhia",
+    "name_ar": "ملوخية",
+    "name_en": "Molokhia Leaves",
+    "category_code": "vegetables",
+    "unit": "kg",
+    "default_price": 2500
+  },
+  {
+    "code": "spinach",
+    "name_ar": "سبانخ",
+    "name_en": "Spinach",
+    "category_code": "vegetables",
+    "unit": "kg",
+    "default_price": 2200
+  },
+  {
+    "code": "okra",
+    "name_ar": "بامية",
+    "name_en": "Okra",
+    "category_code": "vegetables",
+    "unit": "kg",
+    "default_price": 4500
+  },
+  {
+    "code": "peas",
+    "name_ar": "بسلة",
+    "name_en": "Green Peas",
+    "category_code": "vegetables",
+    "unit": "kg",
+    "default_price": 3500
+  },
+  {
+    "code": "green_beans",
+    "name_ar": "فاصوليا خضراء",
+    "name_en": "Green Beans",
+    "category_code": "vegetables",
+    "unit": "kg",
+    "default_price": 3000
+  },
+  {
+    "code": "cauliflower",
+    "name_ar": "قرنبيط",
+    "name_en": "Cauliflower",
+    "category_code": "vegetables",
+    "unit": "piece",
+    "default_price": 2500
+  },
+  {
+    "code": "cabbage",
+    "name_ar": "كرنب",
+    "name_en": "Cabbage",
+    "category_code": "vegetables",
+    "unit": "piece",
+    "default_price": 3000
+  },
+  {
+    "code": "parsley",
+    "name_ar": "بقدونس",
+    "name_en": "Parsley",
+    "category_code": "vegetables",
+    "unit": "pack",
+    "default_price": 500
+  },
+  {
+    "code": "coriander",
+    "name_ar": "كزبرة خضراء",
+    "name_en": "Fresh Coriander",
+    "category_code": "vegetables",
+    "unit": "pack",
+    "default_price": 500
+  },
+  {
+    "code": "dill",
+    "name_ar": "شبت",
+    "name_en": "Dill",
+    "category_code": "vegetables",
+    "unit": "pack",
+    "default_price": 500
+  },
+  {
+    "code": "lemon",
+    "name_ar": "ليمون",
+    "name_en": "Lemon",
+    "category_code": "fruits",
+    "unit": "kg",
+    "default_price": 3000
+  },
+  {
+    "code": "banana",
+    "name_ar": "موز",
+    "name_en": "Banana",
+    "category_code": "fruits",
+    "unit": "kg",
+    "default_price": 2500
+  },
+  {
+    "code": "apple",
+    "name_ar": "تفاح",
+    "name_en": "Apple",
+    "category_code": "fruits",
+    "unit": "kg",
+    "default_price": 5500
+  },
+  {
+    "code": "orange",
+    "name_ar": "برتقال",
+    "name_en": "Orange",
+    "category_code": "fruits",
+    "unit": "kg",
+    "default_price": 2000
+  },
+  {
+    "code": "chicken_breast",
+    "name_ar": "صدور دجاج",
+    "name_en": "Chicken Breast",
+    "category_code": "meat",
+    "unit": "kg",
+    "default_price": 19000
+  },
+  {
+    "code": "whole_chicken",
+    "name_ar": "دجاج كامل",
+    "name_en": "Whole Chicken",
+    "category_code": "meat",
+    "unit": "kg",
+    "default_price": 11000
+  },
+  {
+    "code": "minced_beef",
+    "name_ar": "لحم مفروم",
+    "name_en": "Minced Beef",
+    "category_code": "meat",
+    "unit": "kg",
+    "default_price": 34000
+  },
+  {
+    "code": "beef_cubes",
+    "name_ar": "لحم مكعبات",
+    "name_en": "Beef Cubes",
+    "category_code": "meat",
+    "unit": "kg",
+    "default_price": 38000
+  },
+  {
+    "code": "liver",
+    "name_ar": "كبدة",
+    "name_en": "Beef Liver",
+    "category_code": "meat",
+    "unit": "kg",
+    "default_price": 22000
+  },
+  {
+    "code": "tilapia",
+    "name_ar": "سمك بلطي",
+    "name_en": "Tilapia Fish",
+    "category_code": "meat",
+    "unit": "kg",
+    "default_price": 9500
+  },
+  {
+    "code": "tuna_can",
+    "name_ar": "تونة معلبة",
+    "name_en": "Canned Tuna",
+    "category_code": "meat",
+    "unit": "pack",
+    "default_price": 5500
+  },
+  {
+    "code": "eggs",
+    "name_ar": "بيض",
+    "name_en": "Eggs",
+    "category_code": "dairy",
+    "unit": "piece",
+    "default_price": 600
+  },
+  {
+    "code": "milk",
+    "name_ar": "حليب",
+    "name_en": "Milk",
+    "category_code": "dairy",
+    "unit": "l",
+    "default_price": 4200
+  },
+  {
+    "code": "white_cheese",
+    "name_ar": "جبنة بيضاء",
+    "name_en": "White Cheese",
+    "category_code": "dairy",
+    "unit": "kg",
+    "default_price": 14000
+  },
+  {
+    "code": "mozzarella",
+    "name_ar": "جبنة موتزاريلا",
+    "name_en": "Mozzarella Cheese",
+    "category_code": "dairy",
+    "unit": "kg",
+    "default_price": 22000
+  },
+  {
+    "code": "cheddar",
+    "name_ar": "جبنة شيدر",
+    "name_en": "Cheddar Cheese",
+    "category_code": "dairy",
+    "unit": "kg",
+    "default_price": 24000
+  },
+  {
+    "code": "yogurt",
+    "name_ar": "زبادي",
+    "name_en": "Yogurt",
+    "category_code": "dairy",
+    "unit": "pack",
+    "default_price": 1000
+  },
+  {
+    "code": "butter",
+    "name_ar": "زبدة",
+    "name_en": "Butter",
+    "category_code": "dairy",
+    "unit": "kg",
+    "default_price": 28000
+  },
+  {
+    "code": "ghee",
+    "name_ar": "سمن",
+    "name_en": "Ghee",
+    "category_code": "pantry",
+    "unit": "kg",
+    "default_price": 18000
+  },
+  {
+    "code": "oil",
+    "name_ar": "زيت نباتي",
+    "name_en": "Vegetable Oil",
+    "category_code": "pantry",
+    "unit": "l",
+    "default_price": 7500
+  },
+  {
+    "code": "olive_oil",
+    "name_ar": "زيت زيتون",
+    "name_en": "Olive Oil",
+    "category_code": "pantry",
+    "unit": "l",
+    "default_price": 28000
+  },
+  {
+    "code": "tomato_paste",
+    "name_ar": "صلصة طماطم",
+    "name_en": "Tomato Paste",
+    "category_code": "pantry",
+    "unit": "pack",
+    "default_price": 2500
+  },
+  {
+    "code": "tahini",
+    "name_ar": "طحينة",
+    "name_en": "Tahini",
+    "category_code": "pantry",
+    "unit": "kg",
+    "default_price": 16000
+  },
+  {
+    "code": "vinegar",
+    "name_ar": "خل",
+    "name_en": "Vinegar",
+    "category_code": "pantry",
+    "unit": "l",
+    "default_price": 2000
+  },
+  {
+    "code": "sugar",
+    "name_ar": "سكر",
+    "name_en": "Sugar",
+    "category_code": "pantry",
+    "unit": "kg",
+    "default_price": 3500
+  },
+  {
+    "code": "salt",
+    "name_ar": "ملح",
+    "name_en": "Salt",
+    "category_code": "pantry",
+    "unit": "pack",
+    "default_price": 500
+  },
+  {
+    "code": "black_pepper",
+    "name_ar": "فلفل أسود",
+    "name_en": "Black Pepper",
+    "category_code": "pantry",
+    "unit": "g",
+    "default_price": 100
+  },
+  {
+    "code": "cumin",
+    "name_ar": "كمون",
+    "name_en": "Cumin",
+    "category_code": "pantry",
+    "unit": "g",
+    "default_price": 80
+  },
+  {
+    "code": "coriander_dry",
+    "name_ar": "كزبرة ناشفة",
+    "name_en": "Dried Coriander",
+    "category_code": "pantry",
+    "unit": "g",
+    "default_price": 70
+  },
+  {
+    "code": "baking_powder",
+    "name_ar": "بيكنج باودر",
+    "name_en": "Baking Powder",
+    "category_code": "pantry",
+    "unit": "pack",
+    "default_price": 500
+  },
+  {
+    "code": "honey",
+    "name_ar": "عسل أبيض",
+    "name_en": "Honey",
+    "category_code": "pantry",
+    "unit": "kg",
+    "default_price": 18000
+  }
+]
