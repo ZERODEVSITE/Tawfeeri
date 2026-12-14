@@ -265,11 +265,9 @@ class BudgetScreen extends ConsumerWidget {
 }
 
 class _Stat extends StatelessWidget {
-  const _Stat({required this.label, required this.value, this.color});
+  const _Stat({required this.label, required this.value});
   final String label;
   final String value;
-  final Color? color;
-
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -277,7 +275,7 @@ class _Stat extends StatelessWidget {
       children: [
         Text(label, style: context.tt.labelSmall?.copyWith(color: context.sem.mutedText)),
         const SizedBox(height: 2),
-        Text(value, style: context.tt.titleSmall?.copyWith(fontWeight: FontWeight.w800, color: color)),
+        Text(value, style: context.tt.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
       ],
     );
   }
