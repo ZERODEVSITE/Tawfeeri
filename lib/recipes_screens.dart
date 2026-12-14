@@ -148,7 +148,7 @@ class RecipeDetailScreen extends ConsumerWidget {
       future: ref.read(recipeRepoProvider).getRecipeDetail(recipeId),
       builder: (context, snap) {
         if (!snap.hasData) {
-          return GlassPage(title: '', body: const SkeletonList(count: 4, itemHeight: 110));
+          return const GlassPage(title: '', body: SkeletonList(count: 4, itemHeight: 110));
         }
         final r = snap.data!;
         return GlassPage(
