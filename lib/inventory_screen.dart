@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:tawfeeri/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:tawfeeri/add_forms.dart';
+import 'package:tawfeeri/app_localizations.dart';
+import 'package:tawfeeri/common_widgets.dart';
+import 'package:tawfeeri/design_kit.dart';
 import 'package:tawfeeri/lucide_icons.dart';
+import 'package:tawfeeri/models.dart';
 import 'package:tawfeeri/providers.dart';
 import 'package:tawfeeri/tokens.dart';
-import 'package:tawfeeri/money.dart';
-import 'package:tawfeeri/units.dart';
-import 'package:tawfeeri/models.dart';
-import 'package:tawfeeri/common_widgets.dart';
 
 class InventoryScreen extends ConsumerStatefulWidget {
   const InventoryScreen({super.key});
@@ -18,224 +18,137 @@ class InventoryScreen extends ConsumerStatefulWidget {
 
 class _InventoryScreenState extends ConsumerState<InventoryScreen> {
   String _query = '';
+  String _filter = 'all'; // all | low | expiring
+
+  Future<void> _openForm({InventoryItem? existing}) async {
+    final item = await InventoryForm.show(context, existing: existing);
+    if (item == null) return;
+    await ref.read(inventoryRepoProvider).save(item);
+    refreshAllData(ref);
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppL10n.of(context).savedSuccess)));
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppL10n.of(context);
+    final ds = DS.of(context);
     final invAsync = ref.watch(inventoryListProvider);
+    final count = invAsync.valueOrNull?.length;
 
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.inventoryTitle)),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () => _showItemDialog(context),
-        child: const Icon(LucideIcons.plus),
-      ),
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.all(Tk.s16),
-            child: TextField(
-              decoration: InputDecoration(
-                hintText: l10n.search,
-                prefixIcon: const Icon(LucideIcons.search, size: 18),
-              ),
-              onChanged: (v) => setState(() => _query = v),
-            ),
-          ),
-          Expanded(
-            child: invAsync.when(
-              loading: () => const Center(child: CircularProgressIndicator()),
-              error: (_, __) => Center(child: Text(l10n.errorGeneric)),
-              data: (all) {
-                final q = _query.trim().toLowerCase();
-                final items = q.isEmpty ? all : all.where((i) => i.name.toLowerCase().contains(q)).toList();
-                if (items.isEmpty) {
-                  return Padding(
-                    padding: const EdgeInsets.all(Tk.s16),
-                    child: EmptyStateCard(
-                      icon: LucideIcons.package,
-                      message: l10n.noDataYet,
-                      actionLabel: l10n.addInventoryItem,
-                      onAction: () => _showItemDialog(context),
-                    ),
-                  );
-                }
-
-                return ListView.separated(
-                  padding: const EdgeInsets.fromLTRB(Tk.s16, 0, Tk.s16, 80),
-                  itemCount: items.length,
-                  separatorBuilder: (_, __) => const SizedBox(height: 10),
-                  itemBuilder: (context, idx) {
-                    final item = items[idx];
-                    final expired = item.isExpired();
-                    final expiring = item.isExpiringSoon();
-                    return Card(
-                      child: ListTile(
-                        title: Text(item.name, style: context.tt.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
-                        subtitle: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text('${item.quantity} ${localizedUnit(item.unit, l10n)}'),
-                            if (expired || expiring || item.isLowStock)
-                              Text(
-                                expired
-                                    ? l10n.expired
-                                    : (expiring ? l10n.expiringSoon : l10n.lowStock),
-                                style: context.tt.labelSmall?.copyWith(
-                                  color: expired ? context.sem.danger : context.sem.warning,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                          ],
-                        ),
-                        trailing: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            IconButton(
-                              icon: const Icon(LucideIcons.minusCircle, size: 20),
-                              onPressed: () async {
-                                if (item.id == null) return;
-                                await ref.read(inventoryRepoProvider).adjustQuantity(item.id!, -1);
-                                refreshAllData(ref);
-                              },
-                            ),
-                            IconButton(
-                              icon: const Icon(LucideIcons.plusCircle, size: 20),
-                              onPressed: () async {
-                                if (item.id == null) return;
-                                await ref.read(inventoryRepoProvider).adjustQuantity(item.id!, 1);
-                                refreshAllData(ref);
-                              },
-                            ),
-                            IconButton(
-                              icon: const Icon(LucideIcons.trash2, size: 18),
-                              onPressed: () async {
-                                if (item.id == null) return;
-                                await ref.read(inventoryRepoProvider).delete(item.id!);
-                                refreshAllData(ref);
-                              },
-                            ),
-                          ],
-                        ),
-                        onTap: () => _showItemDialog(context, existing: item),
-                      ),
-                    );
-                  },
-                );
-              },
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Future<void> _showItemDialog(BuildContext context, {InventoryItem? existing}) async {
-    final l10n = AppL10n.of(context);
-    final nameCtrl = TextEditingController(text: existing?.name ?? '');
-    final qtyCtrl = TextEditingController(text: (existing?.quantity ?? 1).toString());
-    final expiryCtrl = TextEditingController(text: existing?.expiryDate ?? '');
-    final priceCtrl = TextEditingController(
-      text: existing?.purchasePrice != null ? existing!.purchasePrice!.major.toString() : '',
-    );
-    Unit unit = existing?.unit ?? Unit.kg;
-    final formKey = GlobalKey<FormState>();
-
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setS) => AlertDialog(
-          title: Text(existing == null ? l10n.addInventoryItem : l10n.editInventoryItem),
-          content: SingleChildScrollView(
-            child: Form(
-              key: formKey,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  TextFormField(
-                    controller: nameCtrl,
-                    decoration: InputDecoration(labelText: l10n.productName),
-                    validator: (v) => (v == null || v.trim().isEmpty) ? l10n.requiredField : null,
-                  ),
-                  const SizedBox(height: 10),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: TextFormField(
-                          controller: qtyCtrl,
-                          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                          decoration: InputDecoration(labelText: l10n.quantity),
-                          validator: (v) => double.tryParse(v ?? '') == null ? l10n.invalidNumber : null,
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: DropdownButtonFormField<Unit>(
-                          initialValue: unit,
-                          items: Unit.values.map((u) => DropdownMenuItem(value: u, child: Text(localizedUnit(u, l10n)))).toList(),
-                          onChanged: (u) => setS(() => unit = u ?? Unit.kg),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 10),
-                  TextFormField(
-                    controller: priceCtrl,
-                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                    decoration: InputDecoration(labelText: '${l10n.purchasePrice} (${l10n.optional})'),
-                  ),
-                  const SizedBox(height: 10),
-                  TextFormField(
-                    controller: expiryCtrl,
-                    readOnly: true,
-                    decoration: InputDecoration(
-                      labelText: '${l10n.expiryDate} (${l10n.optional})',
-                      suffixIcon: const Icon(LucideIcons.calendar, size: 18),
-                    ),
-                    onTap: () async {
-                      final picked = await showDatePicker(
-                        context: ctx,
-                        initialDate: DateTime.now().add(const Duration(days: 7)),
-                        firstDate: DateTime.now().subtract(const Duration(days: 30)),
-                        lastDate: DateTime.now().add(const Duration(days: 3650)),
-                      );
-                      if (picked != null) {
-                        expiryCtrl.text = picked.toIso8601String().substring(0, 10);
-                      }
-                    },
-                  ),
-                ],
-              ),
-            ),
-          ),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.cancel)),
-            FilledButton(
-              onPressed: () {
-                if (formKey.currentState!.validate()) Navigator.pop(ctx, true);
-              },
-              child: Text(l10n.save),
+    return GlassPage(
+      title: l10n.inventoryTitle,
+      subtitle: count == null ? null : '$count ${ds.itemsInList}',
+      fab: GlowFab(label: l10n.add, onPressed: () => _openForm()),
+      header: Padding(
+        padding: const EdgeInsets.fromLTRB(Tk.s16, 4, Tk.s16, Tk.s8),
+        child: Column(
+          children: [
+            GlassSearch(hint: l10n.search, onChanged: (v) => setState(() => _query = v)),
+            const SizedBox(height: 10),
+            GlassSegments<String>(
+              value: _filter,
+              onChanged: (v) => setState(() => _filter = v),
+              items: [
+                (value: 'all', label: l10n.all),
+                (value: 'low', label: l10n.lowStock),
+                (value: 'expiring', label: l10n.expiringSoon),
+              ],
             ),
           ],
         ),
       ),
-    );
+      body: invAsync.when(
+        loading: () => const SkeletonList(count: 6),
+        error: (_, __) => GlassEmpty(icon: LucideIcons.alertCircle, message: l10n.errorGeneric),
+        data: (all) {
+          final q = _query.trim().toLowerCase();
+          var items = q.isEmpty ? all : all.where((i) => i.name.toLowerCase().contains(q)).toList();
+          if (_filter == 'low') items = items.where((i) => i.isLowStock).toList();
+          if (_filter == 'expiring') items = items.where((i) => i.isExpiringSoon() || i.isExpired()).toList();
 
-    if (ok == true) {
-      await ref.read(inventoryRepoProvider).save(
-            InventoryItem(
-              id: existing?.id,
-              productId: existing?.productId,
-              name: nameCtrl.text.trim(),
-              quantity: double.parse(qtyCtrl.text.trim()),
-              unit: unit,
-              purchasePrice: Money.tryParse(priceCtrl.text),
-              purchaseDate: existing?.purchaseDate ?? DateTime.now().toIso8601String().substring(0, 10),
-              expiryDate: expiryCtrl.text.trim().isEmpty ? null : expiryCtrl.text.trim(),
-              lowThreshold: existing?.lowThreshold ?? 1.0,
-            ),
+          if (items.isEmpty) {
+            return GlassEmpty(
+              icon: LucideIcons.package,
+              message: all.isEmpty ? l10n.noDataYet : ds.nothingFound,
+              actionLabel: all.isEmpty ? l10n.addInventoryItem : null,
+              onAction: all.isEmpty ? () => _openForm() : null,
+            );
+          }
+
+          return ListView.separated(
+            padding: const EdgeInsets.fromLTRB(Tk.s16, 4, Tk.s16, 110),
+            itemCount: items.length,
+            separatorBuilder: (_, __) => const SizedBox(height: 10),
+            itemBuilder: (context, idx) {
+              final item = items[idx];
+              final expired = item.isExpired();
+              final expiring = item.isExpiringSoon();
+              final low = item.isLowStock;
+              final tagColor = expired ? context.sem.danger : (expiring || low ? context.sem.warning : Tk.mint);
+              final th = item.lowThreshold;
+              return Reveal(
+                delayMs: (idx.clamp(0, 8)) * 40,
+                child: GlassTile(
+                  onTap: () => _openForm(existing: item),
+                  leading: IconOrb(icon: LucideIcons.package, size: 48, color: tagColor),
+                  title: item.name,
+                  subtitle: '${fmtNum(item.quantity)} ${localizedUnit(item.unit, l10n)}'
+                      '${item.expiryDate != null ? ' • ${item.expiryDate}' : ''}',
+                  extra: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (expired || expiring || low)
+                        StatusTag(label: expired ? l10n.expired : (expiring ? l10n.expiringSoon : l10n.lowStock), color: tagColor),
+                      if (th != null && th > 0) ...[
+                        const SizedBox(height: 6),
+                        GlowBar(value: (item.quantity / (th * 3)).clamp(0.04, 1.0), color: tagColor, height: 6),
+                      ],
+                    ],
+                  ),
+                  trailing: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          MiniAction(
+                            icon: LucideIcons.minusCircle,
+                            onTap: () async {
+                              if (item.id == null) return;
+                              await ref.read(inventoryRepoProvider).adjustQuantity(item.id!, -1);
+                              refreshAllData(ref);
+                            },
+                          ),
+                          MiniAction(
+                            icon: LucideIcons.plusCircle,
+                            color: Tk.mint,
+                            onTap: () async {
+                              if (item.id == null) return;
+                              await ref.read(inventoryRepoProvider).adjustQuantity(item.id!, 1);
+                              refreshAllData(ref);
+                            },
+                          ),
+                        ],
+                      ),
+                      MiniAction(
+                        icon: LucideIcons.trash2,
+                        color: context.sem.danger,
+                        onTap: () async {
+                          if (item.id == null) return;
+                          await ref.read(inventoryRepoProvider).delete(item.id!);
+                          refreshAllData(ref);
+                        },
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            },
           );
-      refreshAllData(ref);
-    }
+        },
+      ),
+    );
   }
 }

@@ -7,9 +7,10 @@ import 'package:share_plus/share_plus.dart';
 import 'package:tawfeeri/providers.dart';
 import 'package:tawfeeri/tokens.dart';
 import 'package:tawfeeri/money.dart';
-import 'package:tawfeeri/units.dart';
 import 'package:tawfeeri/models.dart';
 import 'package:tawfeeri/common_widgets.dart';
+import 'package:tawfeeri/design_kit.dart';
+import 'package:tawfeeri/add_forms.dart';
 
 class ShoppingScreen extends ConsumerWidget {
   const ShoppingScreen({super.key});
@@ -71,217 +72,167 @@ class ShoppingScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppL10n.of(context);
+    final ds = DS.of(context);
     final shopAsync = ref.watch(activeShoppingListProvider);
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.shoppingTitle),
-        actions: [
-          IconButton(
-            icon: const Icon(LucideIcons.scanLine),
-            tooltip: l10n.invoiceScannerTitle,
-            onPressed: () => context.push('/invoice-scanner'),
-          ),
-          IconButton(
-            icon: const Icon(LucideIcons.share2),
-            tooltip: l10n.shareList,
-            onPressed: () {
-              final items = shopAsync.valueOrNull?.items ?? [];
-              if (items.isEmpty) return;
-              final text = items.map((i) => '- ${i.name}: ${i.quantity} ${localizedUnit(i.unit, l10n)}').join('\n');
-              Share.share('${l10n.shoppingTitle}\n$text');
-            },
-          ),
-        ],
-      ),
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(Tk.s16, Tk.s8, Tk.s16, Tk.s8),
-            child: Row(
-              children: [
-                Expanded(
-                  child: FilledButton.icon(
-                    onPressed: () => _generateFromMealPlan(context, ref),
-                    icon: const Icon(LucideIcons.sparkles, size: 18),
-                    label: Text(l10n.generateFromPlan),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                IconButton.outlined(
-                  tooltip: l10n.addManualItem,
-                  onPressed: () => _showAddManualDialog(context, ref, shopAsync.valueOrNull?.list),
-                  icon: const Icon(LucideIcons.plus),
-                ),
-              ],
-            ),
-          ),
-          Expanded(
-            child: shopAsync.when(
-              loading: () => const Center(child: CircularProgressIndicator()),
-              error: (_, __) => Center(child: Text(l10n.errorGeneric)),
-              data: (data) {
-                if (data.items.isEmpty) {
-                  return Padding(
-                    padding: const EdgeInsets.all(Tk.s16),
-                    child: EmptyStateCard(
-                      icon: LucideIcons.shoppingCart,
-                      message: l10n.noDataYet,
-                      actionLabel: l10n.generateFromPlan,
-                      onAction: () => _generateFromMealPlan(context, ref),
-                    ),
-                  );
-                }
+    return GlassPage(
+      title: l10n.shoppingTitle,
+      fab: GlowFab(label: l10n.add, onPressed: () => _addItem(context, ref, shopAsync.valueOrNull?.list)),
+      actions: [
+        BarAction(
+          icon: LucideIcons.scanLine,
+          tooltip: l10n.invoiceScannerTitle,
+          onTap: () => context.push('/invoice-scanner'),
+        ),
+        BarAction(
+          icon: LucideIcons.share2,
+          tooltip: l10n.shareList,
+          onTap: () {
+            final items = shopAsync.valueOrNull?.items ?? [];
+            if (items.isEmpty) return;
+            final text = items.map((i) => '- ${i.name}: ${i.quantity} ${localizedUnit(i.unit, l10n)}').join('\n');
+            Share.share('${l10n.shoppingTitle}\n$text');
+          },
+        ),
+      ],
+      body: shopAsync.when(
+        loading: () => const SkeletonList(count: 6, itemHeight: 70),
+        error: (_, __) => GlassEmpty(icon: LucideIcons.alertCircle, message: l10n.errorGeneric),
+        data: (data) {
+          if (data.items.isEmpty) {
+            return GlassEmpty(
+              icon: LucideIcons.shoppingCart,
+              message: l10n.noDataYet,
+              actionLabel: l10n.generateFromPlan,
+              onAction: () => _generateFromMealPlan(context, ref),
+            );
+          }
 
-                final boughtCount = data.items.where((i) => i.isBought).length;
-                final totalEst = data.items.fold<Money>(Money.zero, (s, i) => s + i.estPrice);
+          final boughtCount = data.items.where((i) => i.isBought).length;
+          final totalEst = data.items.fold<Money>(Money.zero, (s, i) => s + i.estPrice);
+          final progress = data.items.isEmpty ? 0.0 : boughtCount / data.items.length;
 
-                return Column(
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: Tk.s16, vertical: 4),
-                      child: Row(
+          return ListView(
+            padding: const EdgeInsets.fromLTRB(Tk.s16, 4, Tk.s16, 110),
+            children: [
+              Reveal(
+                child: GlassCard(
+                  glow: true,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      CardEyebrow(l10n.estCost),
+                      const SizedBox(height: 4),
+                      Text(
+                        formatMoney(totalEst, context),
+                        style: context.tt.headlineMedium?.copyWith(fontWeight: FontWeight.w800, color: Tk.mint),
+                      ),
+                      const SizedBox(height: Tk.s12),
+                      GlowBar(value: progress),
+                      const SizedBox(height: 8),
+                      Text(
+                        '$boughtCount / ${data.items.length} • ${l10n.bought}',
+                        style: context.tt.labelMedium?.copyWith(color: context.sem.mutedText),
+                      ),
+                      const SizedBox(height: Tk.s16),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
                         children: [
-                          Text('${l10n.estCost}: ${formatMoney(totalEst, context)}', style: context.tt.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
-                          const Spacer(),
+                          GlassPill(
+                            label: l10n.generateFromPlan,
+                            icon: LucideIcons.sparkles,
+                            onTap: () => _generateFromMealPlan(context, ref),
+                          ),
                           if (boughtCount > 0)
-                            TextButton.icon(
-                              onPressed: () => _recordPurchase(context, ref, data.items),
-                              icon: const Icon(LucideIcons.check, size: 16),
-                              label: Text(l10n.confirmPurchase),
+                            GlassPill(
+                              label: l10n.confirmPurchase,
+                              icon: LucideIcons.check,
+                              filled: true,
+                              onTap: () => _recordPurchase(context, ref, data.items),
                             ),
                         ],
                       ),
-                    ),
-                    Expanded(
-                      child: ListView.separated(
-                        padding: const EdgeInsets.all(Tk.s16),
-                        itemCount: data.items.length,
-                        separatorBuilder: (_, __) => const SizedBox(height: 8),
-                        itemBuilder: (context, idx) {
-                          final item = data.items[idx];
-                          return Card(
-                            child: CheckboxListTile(
-                              value: item.isBought,
-                              onChanged: (v) async {
-                                if (item.id == null) return;
-                                await ref.read(shoppingRepoProvider).toggleBought(item.id!, v ?? false);
-                                refreshAllData(ref);
-                              },
-                              title: Text(
-                                item.name,
-                                style: TextStyle(
-                                  decoration: item.isBought ? TextDecoration.lineThrough : null,
-                                  color: item.isBought ? context.sem.mutedText : null,
-                                ),
-                              ),
-                              subtitle: Text(
-                                '${item.quantity} ${localizedUnit(item.unit, l10n)} • ${formatMoney(item.estPrice, context)}'
-                                '${item.suggestedStoreName != null ? ' • ${item.suggestedStoreName}' : ''}',
-                              ),
-                              secondary: IconButton(
-                                icon: const Icon(LucideIcons.trash2, size: 18),
-                                onPressed: () async {
-                                  if (item.id == null) return;
-                                  await ref.read(shoppingRepoProvider).deleteItem(item.id!);
-                                  refreshAllData(ref);
-                                },
-                              ),
-                            ),
-                          );
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: Tk.s16),
+              GlassSection(ds.itemsInList),
+              ...List.generate(data.items.length, (idx) {
+                final item = data.items[idx];
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: Reveal(
+                    delayMs: (idx.clamp(0, 8)) * 40,
+                    child: GlassTile(
+                      onTap: () async {
+                        if (item.id == null) return;
+                        await ref.read(shoppingRepoProvider).toggleBought(item.id!, !item.isBought);
+                        refreshAllData(ref);
+                      },
+                      leading: AnimatedContainer(
+                        duration: const Duration(milliseconds: 220),
+                        width: 34,
+                        height: 34,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: item.isBought ? Tk.mint : Colors.transparent,
+                          border: Border.all(color: item.isBought ? Tk.mint : context.sem.softBorder, width: 2),
+                        ),
+                        child: item.isBought ? const Icon(LucideIcons.check, size: 18, color: Color(0xFF03211A)) : null,
+                      ),
+                      title: item.name,
+                      subtitle: '${fmtNum(item.quantity)} ${localizedUnit(item.unit, l10n)} • ${formatMoney(item.estPrice, context)}'
+                          '${item.suggestedStoreName != null ? ' • ${item.suggestedStoreName}' : ''}',
+                      trailing: MiniAction(
+                        icon: LucideIcons.trash2,
+                        color: context.sem.danger,
+                        onTap: () async {
+                          if (item.id == null) return;
+                          await ref.read(shoppingRepoProvider).deleteItem(item.id!);
+                          refreshAllData(ref);
                         },
                       ),
                     ),
-                  ],
+                  ),
                 );
-              },
-            ),
-          ),
-        ],
+              }),
+            ],
+          );
+        },
       ),
     );
   }
 
-  Future<void> _showAddManualDialog(BuildContext context, WidgetRef ref, ShoppingList? active) async {
+  Future<void> _addItem(BuildContext context, WidgetRef ref, ShoppingList? active) async {
     final l10n = AppL10n.of(context);
-    final nameCtrl = TextEditingController();
-    final qtyCtrl = TextEditingController(text: '1');
-    final priceCtrl = TextEditingController();
-    Unit unit = Unit.piece;
-
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setS) => AlertDialog(
-          title: Text(l10n.addManualItem),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextField(controller: nameCtrl, decoration: InputDecoration(labelText: l10n.productName)),
-              const SizedBox(height: 10),
-              Row(
-                children: [
-                  Expanded(
-                    child: TextField(
-                      controller: qtyCtrl,
-                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                      decoration: InputDecoration(labelText: l10n.quantity),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: DropdownButtonFormField<Unit>(
-                      initialValue: unit,
-                      items: Unit.values.map((u) => DropdownMenuItem(value: u, child: Text(localizedUnit(u, l10n)))).toList(),
-                      onChanged: (u) => setS(() => unit = u ?? Unit.piece),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 10),
-              TextField(
-                controller: priceCtrl,
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                decoration: InputDecoration(labelText: '${l10n.estCost} (${l10n.optional})'),
-              ),
-            ],
+    final d = await ShoppingItemForm.show(context);
+    if (d == null) return;
+    if (active?.id != null) {
+      await ref.read(shoppingRepoProvider).addManualItem(
+            listId: active!.id!,
+            name: d.name,
+            quantity: d.quantity,
+            unit: d.unit,
+            estPrice: d.price,
+          );
+    } else {
+      await ref.read(shoppingRepoProvider).createListWithItems(
+        title: l10n.shoppingTitle,
+        items: [
+          (
+            productId: null,
+            name: d.name,
+            quantity: d.quantity,
+            unit: d.unit,
+            estPrice: d.price,
+            suggestedStoreId: null,
+            isManual: true,
           ),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.cancel)),
-            FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(l10n.save)),
-          ],
-        ),
-      ),
-    );
-
-    if (ok == true && nameCtrl.text.trim().isNotEmpty) {
-      final qty = double.tryParse(qtyCtrl.text.trim()) ?? 1.0;
-      final price = Money.tryParse(priceCtrl.text) ?? Money.zero;
-      if (active?.id != null) {
-        await ref.read(shoppingRepoProvider).addManualItem(
-              listId: active!.id!,
-              name: nameCtrl.text.trim(),
-              quantity: qty,
-              unit: unit,
-              estPrice: price,
-            );
-      } else {
-        await ref.read(shoppingRepoProvider).createListWithItems(
-          title: l10n.shoppingTitle,
-          items: [
-            (
-              productId: null,
-              name: nameCtrl.text.trim(),
-              quantity: qty,
-              unit: unit,
-              estPrice: price,
-              suggestedStoreId: null,
-              isManual: true,
-            ),
-          ],
-        );
-      }
-      refreshAllData(ref);
+        ],
+      );
     }
+    refreshAllData(ref);
   }
 }

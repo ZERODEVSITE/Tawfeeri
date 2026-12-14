@@ -8,6 +8,8 @@ import 'package:tawfeeri/tokens.dart';
 import 'package:tawfeeri/money.dart';
 import 'package:tawfeeri/models.dart';
 import 'package:tawfeeri/common_widgets.dart';
+import 'package:tawfeeri/design_kit.dart';
+import 'package:tawfeeri/add_forms.dart';
 
 class MealPlannerScreen extends ConsumerStatefulWidget {
   const MealPlannerScreen({super.key});
@@ -91,150 +93,148 @@ class _MealPlannerScreenState extends ConsumerState<MealPlannerScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppL10n.of(context);
+    final ds = DS.of(context);
     final lang = Localizations.localeOf(context).languageCode;
     final planAsync = ref.watch(activeMealPlanProvider);
+    final todayStr = DateTime.now().toIso8601String().substring(0, 10);
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.mealPlannerTitle),
-        actions: [
-          IconButton(
-            icon: const Icon(LucideIcons.bookOpen),
-            tooltip: l10n.recipesTitle,
-            onPressed: () => context.push('/recipes'),
-          ),
-          IconButton(
-            icon: const Icon(LucideIcons.chefHat),
-            tooltip: l10n.whatCanICook,
-            onPressed: () => context.push('/smart-cook'),
-          ),
-        ],
+    return GlassPage(
+      title: l10n.mealPlannerTitle,
+      fab: GlowFab(label: l10n.add, onPressed: () => _addMeal(planAsync.valueOrNull?.plan)),
+      actions: [
+        BarAction(icon: LucideIcons.bookOpen, tooltip: l10n.recipesTitle, onTap: () => context.push('/recipes')),
+        BarAction(icon: LucideIcons.chefHat, tooltip: l10n.whatCanICook, onTap: () => context.push('/smart-cook')),
+      ],
+      header: Padding(
+        padding: const EdgeInsets.fromLTRB(Tk.s16, 4, Tk.s16, Tk.s8),
+        child: Column(
+          children: [
+            GlassSegments<String>(
+              value: _period,
+              onChanged: (v) => setState(() => _period = v),
+              items: [
+                (value: 'daily', label: l10n.periodDaily),
+                (value: 'weekly', label: l10n.periodWeekly),
+                (value: 'monthly', label: l10n.periodMonthly),
+              ],
+            ),
+            const SizedBox(height: 10),
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton.icon(
+                onPressed: _generating ? null : _generatePlan,
+                style: FilledButton.styleFrom(
+                  backgroundColor: Tk.mint,
+                  foregroundColor: const Color(0xFF03211A),
+                  minimumSize: const Size(64, 54),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                ),
+                icon: _generating
+                    ? const Shimmer(child: SkeletonBox(width: 18, height: 18, radius: 9))
+                    : const Icon(LucideIcons.sparkles, size: 20),
+                label: Text(l10n.generatePlan, style: const TextStyle(fontWeight: FontWeight.w800)),
+              ),
+            ),
+          ],
+        ),
       ),
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(Tk.s16, Tk.s8, Tk.s16, Tk.s8),
-            child: Row(
-              children: [
-                Expanded(
-                  child: SegmentedButton<String>(
-                    segments: [
-                      ButtonSegment(value: 'daily', label: Text(l10n.periodDaily)),
-                      ButtonSegment(value: 'weekly', label: Text(l10n.periodWeekly)),
-                      ButtonSegment(value: 'monthly', label: Text(l10n.periodMonthly)),
-                    ],
-                    selected: {_period},
-                    onSelectionChanged: (s) => setState(() => _period = s.first),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: Tk.s16, vertical: 4),
-            child: Row(
-              children: [
-                Expanded(
-                  child: FilledButton.icon(
-                    onPressed: _generating ? null : _generatePlan,
-                    icon: _generating
-                        ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
-                        : const Icon(LucideIcons.sparkles, size: 18),
-                    label: Text(l10n.generatePlan),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                IconButton.outlined(
-                  tooltip: l10n.addMealManual,
-                  onPressed: () => _showAddManualDialog(context, planAsync.valueOrNull?.plan),
-                  icon: const Icon(LucideIcons.plus),
-                ),
-              ],
-            ),
-          ),
-          Expanded(
-            child: planAsync.when(
-              loading: () => const Center(child: CircularProgressIndicator()),
-              error: (_, __) => Center(child: Text(l10n.errorGeneric)),
-              data: (data) {
-                if (data.items.isEmpty) {
-                  return Padding(
-                    padding: const EdgeInsets.all(Tk.s16),
-                    child: EmptyStateCard(
-                      icon: LucideIcons.calendarDays,
-                      message: l10n.noMealPlanYet,
-                      actionLabel: l10n.generatePlan,
-                      onAction: _generatePlan,
-                    ),
-                  );
-                }
+      body: planAsync.when(
+        loading: () => const SkeletonList(count: 5, itemHeight: 92),
+        error: (_, __) => GlassEmpty(icon: LucideIcons.alertCircle, message: l10n.errorGeneric),
+        data: (data) {
+          if (data.items.isEmpty) {
+            return GlassEmpty(
+              icon: LucideIcons.calendarDays,
+              message: l10n.noMealPlanYet,
+              actionLabel: l10n.generatePlan,
+              onAction: _generatePlan,
+            );
+          }
 
-                final grouped = <String, List<MealPlanItem>>{};
-                for (final item in data.items) {
-                  grouped.putIfAbsent(item.day, () => []).add(item);
-                }
-                final days = grouped.keys.toList()..sort();
+          final grouped = <String, List<MealPlanItem>>{};
+          for (final item in data.items) {
+            grouped.putIfAbsent(item.day, () => []).add(item);
+          }
+          final days = grouped.keys.toList()..sort();
 
-                return ListView.builder(
-                  padding: const EdgeInsets.all(Tk.s16),
-                  itemCount: days.length,
-                  itemBuilder: (context, idx) {
-                    final day = days[idx];
-                    final dayItems = grouped[day]!;
-                    return Padding(
-                      padding: const EdgeInsets.only(bottom: Tk.s16),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(day, style: context.tt.titleSmall?.copyWith(fontWeight: FontWeight.w700, color: context.cs.primary)),
-                          const SizedBox(height: 8),
-                          Card(
-                            child: Column(
-                              children: dayItems.map((item) {
-                                return ListTile(
-                                  leading: Icon(
-                                    item.cooked ? LucideIcons.checkCircle2 : LucideIcons.utensils,
-                                    color: item.cooked ? context.sem.success : context.cs.primary,
-                                  ),
-                                  title: Text(item.displayTitle(lang)),
-                                  subtitle: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Text('${_mealTypeLabel(item.mealType, l10n)} • ${l10n.servingsCount(item.servings)} • ${formatMoney(item.estCost, context)}'),
-                                      if (item.reason != null && item.reason!.isNotEmpty)
-                                        Text(item.reason!, style: context.tt.bodySmall?.copyWith(color: context.sem.mutedText)),
-                                    ],
-                                  ),
-                                  isThreeLine: item.reason != null && item.reason!.isNotEmpty,
-                                  onTap: item.recipeId != null ? () => context.push('/recipes/${item.recipeId}') : null,
-                                  trailing: PopupMenuButton<String>(
-                                    onSelected: (v) async {
-                                      if (v == 'cook') {
-                                        await _markCooked(item);
-                                      } else if (v == 'delete' && item.id != null) {
-                                        await ref.read(mealPlanRepoProvider).deleteItem(item.id!);
-                                        refreshAllData(ref);
-                                      }
-                                    },
-                                    itemBuilder: (_) => [
-                                      if (!item.cooked)
-                                        PopupMenuItem(value: 'cook', child: Text(l10n.markCooked)),
-                                      PopupMenuItem(value: 'delete', child: Text(l10n.delete)),
-                                    ],
-                                  ),
-                                );
-                              }).toList(),
-                            ),
-                          ),
-                        ],
+          return ListView.builder(
+            padding: const EdgeInsets.fromLTRB(Tk.s16, 4, Tk.s16, 110),
+            itemCount: days.length,
+            itemBuilder: (context, idx) {
+              final day = days[idx];
+              final dayItems = grouped[day]!;
+              final isToday = day == todayStr;
+              final dayCost = dayItems.fold<Money>(Money.zero, (s, i) => s + i.estCost);
+              return Reveal(
+                delayMs: (idx.clamp(0, 6)) * 60,
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: Tk.s16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
+                        child: Row(
+                          children: [
+                            Text(day, style: context.tt.titleSmall?.copyWith(fontWeight: FontWeight.w800, color: isToday ? Tk.mint : null)),
+                            if (isToday) ...[const SizedBox(width: 8), StatusTag(label: ds.today, color: Tk.mint)],
+                            const Spacer(),
+                            Text(formatMoney(dayCost, context), style: context.tt.labelMedium?.copyWith(color: context.sem.mutedText)),
+                          ],
+                        ),
                       ),
-                    );
-                  },
-                );
-              },
-            ),
-          ),
-        ],
+                      GlassCard(
+                        glow: isToday,
+                        radius: 24,
+                        padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 6),
+                        child: Column(
+                          children: dayItems.map((item) {
+                            return ListTile(
+                              contentPadding: const EdgeInsets.symmetric(horizontal: 10),
+                              leading: IconOrb(
+                                icon: item.cooked ? LucideIcons.checkCircle2 : LucideIcons.utensils,
+                                size: 44,
+                                color: item.cooked ? context.sem.success : Tk.mint,
+                              ),
+                              title: Text(item.displayTitle(lang), style: context.tt.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
+                              subtitle: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    '${_mealTypeLabel(item.mealType, l10n)} • ${l10n.servingsCount(item.servings)} • ${formatMoney(item.estCost, context)}',
+                                    style: context.tt.bodySmall?.copyWith(color: context.sem.mutedText),
+                                  ),
+                                  if (item.reason != null && item.reason!.isNotEmpty)
+                                    Text(item.reason!, style: context.tt.labelSmall?.copyWith(color: Tk.mint.withValues(alpha: 0.85))),
+                                ],
+                              ),
+                              onTap: item.recipeId != null ? () => context.push('/recipes/${item.recipeId}') : null,
+                              trailing: PopupMenuButton<String>(
+                                icon: Icon(LucideIcons.moreVertical, color: context.sem.mutedText),
+                                onSelected: (v) async {
+                                  if (v == 'cook') {
+                                    await _markCooked(item);
+                                  } else if (v == 'delete' && item.id != null) {
+                                    await ref.read(mealPlanRepoProvider).deleteItem(item.id!);
+                                    refreshAllData(ref);
+                                  }
+                                },
+                                itemBuilder: (_) => [
+                                  if (!item.cooked) PopupMenuItem(value: 'cook', child: Text(l10n.markCooked)),
+                                  PopupMenuItem(value: 'delete', child: Text(l10n.delete)),
+                                ],
+                              ),
+                            );
+                          }).toList(),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            },
+          );
+        },
       ),
     );
   }
@@ -246,70 +246,38 @@ class _MealPlannerScreenState extends ConsumerState<MealPlannerScreen> {
         _ => l10n.mealSnack,
       };
 
-  Future<void> _showAddManualDialog(BuildContext context, MealPlan? activePlan) async {
-    final l10n = AppL10n.of(context);
-    final titleCtrl = TextEditingController();
-    String mealType = 'lunch';
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setS) => AlertDialog(
-          title: Text(l10n.addMealManual),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextField(controller: titleCtrl, decoration: InputDecoration(labelText: l10n.productName)),
-              const SizedBox(height: 12),
-              DropdownButtonFormField<String>(
-                initialValue: mealType,
-                items: [
-                  DropdownMenuItem(value: 'breakfast', child: Text(l10n.mealBreakfast)),
-                  DropdownMenuItem(value: 'lunch', child: Text(l10n.mealLunch)),
-                  DropdownMenuItem(value: 'dinner', child: Text(l10n.mealDinner)),
-                  DropdownMenuItem(value: 'snack', child: Text(l10n.mealSnack)),
-                ],
-                onChanged: (v) => setS(() => mealType = v ?? 'lunch'),
-              ),
-            ],
+  Future<void> _addMeal(MealPlan? activePlan) async {
+    final d = await MealForm.show(context, defaultServings: activePlan?.servings ?? 4);
+    if (d == null) return;
+    if (activePlan?.id != null) {
+      await ref.read(mealPlanRepoProvider).addManualItem(
+            planId: activePlan!.id!,
+            recipeId: d.recipeId,
+            customTitle: d.recipeId == null ? d.title : null,
+            day: d.day,
+            mealType: d.mealType,
+            servings: d.servings,
+            estCost: d.cost,
+          );
+    } else {
+      await ref.read(mealPlanRepoProvider).createPlanWithItems(
+        period: 'daily',
+        startDate: d.day,
+        endDate: d.day,
+        servings: d.servings,
+        items: [
+          (
+            recipeId: d.recipeId,
+            customTitle: d.recipeId == null ? d.title : null,
+            day: d.day,
+            mealType: d.mealType,
+            servings: d.servings,
+            estCost: d.cost,
+            reason: null,
           ),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.cancel)),
-            FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(l10n.save)),
-          ],
-        ),
-      ),
-    );
-
-    if (ok == true && titleCtrl.text.trim().isNotEmpty) {
-      final today = DateTime.now().toIso8601String().substring(0, 10);
-      if (activePlan?.id != null) {
-        await ref.read(mealPlanRepoProvider).addManualItem(
-              planId: activePlan!.id!,
-              customTitle: titleCtrl.text.trim(),
-              day: today,
-              mealType: mealType,
-              servings: activePlan.servings,
-            );
-      } else {
-        await ref.read(mealPlanRepoProvider).createPlanWithItems(
-          period: 'daily',
-          startDate: today,
-          endDate: today,
-          servings: 4,
-          items: [
-            (
-              recipeId: null,
-              customTitle: titleCtrl.text.trim(),
-              day: today,
-              mealType: mealType,
-              servings: 4,
-              estCost: Money.zero,
-              reason: null,
-            ),
-          ],
-        );
-      }
-      refreshAllData(ref);
+        ],
+      );
     }
+    refreshAllData(ref);
   }
 }

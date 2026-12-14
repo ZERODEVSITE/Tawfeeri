@@ -11,39 +11,70 @@ import 'package:tawfeeri/recipes_screens.dart';
 import 'package:tawfeeri/shopping_screen.dart';
 import 'package:tawfeeri/splash_onboarding_screens.dart';
 import 'package:tawfeeri/tokens.dart';
+import 'package:tawfeeri/design_kit.dart';
 
 final appRouter = GoRouter(
   initialLocation: '/splash',
   routes: [
     GoRoute(path: '/splash', builder: (_, __) => const SplashScreen()),
-    GoRoute(path: '/onboarding', builder: (_, __) => const OnboardingScreen()),
+    GoRoute(path: '/onboarding', pageBuilder: (_, state) => _fade(state, const OnboardingScreen())),
     StatefulShellRoute.indexedStack(
-      builder: (context, state, shell) => _AppShell(shell: shell),
+      pageBuilder: (context, state, shell) => _fade(state, _AppShell(shell: shell)),
       branches: [
         StatefulShellBranch(routes: [GoRoute(path: '/home', builder: (_, __) => const HomeDashboardScreen())]),
         StatefulShellBranch(routes: [GoRoute(path: '/meals', builder: (_, __) => const MealPlannerScreen())]),
         StatefulShellBranch(routes: [GoRoute(path: '/shopping', builder: (_, __) => const ShoppingScreen())]),
         StatefulShellBranch(routes: [GoRoute(path: '/inventory', builder: (_, __) => const InventoryScreen())]),
-        StatefulShellBranch(routes: [GoRoute(path: '/account', builder: (_, __) => const AccountScreen())]),
+        StatefulShellBranch(routes: [GoRoute(path: '/account', builder: (_, __) => const SettingsScreen())]),
       ],
     ),
-    GoRoute(path: '/household', builder: (_, __) => const HouseholdScreen()),
-    GoRoute(path: '/budget', builder: (_, __) => const BudgetScreen()),
-    GoRoute(path: '/stores', builder: (_, __) => const StoresScreen()),
-    GoRoute(path: '/products', builder: (_, __) => const ProductsScreen()),
-    GoRoute(path: '/recipes', builder: (_, __) => const RecipesLibraryScreen()),
+    GoRoute(path: '/household', pageBuilder: (_, state) => _slide(state, const HouseholdScreen())),
+    GoRoute(path: '/budget', pageBuilder: (_, state) => _slide(state, const BudgetScreen())),
+    GoRoute(path: '/stores', pageBuilder: (_, state) => _slide(state, const StoresScreen())),
+    GoRoute(path: '/products', pageBuilder: (_, state) => _slide(state, const ProductsScreen())),
+    GoRoute(path: '/recipes', pageBuilder: (_, state) => _slide(state, const RecipesLibraryScreen())),
     GoRoute(
       path: '/recipes/:id',
-      builder: (_, state) => RecipeDetailScreen(recipeId: int.parse(state.pathParameters['id']!)),
+      pageBuilder: (_, state) => _slide(state, RecipeDetailScreen(recipeId: int.parse(state.pathParameters['id']!))),
     ),
-    GoRoute(path: '/smart-cook', builder: (_, __) => const SmartCookScreen()),
-    GoRoute(path: '/invoice-scanner', builder: (_, __) => const InvoiceScannerScreen()),
-    GoRoute(path: '/notifications', builder: (_, __) => const NotificationsScreen()),
-    GoRoute(path: '/backup', builder: (_, __) => const BackupScreen()),
-    GoRoute(path: '/settings', builder: (_, __) => const SettingsScreen()),
-    GoRoute(path: '/about', builder: (_, __) => const AboutScreen()),
+    GoRoute(path: '/smart-cook', pageBuilder: (_, state) => _slide(state, const SmartCookScreen())),
+    GoRoute(path: '/invoice-scanner', pageBuilder: (_, state) => _slide(state, const InvoiceScannerScreen())),
+    GoRoute(path: '/notifications', pageBuilder: (_, state) => _slide(state, const NotificationsScreen())),
+    GoRoute(path: '/backup', pageBuilder: (_, state) => _slide(state, const BackupScreen())),
+    GoRoute(path: '/settings', pageBuilder: (_, state) => _slide(state, const SettingsScreen())),
+    GoRoute(path: '/about', pageBuilder: (_, state) => _slide(state, const AboutScreen())),
   ],
 );
+
+/// Fade-through with a gentle zoom: continues the splash animation.
+CustomTransitionPage<void> _fade(GoRouterState state, Widget child) => CustomTransitionPage<void>(
+      key: state.pageKey,
+      child: child,
+      transitionDuration: const Duration(milliseconds: 520),
+      reverseTransitionDuration: const Duration(milliseconds: 300),
+      transitionsBuilder: (context, anim, secondary, child) {
+        final a = CurvedAnimation(parent: anim, curve: Curves.easeOutCubic);
+        return FadeTransition(
+          opacity: a,
+          child: ScaleTransition(scale: Tween<double>(begin: 0.96, end: 1).animate(a), child: child),
+        );
+      },
+    );
+
+/// Fade + upward slide for pushed screens.
+CustomTransitionPage<void> _slide(GoRouterState state, Widget child) => CustomTransitionPage<void>(
+      key: state.pageKey,
+      child: child,
+      transitionDuration: const Duration(milliseconds: 340),
+      reverseTransitionDuration: const Duration(milliseconds: 260),
+      transitionsBuilder: (context, anim, secondary, child) {
+        final a = CurvedAnimation(parent: anim, curve: Curves.easeOutCubic);
+        return FadeTransition(
+          opacity: a,
+          child: SlideTransition(position: Tween<Offset>(begin: const Offset(0, 0.04), end: Offset.zero).animate(a), child: child),
+        );
+      },
+    );
 
 class _AppShell extends StatelessWidget {
   const _AppShell({required this.shell});
@@ -64,7 +95,7 @@ class _AppShell extends StatelessWidget {
           NavigationDestination(icon: const Icon(LucideIcons.utensils), label: l10n.navMeals),
           NavigationDestination(icon: const Icon(LucideIcons.shoppingCart), label: l10n.navShopping),
           NavigationDestination(icon: const Icon(LucideIcons.package), label: l10n.navInventory),
-          NavigationDestination(icon: const Icon(LucideIcons.user), label: l10n.navAccount),
+          NavigationDestination(icon: const Icon(LucideIcons.settings), label: DS.of(context).navSettings),
         ],
       ),
       ),

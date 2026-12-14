@@ -38,7 +38,7 @@ class HomeDashboardScreen extends ConsumerWidget {
             child: ListView(
               physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.fromLTRB(Tk.s16, Tk.s12, Tk.s16, Tk.s32),
-              children: [
+              children: _stagger([
                 _Header(
                   title: userName.isEmpty ? l10n.homeGreeting : '${ds.hello}، $userName',
                   subtitle: l10n.homeSubtitle,
@@ -52,7 +52,7 @@ class HomeDashboardScreen extends ConsumerWidget {
 
                 // ───────── Smart budget (hero) ─────────
                 budgetAsync.when(
-                  loading: () => const GlassCard(glow: true, child: SizedBox(height: 180, child: Center(child: CircularProgressIndicator()))),
+                  loading: () => const SkeletonBlock(height: 200, glow: true),
                   error: (_, __) => EmptyStateCard(icon: LucideIcons.alertCircle, message: l10n.errorGeneric),
                   data: (sum) {
                     final active = sum.activeBudget;
@@ -178,7 +178,7 @@ class HomeDashboardScreen extends ConsumerWidget {
                                 ],
                               );
                             },
-                            orElse: () => const SizedBox(height: 120, child: Center(child: CircularProgressIndicator())),
+                            orElse: () => const _MiniSkeleton(),
                           ),
                         ),
                       ),
@@ -195,7 +195,7 @@ class HomeDashboardScreen extends ConsumerWidget {
                               Text(ds.mealsTitle, style: context.tt.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
                               const SizedBox(height: Tk.s12),
                               planAsync.when(
-                                loading: () => const SizedBox(height: 60, child: Center(child: CircularProgressIndicator())),
+                                loading: () => const _MiniSkeleton(),
                                 error: (_, __) => const SizedBox.shrink(),
                                 data: (data) {
                                   final todayMeals = data.items.where((m) => m.day == todayStr).toList();
@@ -276,7 +276,7 @@ class HomeDashboardScreen extends ConsumerWidget {
                 SectionHeader(title: ds.weekTitle, actionLabel: l10n.analyticsTitle, onAction: () => context.push('/budget')),
                 const SizedBox(height: 8),
                 chartAsync.when(
-                  loading: () => const GlassCard(child: SizedBox(height: 170, child: Center(child: CircularProgressIndicator()))),
+                  loading: () => const SkeletonBlock(height: 170),
                   error: (_, __) => const SizedBox.shrink(),
                   data: (points) {
                     final maxY = points.fold<double>(10, (m, p) => p.total.major > m ? p.total.major : m) * 1.2;
@@ -338,7 +338,7 @@ class HomeDashboardScreen extends ConsumerWidget {
                     );
                   },
                 ),
-              ],
+              ]),
             ),
           ),
         ),
@@ -732,4 +732,26 @@ class _ChefHero extends StatelessWidget {
       ),
     );
   }
+}
+
+
+List<Widget> _stagger(List<Widget> l) => [
+      for (var i = 0; i < l.length; i++) Reveal(delayMs: (i * 55).clamp(0, 650), child: l[i]),
+    ];
+
+class _MiniSkeleton extends StatelessWidget {
+  const _MiniSkeleton();
+  @override
+  Widget build(BuildContext context) => const Shimmer(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SkeletonBox(height: 14),
+            SizedBox(height: 10),
+            SkeletonBox(height: 12, width: 80),
+            SizedBox(height: 10),
+            SkeletonBox(height: 12, width: 110),
+          ],
+        ),
+      );
 }

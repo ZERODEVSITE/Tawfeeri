@@ -300,4 +300,613 @@ class DS {
   String get nameLabel => ar ? 'اسمك' : 'Your name';
   String get nameHint => ar ? 'مثال: سارة' : 'e.g. Sara';
   String get nameSkipNote => ar ? 'يمكنك تغييره لاحقاً' : 'You can change it later';
+
+  // Shared / forms
+  String get quickPick => ar ? 'اختيار سريع' : 'Quick pick';
+  String get today => ar ? 'اليوم' : 'Today';
+  String get in3d => ar ? 'بعد ٣ أيام' : 'In 3 days';
+  String get in1w => ar ? 'بعد أسبوع' : 'In 1 week';
+  String get in1m => ar ? 'بعد شهر' : 'In 1 month';
+  String get in6m => ar ? 'بعد ٦ أشهر' : 'In 6 months';
+  String get clearDate => ar ? 'مسح التاريخ' : 'Clear date';
+  String get basics => ar ? 'الأساسيات' : 'Basics';
+  String get pricing => ar ? 'التسعير' : 'Pricing';
+  String get dates => ar ? 'التواريخ' : 'Dates';
+  String get stockAlert => ar ? 'تنبيه المخزون' : 'Stock alert';
+  String get lowAtHint => ar ? 'نبّهني عندما تصل الكمية إلى' : 'Alert me when quantity reaches';
+  String get moreDetails => ar ? 'تفاصيل إضافية' : 'More details';
+  String get mealDay => ar ? 'يوم الوجبة' : 'Meal day';
+  String get servingsLabel => ar ? 'عدد الحصص' : 'Servings';
+  String get fromRecipes => ar ? 'اختر من وصفاتك' : 'Pick from your recipes';
+  String get dishName => ar ? 'اسم الوجبة' : 'Meal name';
+  String get mealType => ar ? 'نوع الوجبة' : 'Meal type';
+  String get difficulty => ar ? 'الصعوبة' : 'Difficulty';
+  String get cuisine => ar ? 'المطبخ' : 'Cuisine';
+  String get prepMin => ar ? 'دقائق التحضير' : 'Prep minutes';
+  String get cookMin => ar ? 'دقائق الطهي' : 'Cook minutes';
+  String get addIngredient => ar ? 'إضافة مكوّن' : 'Add ingredient';
+  String get addStep => ar ? 'إضافة خطوة' : 'Add step';
+  String get ingredientName => ar ? 'اسم المكوّن' : 'Ingredient';
+  String get stepText => ar ? 'نص الخطوة' : 'Step';
+  String get description => ar ? 'وصف مختصر' : 'Short description';
+  String get contactDelivery => ar ? 'التواصل والتوصيل' : 'Contact & delivery';
+  String get newExpense => ar ? 'مصروف جديد' : 'New expense';
+  String get editExpenseT => ar ? 'تعديل المصروف' : 'Edit expense';
+  String get amountQuick => ar ? 'مبالغ سريعة' : 'Quick amounts';
+  String get budgetPeriod => ar ? 'فترة الميزانية' : 'Budget period';
+  String get priceTitle => ar ? 'تعديل السعر' : 'Edit price';
+  String get add2 => ar ? 'إضافة' : 'Add';
+  String get nothingFound => ar ? 'لا توجد نتائج' : 'Nothing found';
+  String get itemsInList => ar ? 'عناصر' : 'items';
+
+  // Settings hub
+  String get navSettings => ar ? 'الإعدادات' : 'Settings';
+  String get settingsSub => ar ? 'تحكّم كامل في حسابك وبرنامجك' : 'Full control of your account and app';
+  String get profile => ar ? 'الملف الشخصي' : 'Profile';
+  String get yourName => ar ? 'اسمك' : 'Your name';
+  String get editName => ar ? 'تعديل الاسم' : 'Edit name';
+  String get setName => ar ? 'أضف اسمك' : 'Add your name';
+  String get nameSaved => ar ? 'تم تحديث الاسم' : 'Name updated';
+  String get management => ar ? 'الإدارة' : 'Management';
+  String get customization => ar ? 'التخصيص' : 'Customization';
+  String get appearance => ar ? 'المظهر' : 'Appearance';
+  String get notifSection => ar ? 'الإشعارات' : 'Notifications';
+  String get notifCenter => ar ? 'مركز الإشعارات' : 'Notification center';
+  String get dataSection => ar ? 'البيانات والنسخ الاحتياطي' : 'Data & backup';
+  String get aboutSection => ar ? 'عن التطبيق' : 'About';
+  String get quickTools => ar ? 'أدوات سريعة' : 'Quick tools';
+  String get householdSub => ar ? 'أفراد الأسرة والحصص والحساسية' : 'Members, portions and allergies';
+  String get budgetSub => ar ? 'الميزانية والمصروفات والتحليلات' : 'Budget, expenses and analytics';
+  String get storesSub => ar ? 'محلاتك المفضلة وأسعارها' : 'Your stores and their prices';
+  String get productsSub => ar ? 'دليل المنتجات والأسعار التقديرية' : 'Product guide and estimated prices';
+  String get recipesSub => ar ? 'مكتبة وصفاتك وإضافة وصفات جديدة' : 'Your recipe library';
+  String get cookSub => ar ? 'وصفات من مخزونك الحالي' : 'Recipes from your stock';
+  String get scanSub => ar ? 'اقرأ الفاتورة وسجّلها كمصروف' : 'Read an invoice and log it';
+  String get backupSub => ar ? 'احفظ بياناتك أو استرجعها' : 'Save or restore your data';
+}
+
+// ─────────────────────────────────────────────────────────────────────────
+// Shared page chrome, skeleton loaders and list widgets
+// ─────────────────────────────────────────────────────────────────────────
+
+/// Fade + slide-up entrance, staggered with [delayMs].
+class Reveal extends StatefulWidget {
+  const Reveal({super.key, required this.child, this.delayMs = 0});
+  final Widget child;
+  final int delayMs;
+  @override
+  State<Reveal> createState() => _RevealState();
+}
+
+class _RevealState extends State<Reveal> with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 560));
+  late final Animation<double> _a = CurvedAnimation(parent: _c, curve: Curves.easeOutCubic);
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.delayMs <= 0) {
+      _c.forward();
+    } else {
+      Future.delayed(Duration(milliseconds: widget.delayMs), () {
+        if (mounted) _c.forward();
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => FadeTransition(
+        opacity: _a,
+        child: SlideTransition(
+          position: Tween<Offset>(begin: const Offset(0, 0.07), end: Offset.zero).animate(_a),
+          child: widget.child,
+        ),
+      );
+}
+
+class _SlideGradient extends GradientTransform {
+  const _SlideGradient(this.p);
+  final double p;
+  @override
+  Matrix4? transform(Rect bounds, {TextDirection? textDirection}) => Matrix4.translationValues(bounds.width * p, 0, 0);
+}
+
+/// Wraps skeleton boxes and sweeps a light band across them.
+class Shimmer extends StatefulWidget {
+  const Shimmer({super.key, required this.child});
+  final Widget child;
+  @override
+  State<Shimmer> createState() => _ShimmerState();
+}
+
+class _ShimmerState extends State<Shimmer> with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 1500))..repeat();
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final hi = isDark ? Tk.mint.withValues(alpha: 0.20) : Colors.white.withValues(alpha: 0.85);
+    return AnimatedBuilder(
+      animation: _c,
+      child: widget.child,
+      builder: (context, child) => ShaderMask(
+        blendMode: BlendMode.srcATop,
+        shaderCallback: (rect) => LinearGradient(
+          begin: Alignment.centerLeft,
+          end: Alignment.centerRight,
+          colors: [hi.withValues(alpha: 0), hi, hi.withValues(alpha: 0)],
+          stops: const [0.30, 0.50, 0.70],
+          transform: _SlideGradient(_c.value * 2 - 1),
+        ).createShader(rect),
+        child: child,
+      ),
+    );
+  }
+}
+
+class SkeletonBox extends StatelessWidget {
+  const SkeletonBox({super.key, this.width, this.height = 14, this.radius = 10});
+  final double? width;
+  final double height;
+  final double radius;
+  @override
+  Widget build(BuildContext context) {
+    final on = Theme.of(context).colorScheme.onSurface;
+    return Container(
+      width: width,
+      height: height,
+      decoration: BoxDecoration(color: on.withValues(alpha: 0.10), borderRadius: BorderRadius.circular(radius)),
+    );
+  }
+}
+
+/// A card-shaped placeholder with a leading orb and two text lines.
+class SkeletonCard extends StatelessWidget {
+  const SkeletonCard({super.key, this.height = 78, this.leading = true});
+  final double height;
+  final bool leading;
+  @override
+  Widget build(BuildContext context) {
+    return GlassCard(
+      radius: 22,
+      padding: const EdgeInsets.all(14),
+      child: SizedBox(
+        height: height - 28,
+        child: Row(
+          children: [
+            if (leading) ...[const SkeletonBox(width: 46, height: 46, radius: 16), const SizedBox(width: 12)],
+            const Expanded(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SkeletonBox(height: 14, width: 150),
+                  SizedBox(height: 10),
+                  SkeletonBox(height: 10, width: 90),
+                ],
+              ),
+            ),
+            const SkeletonBox(width: 44, height: 22, radius: 8),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Full-page loading placeholder.
+class SkeletonList extends StatelessWidget {
+  const SkeletonList({super.key, this.count = 5, this.itemHeight = 78, this.padding = const EdgeInsets.all(Tk.s16)});
+  final int count;
+  final double itemHeight;
+  final EdgeInsetsGeometry padding;
+  @override
+  Widget build(BuildContext context) {
+    return Shimmer(
+      child: ListView.separated(
+        physics: const NeverScrollableScrollPhysics(),
+        padding: padding,
+        itemCount: count,
+        separatorBuilder: (_, __) => const SizedBox(height: 10),
+        itemBuilder: (_, __) => SkeletonCard(height: itemHeight),
+      ),
+    );
+  }
+}
+
+/// Inline block placeholder (cards, charts) with shimmer.
+class SkeletonBlock extends StatelessWidget {
+  const SkeletonBlock({super.key, this.height = 120, this.glow = false});
+  final double height;
+  final bool glow;
+  @override
+  Widget build(BuildContext context) {
+    return Shimmer(
+      child: GlassCard(
+        glow: glow,
+        child: SizedBox(
+          height: height,
+          child: const Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SkeletonBox(width: 90, height: 10),
+              SizedBox(height: 14),
+              SkeletonBox(width: 180, height: 22),
+              SizedBox(height: 14),
+              SkeletonBox(height: 12),
+              Spacer(),
+              SkeletonBox(width: 120, height: 34, radius: 20),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Standard page with the glass backdrop and a custom top bar.
+class GlassPage extends StatelessWidget {
+  const GlassPage({
+    super.key,
+    required this.title,
+    required this.body,
+    this.subtitle,
+    this.actions = const [],
+    this.fab,
+    this.header,
+  });
+  final String title;
+  final String? subtitle;
+  final Widget body;
+  final List<Widget> actions;
+  final Widget? fab;
+  final Widget? header; // optional widget under the title (filters, tabs)
+
+  @override
+  Widget build(BuildContext context) {
+    final tt = Theme.of(context).textTheme;
+    final sem = Theme.of(context).extension<SemanticColors>()!;
+    final canBack = Navigator.of(context).canPop();
+    return Scaffold(
+      backgroundColor: Colors.transparent,
+      floatingActionButton: fab,
+      body: AppBackdrop(
+        child: SafeArea(
+          bottom: false,
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(Tk.s16, Tk.s8, Tk.s16, Tk.s8),
+                child: Row(
+                  children: [
+                    if (canBack) ...[
+                      _BarButton(icon: Icons.arrow_back_ios_new_rounded, onTap: () => Navigator.of(context).maybePop()),
+                      const SizedBox(width: 12),
+                    ],
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: tt.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+                          if (subtitle != null)
+                            Text(subtitle!, maxLines: 1, overflow: TextOverflow.ellipsis, style: tt.bodySmall?.copyWith(color: sem.mutedText)),
+                        ],
+                      ),
+                    ),
+                    ...actions.expand((a) => [const SizedBox(width: 8), a]),
+                  ],
+                ),
+              ),
+              if (header != null) header!,
+              Expanded(child: body),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _BarButton extends StatelessWidget {
+  const _BarButton({required this.icon, required this.onTap});
+  final IconData icon;
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) {
+    final sem = Theme.of(context).extension<SemanticColors>()!;
+    return Material(
+      color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.06),
+      shape: CircleBorder(side: BorderSide(color: sem.softBorder)),
+      child: InkWell(
+        customBorder: const CircleBorder(),
+        onTap: onTap,
+        child: SizedBox(width: 42, height: 42, child: Icon(icon, size: 18)),
+      ),
+    );
+  }
+}
+
+/// Round icon button for page-bar actions.
+class BarAction extends StatelessWidget {
+  const BarAction({super.key, required this.icon, required this.onTap, this.tooltip, this.color});
+  final IconData icon;
+  final VoidCallback onTap;
+  final String? tooltip;
+  final Color? color;
+  @override
+  Widget build(BuildContext context) {
+    final sem = Theme.of(context).extension<SemanticColors>()!;
+    return Tooltip(
+      message: tooltip ?? '',
+      child: Material(
+        color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.06),
+        shape: CircleBorder(side: BorderSide(color: sem.softBorder)),
+        child: InkWell(
+          customBorder: const CircleBorder(),
+          onTap: onTap,
+          child: SizedBox(width: 42, height: 42, child: Icon(icon, size: 20, color: color)),
+        ),
+      ),
+    );
+  }
+}
+
+/// Big glowing "add" button used on every list screen.
+class GlowFab extends StatelessWidget {
+  const GlowFab({super.key, required this.label, required this.onPressed, this.icon = Icons.add_rounded});
+  final String label;
+  final VoidCallback onPressed;
+  final IconData icon;
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(22),
+        boxShadow: [BoxShadow(color: Tk.mint.withValues(alpha: 0.45), blurRadius: 26, spreadRadius: -4, offset: const Offset(0, 8))],
+      ),
+      child: FloatingActionButton.extended(
+        onPressed: onPressed,
+        elevation: 0,
+        focusElevation: 0,
+        hoverElevation: 0,
+        highlightElevation: 0,
+        backgroundColor: Tk.mint,
+        foregroundColor: const Color(0xFF03211A),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+        icon: Icon(icon, size: 26),
+        label: Text(label, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
+      ),
+    );
+  }
+}
+
+/// Row card used by every list (inventory, stores, products, ...).
+class GlassTile extends StatelessWidget {
+  const GlassTile({
+    super.key,
+    required this.title,
+    this.subtitle,
+    this.extra,
+    this.leading,
+    this.trailing,
+    this.onTap,
+    this.accent,
+  });
+  final String title;
+  final String? subtitle;
+  final Widget? extra;
+  final Widget? leading;
+  final Widget? trailing;
+  final VoidCallback? onTap;
+  final Color? accent;
+
+  @override
+  Widget build(BuildContext context) {
+    final tt = Theme.of(context).textTheme;
+    final sem = Theme.of(context).extension<SemanticColors>()!;
+    return GlassCard(
+      radius: 22,
+      onTap: onTap,
+      padding: const EdgeInsets.all(14),
+      child: Row(
+        children: [
+          if (leading != null) ...[leading!, const SizedBox(width: 12)],
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, maxLines: 2, overflow: TextOverflow.ellipsis, style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
+                if (subtitle != null) ...[
+                  const SizedBox(height: 3),
+                  Text(subtitle!, maxLines: 2, overflow: TextOverflow.ellipsis, style: tt.bodySmall?.copyWith(color: sem.mutedText)),
+                ],
+                if (extra != null) ...[const SizedBox(height: 6), extra!],
+              ],
+            ),
+          ),
+          if (trailing != null) ...[const SizedBox(width: 8), trailing!],
+        ],
+      ),
+    );
+  }
+}
+
+/// Small round icon button for tile actions (delete, +, -).
+class MiniAction extends StatelessWidget {
+  const MiniAction({super.key, required this.icon, required this.onTap, this.color, this.tooltip});
+  final IconData icon;
+  final VoidCallback onTap;
+  final Color? color;
+  final String? tooltip;
+  @override
+  Widget build(BuildContext context) {
+    final c = color ?? Theme.of(context).extension<SemanticColors>()!.mutedText;
+    return Tooltip(
+      message: tooltip ?? '',
+      child: InkResponse(
+        onTap: onTap,
+        radius: 24,
+        child: Padding(padding: const EdgeInsets.all(7), child: Icon(icon, size: 21, color: c)),
+      ),
+    );
+  }
+}
+
+/// Coloured status chip ("low stock", "expired", ...).
+class StatusTag extends StatelessWidget {
+  const StatusTag({super.key, required this.label, required this.color});
+  final String label;
+  final Color color;
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+        decoration: BoxDecoration(
+          color: color.withValues(alpha: 0.14),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: color.withValues(alpha: 0.4)),
+        ),
+        child: Text(label, style: Theme.of(context).textTheme.labelSmall?.copyWith(color: color, fontWeight: FontWeight.w800)),
+      );
+}
+
+/// Pill-style segmented control replacing SegmentedButton.
+class GlassSegments<T> extends StatelessWidget {
+  const GlassSegments({super.key, required this.items, required this.value, required this.onChanged});
+  final List<({T value, String label})> items;
+  final T value;
+  final ValueChanged<T> onChanged;
+  @override
+  Widget build(BuildContext context) {
+    final sem = Theme.of(context).extension<SemanticColors>()!;
+    final tt = Theme.of(context).textTheme;
+    return Container(
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(22),
+        color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.05),
+        border: Border.all(color: sem.softBorder),
+      ),
+      child: Row(
+        children: items.map((it) {
+          final sel = it.value == value;
+          return Expanded(
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () => onChanged(it.value),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 220),
+                curve: Curves.easeOut,
+                padding: const EdgeInsets.symmetric(vertical: 11),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(18),
+                  color: sel ? Tk.mint : Colors.transparent,
+                  boxShadow: sel ? [BoxShadow(color: Tk.mint.withValues(alpha: 0.35), blurRadius: 14, spreadRadius: -3)] : null,
+                ),
+                alignment: Alignment.center,
+                child: Text(
+                  it.label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: tt.labelLarge?.copyWith(
+                    fontWeight: FontWeight.w800,
+                    color: sel ? const Color(0xFF03211A) : sem.mutedText,
+                  ),
+                ),
+              ),
+            ),
+          );
+        }).toList(),
+      ),
+    );
+  }
+}
+
+/// Search field in the glass style.
+class GlassSearch extends StatelessWidget {
+  const GlassSearch({super.key, required this.hint, required this.onChanged});
+  final String hint;
+  final ValueChanged<String> onChanged;
+  @override
+  Widget build(BuildContext context) {
+    return TextField(
+      onChanged: onChanged,
+      decoration: InputDecoration(
+        hintText: hint,
+        prefixIcon: const Icon(Icons.search_rounded, color: Tk.mint),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      ),
+    );
+  }
+}
+
+/// Centered empty-state with a glowing orb and an optional action.
+class GlassEmpty extends StatelessWidget {
+  const GlassEmpty({super.key, required this.icon, required this.message, this.actionLabel, this.onAction});
+  final IconData icon;
+  final String message;
+  final String? actionLabel;
+  final VoidCallback? onAction;
+  @override
+  Widget build(BuildContext context) {
+    final tt = Theme.of(context).textTheme;
+    final sem = Theme.of(context).extension<SemanticColors>()!;
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(Tk.s32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 96,
+              height: 96,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: RadialGradient(colors: [Tk.mint.withValues(alpha: 0.24), Tk.mint.withValues(alpha: 0.04)]),
+                border: Border.all(color: Tk.mint.withValues(alpha: 0.4)),
+                boxShadow: [BoxShadow(color: Tk.mint.withValues(alpha: 0.2), blurRadius: 30, spreadRadius: -4)],
+              ),
+              child: Icon(icon, size: 42, color: Tk.mint),
+            ),
+            const SizedBox(height: Tk.s20),
+            Text(message, textAlign: TextAlign.center, style: tt.bodyLarge?.copyWith(color: sem.mutedText, height: 1.5)),
+            if (actionLabel != null && onAction != null) ...[
+              const SizedBox(height: Tk.s20),
+              GlassPill(label: actionLabel!, icon: Icons.add_rounded, filled: true, onTap: onAction),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Section heading with an optional trailing action.
+class GlassSection extends StatelessWidget {
+  const GlassSection(this.title, {super.key, this.padding = const EdgeInsets.fromLTRB(4, 8, 4, 8)});
+  final String title;
+  final EdgeInsetsGeometry padding;
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: padding,
+        child: Text(
+          title,
+          style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                color: Tk.mint,
+                fontWeight: FontWeight.w800,
+                letterSpacing: 0.3,
+              ),
+        ),
+      );
 }

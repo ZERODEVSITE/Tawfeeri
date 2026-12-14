@@ -1,246 +1,266 @@
+import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
-import 'package:tawfeeri/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:tawfeeri/add_forms.dart';
+import 'package:tawfeeri/app_localizations.dart';
+import 'package:tawfeeri/common_widgets.dart';
+import 'package:tawfeeri/design_kit.dart';
 import 'package:tawfeeri/lucide_icons.dart';
+import 'package:tawfeeri/models.dart';
+import 'package:tawfeeri/money.dart';
 import 'package:tawfeeri/providers.dart';
 import 'package:tawfeeri/tokens.dart';
-import 'package:tawfeeri/money.dart';
-import 'package:tawfeeri/units.dart';
-import 'package:tawfeeri/models.dart';
-import 'package:tawfeeri/common_widgets.dart';
 
 class BudgetScreen extends ConsumerWidget {
   const BudgetScreen({super.key});
 
+  Future<void> _setBudget(BuildContext context, WidgetRef ref, Budget? current) async {
+    final b = await BudgetForm.show(context, current: current);
+    if (b == null) return;
+    await ref.read(budgetRepoProvider).setBudget(b);
+    refreshAllData(ref);
+  }
+
+  Future<void> _expense(BuildContext context, WidgetRef ref, {Expense? existing}) async {
+    final e = await ExpenseForm.show(context, existing: existing);
+    if (e == null) return;
+    await ref.read(budgetRepoProvider).saveExpense(e);
+    refreshAllData(ref);
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppL10n.of(context);
+    final ds = DS.of(context);
+    final lang = Localizations.localeOf(context).languageCode;
     final sumAsync = ref.watch(budgetSummaryProvider);
     final expAsync = ref.watch(expensesProvider);
+    final chartAsync = ref.watch(dailySpendProvider);
+    final cats = ref.watch(categoriesProvider).valueOrNull ?? [];
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.budgetTitle),
-        actions: [
-          IconButton(
-            icon: const Icon(LucideIcons.slidersHorizontal),
-            tooltip: l10n.setBudgetNow,
-            onPressed: () => _showSetBudgetDialog(context, ref, sumAsync.valueOrNull?.activeBudget),
-          ),
-        ],
-      ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () => _showExpenseDialog(context, ref),
-        child: const Icon(LucideIcons.plus),
-      ),
+    return GlassPage(
+      title: l10n.budgetTitle,
+      fab: GlowFab(label: ds.newExpense, onPressed: () => _expense(context, ref)),
+      actions: [
+        BarAction(
+          icon: LucideIcons.slidersHorizontal,
+          tooltip: l10n.setBudgetNow,
+          onTap: () => _setBudget(context, ref, sumAsync.valueOrNull?.activeBudget),
+        ),
+      ],
       body: ListView(
-        padding: const EdgeInsets.all(Tk.s16),
+        padding: const EdgeInsets.fromLTRB(Tk.s16, 4, Tk.s16, 110),
         children: [
           sumAsync.when(
-            loading: () => const Center(child: CircularProgressIndicator()),
-            error: (_, __) => Text(l10n.errorGeneric),
-            data: (sum) => Card(
-              child: Padding(
-                padding: const EdgeInsets.all(Tk.s16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Text(l10n.currentBudget, style: context.tt.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
-                        const Spacer(),
-                        TextButton(
-                          onPressed: () => _showSetBudgetDialog(context, ref, sum.activeBudget),
-                          child: Text(l10n.edit),
+            loading: () => const SkeletonBlock(height: 230, glow: true),
+            error: (_, __) => GlassEmpty(icon: LucideIcons.alertCircle, message: l10n.errorGeneric),
+            data: (sum) {
+              final active = sum.activeBudget;
+              final ratio = (active != null && active.amount.minor > 0)
+                  ? (sum.spentInPeriod.minor / active.amount.minor).clamp(0.0, 1.0)
+                  : 0.0;
+              final barColor = sum.isExceeded ? context.sem.danger : (sum.isNearLimit ? context.sem.warning : Tk.mint);
+              return Reveal(
+                child: GlassCard(
+                  glow: true,
+                  padding: const EdgeInsets.all(Tk.s20),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Expanded(child: CardEyebrow(l10n.currentBudget)),
+                          GlassPill(label: l10n.edit, icon: LucideIcons.slidersHorizontal, onTap: () => _setBudget(context, ref, active)),
+                        ],
+                      ),
+                      const SizedBox(height: 6),
+                      Text(l10n.remainingBudget, style: context.tt.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+                      const SizedBox(height: 4),
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: AlignmentDirectional.centerStart,
+                        child: Text(
+                          formatMoney(sum.remaining, context),
+                          style: context.tt.displaySmall?.copyWith(fontWeight: FontWeight.w800, color: barColor, height: 1.1),
                         ),
-                      ],
-                    ),
-                    const SizedBox(height: 8),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: _Stat(
-                            label: l10n.budgetAmount,
-                            value: sum.activeBudget != null ? formatMoney(sum.activeBudget!.amount, context) : '-',
-                          ),
+                      ),
+                      if (active != null) ...[
+                        const SizedBox(height: Tk.s16),
+                        GlowBar(value: 1 - ratio, color: barColor),
+                        const SizedBox(height: 8),
+                        Text(
+                          '${((1 - ratio) * 100).round()}% ${ds.leftPct}',
+                          style: context.tt.labelMedium?.copyWith(color: barColor, fontWeight: FontWeight.w700),
                         ),
-                        Expanded(child: _Stat(label: l10n.spentSoFar, value: formatMoney(sum.spentInPeriod, context))),
-                        Expanded(
-                          child: _Stat(
-                            label: l10n.remainingBudget,
-                            value: formatMoney(sum.remaining, context),
-                            color: sum.isExceeded ? context.sem.danger : context.sem.success,
-                          ),
-                        ),
+                      ] else ...[
+                        const SizedBox(height: 8),
+                        Text(l10n.noBudgetSet, style: context.tt.bodyMedium?.copyWith(color: context.sem.mutedText)),
                       ],
-                    ),
-                    const Divider(height: 24),
-                    Row(
-                      children: [
-                        Expanded(child: _Stat(label: l10n.avgDailySpend, value: formatMoney(sum.avgDailySpend, context))),
-                        Expanded(child: _Stat(label: l10n.weeklySpend, value: formatMoney(sum.weeklySpend, context))),
-                      ],
-                    ),
-                  ],
+                      const SizedBox(height: Tk.s20),
+                      Row(
+                        children: [
+                          Expanded(child: _Stat(label: l10n.budgetAmount, value: active != null ? formatMoney(active.amount, context) : '-')),
+                          Expanded(child: _Stat(label: l10n.spentSoFar, value: formatMoney(sum.spentInPeriod, context))),
+                        ],
+                      ),
+                      const SizedBox(height: 14),
+                      Row(
+                        children: [
+                          Expanded(child: _Stat(label: l10n.avgDailySpend, value: formatMoney(sum.avgDailySpend, context))),
+                          Expanded(child: _Stat(label: l10n.weeklySpend, value: formatMoney(sum.weeklySpend, context))),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-            ),
+              );
+            },
           ),
           const SizedBox(height: Tk.s20),
-          SectionHeader(title: l10n.analyticsTitle),
-          const SizedBox(height: 8),
+          GlassSection(ds.weekTitle),
+          chartAsync.when(
+            loading: () => const SkeletonBlock(height: 150),
+            error: (_, __) => const SizedBox.shrink(),
+            data: (points) {
+              final maxY = points.fold<double>(10, (m, p) => p.total.major > m ? p.total.major.toDouble() : m) * 1.2;
+              return GlassCard(
+                padding: const EdgeInsets.fromLTRB(Tk.s16, Tk.s20, Tk.s16, Tk.s12),
+                child: SizedBox(
+                  height: 160,
+                  child: BarChart(
+                    BarChartData(
+                      maxY: maxY,
+                      borderData: FlBorderData(show: false),
+                      gridData: const FlGridData(show: false),
+                      barTouchData: BarTouchData(enabled: false),
+                      titlesData: FlTitlesData(
+                        topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                        rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                        leftTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                        bottomTitles: AxisTitles(
+                          sideTitles: SideTitles(
+                            showTitles: true,
+                            getTitlesWidget: (val, _) {
+                              final i = val.toInt();
+                              if (i < 0 || i >= points.length) return const SizedBox.shrink();
+                              return Padding(
+                                padding: const EdgeInsets.only(top: 6),
+                                child: Text(points[i].day.substring(8, 10), style: context.tt.labelSmall?.copyWith(color: context.sem.mutedText)),
+                              );
+                            },
+                          ),
+                        ),
+                      ),
+                      barGroups: List.generate(
+                        points.length,
+                        (i) => BarChartGroupData(
+                          x: i,
+                          barRods: [
+                            BarChartRodData(
+                              toY: points[i].total.major.toDouble(),
+                              gradient: LinearGradient(
+                                begin: Alignment.bottomCenter,
+                                end: Alignment.topCenter,
+                                colors: [Tk.teal.withValues(alpha: 0.75), Tk.mint],
+                              ),
+                              width: 16,
+                              borderRadius: BorderRadius.circular(8),
+                              backDrawRodData: BackgroundBarChartRodData(show: true, toY: maxY, color: Colors.white.withValues(alpha: 0.05)),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
+          const SizedBox(height: Tk.s20),
+          GlassSection(l10n.analyticsTitle),
           expAsync.when(
-            loading: () => const Center(child: CircularProgressIndicator()),
-            error: (_, __) => Text(l10n.errorGeneric),
+            loading: () => const SkeletonList(count: 4, padding: EdgeInsets.zero),
+            error: (_, __) => GlassEmpty(icon: LucideIcons.alertCircle, message: l10n.errorGeneric),
             data: (expenses) {
               if (expenses.isEmpty) {
-                return EmptyStateCard(
-                  icon: LucideIcons.receipt,
-                  message: l10n.noDataYet,
-                  actionLabel: l10n.addExpense,
-                  onAction: () => _showExpenseDialog(context, ref),
+                return SizedBox(
+                  height: 300,
+                  child: GlassEmpty(
+                    icon: LucideIcons.receipt,
+                    message: l10n.noDataYet,
+                    actionLabel: l10n.addExpense,
+                    onAction: () => _expense(context, ref),
+                  ),
                 );
               }
-              return Card(
-                child: Column(
-                  children: expenses.map((e) {
-                    return ListTile(
-                      leading: Icon(LucideIcons.receipt, color: context.cs.primary),
-                      title: Text(formatMoney(e.amount, context), style: context.tt.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
-                      subtitle: Text('${e.spentAt.substring(0, 10)}${e.note != null ? ' • ${e.note}' : ''}'),
-                      trailing: IconButton(
-                        icon: const Icon(LucideIcons.trash2, size: 18),
-                        onPressed: () async {
-                          if (e.id == null) return;
-                          await ref.read(budgetRepoProvider).deleteExpense(e.id!);
-                          refreshAllData(ref);
-                        },
+              // Category breakdown
+              final byCat = <String, int>{};
+              for (final e in expenses) {
+                byCat[e.categoryCode ?? 'other'] = (byCat[e.categoryCode ?? 'other'] ?? 0) + e.amount.minor;
+              }
+              final total = byCat.values.fold<int>(0, (a, b) => a + b);
+              final entries = byCat.entries.toList()..sort((a, b) => b.value.compareTo(a.value));
+              String catName(String code) {
+                for (final c in cats) {
+                  if (c.code == code) return c.localizedName(lang);
+                }
+                return code;
+              }
+
+              return Column(
+                children: [
+                  GlassCard(
+                    child: Column(
+                      children: entries.take(5).map((en) {
+                        final share = total == 0 ? 0.0 : en.value / total;
+                        return Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 7),
+                          child: Column(
+                            children: [
+                              Row(
+                                children: [
+                                  Expanded(child: Text(catName(en.key), style: context.tt.bodyMedium?.copyWith(fontWeight: FontWeight.w700))),
+                                  Text(formatMoney(Money(en.value), context), style: context.tt.labelLarge?.copyWith(fontWeight: FontWeight.w800)),
+                                ],
+                              ),
+                              const SizedBox(height: 6),
+                              GlowBar(value: share, height: 8),
+                            ],
+                          ),
+                        );
+                      }).toList(),
+                    ),
+                  ),
+                  const SizedBox(height: Tk.s16),
+                  ...expenses.map((e) {
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: GlassTile(
+                        onTap: () => _expense(context, ref, existing: e),
+                        leading: const IconOrb(icon: LucideIcons.receipt, size: 46),
+                        title: formatMoney(e.amount, context),
+                        subtitle: '${e.spentAt.substring(0, 10)}'
+                            '${e.categoryCode != null ? ' • ${catName(e.categoryCode!)}' : ''}'
+                            '${e.note != null ? ' • ${e.note}' : ''}',
+                        trailing: MiniAction(
+                          icon: LucideIcons.trash2,
+                          color: context.sem.danger,
+                          onTap: () async {
+                            if (e.id == null) return;
+                            await ref.read(budgetRepoProvider).deleteExpense(e.id!);
+                            refreshAllData(ref);
+                          },
+                        ),
                       ),
                     );
-                  }).toList(),
-                ),
+                  }),
+                ],
               );
             },
           ),
         ],
       ),
     );
-  }
-
-  Future<void> _showSetBudgetDialog(BuildContext context, WidgetRef ref, Budget? current) async {
-    final l10n = AppL10n.of(context);
-    final amountCtrl = TextEditingController(text: current != null ? current.amount.major.toString() : '');
-    String period = current?.period ?? 'monthly';
-    final formKey = GlobalKey<FormState>();
-
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setS) => AlertDialog(
-          title: Text(l10n.setBudgetNow),
-          content: Form(
-            key: formKey,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                DropdownButtonFormField<String>(
-                  initialValue: period,
-                  items: [
-                    DropdownMenuItem(value: 'daily', child: Text(l10n.periodDaily)),
-                    DropdownMenuItem(value: 'weekly', child: Text(l10n.periodWeekly)),
-                    DropdownMenuItem(value: 'monthly', child: Text(l10n.periodMonthly)),
-                  ],
-                  onChanged: (v) => setS(() => period = v ?? 'monthly'),
-                ),
-                const SizedBox(height: 12),
-                TextFormField(
-                  controller: amountCtrl,
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                  decoration: InputDecoration(labelText: l10n.budgetAmount),
-                  validator: (v) => Money.tryParse(v ?? '') == null ? l10n.invalidNumber : null,
-                ),
-              ],
-            ),
-          ),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.cancel)),
-            FilledButton(
-              onPressed: () {
-                if (formKey.currentState!.validate()) Navigator.pop(ctx, true);
-              },
-              child: Text(l10n.save),
-            ),
-          ],
-        ),
-      ),
-    );
-
-    if (ok == true) {
-      final m = Money.tryParse(amountCtrl.text)!;
-      await ref.read(budgetRepoProvider).setBudget(
-            Budget(
-              period: period,
-              amount: m,
-              startDate: DateTime.now().toIso8601String().substring(0, 10),
-              isActive: true,
-            ),
-          );
-      refreshAllData(ref);
-    }
-  }
-
-  Future<void> _showExpenseDialog(BuildContext context, WidgetRef ref) async {
-    final l10n = AppL10n.of(context);
-    final amountCtrl = TextEditingController();
-    final noteCtrl = TextEditingController();
-    final formKey = GlobalKey<FormState>();
-
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(l10n.addExpense),
-        content: Form(
-          key: formKey,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextFormField(
-                controller: amountCtrl,
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                decoration: InputDecoration(labelText: l10n.expenseAmount),
-                validator: (v) => Money.tryParse(v ?? '') == null ? l10n.invalidNumber : null,
-              ),
-              const SizedBox(height: 10),
-              TextFormField(controller: noteCtrl, decoration: InputDecoration(labelText: l10n.expenseNote)),
-            ],
-          ),
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.cancel)),
-          FilledButton(
-            onPressed: () {
-              if (formKey.currentState!.validate()) Navigator.pop(ctx, true);
-            },
-            child: Text(l10n.save),
-          ),
-        ],
-      ),
-    );
-
-    if (ok == true) {
-      final m = Money.tryParse(amountCtrl.text)!;
-      if (m.minor > 0) {
-        await ref.read(budgetRepoProvider).saveExpense(
-              Expense(
-                amount: m,
-                categoryCode: 'groceries',
-                spentAt: DateTime.now().toUtc().toIso8601String(),
-                note: noteCtrl.text.trim().isEmpty ? null : noteCtrl.text.trim(),
-              ),
-            );
-        refreshAllData(ref);
-      }
-    }
   }
 }
 
@@ -257,84 +277,18 @@ class _Stat extends StatelessWidget {
       children: [
         Text(label, style: context.tt.labelSmall?.copyWith(color: context.sem.mutedText)),
         const SizedBox(height: 2),
-        Text(value, style: context.tt.titleSmall?.copyWith(fontWeight: FontWeight.w700, color: color)),
+        Text(value, style: context.tt.titleSmall?.copyWith(fontWeight: FontWeight.w800, color: color)),
       ],
     );
   }
 }
 
+// ═════════════════════════════ Stores ════════════════════════════════════
+
 class StoresScreen extends ConsumerWidget {
   const StoresScreen({super.key});
 
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppL10n.of(context);
-    final storesAsync = ref.watch(storesProvider);
-
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.storesTitle)),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () => _showStoreDialog(context, ref),
-        child: const Icon(LucideIcons.plus),
-      ),
-      body: storesAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (_, __) => Center(child: Text(l10n.errorGeneric)),
-        data: (stores) {
-          if (stores.isEmpty) {
-            return Padding(
-              padding: const EdgeInsets.all(Tk.s16),
-              child: EmptyStateCard(
-                icon: LucideIcons.store,
-                message: l10n.noDataYet,
-                actionLabel: l10n.addStore,
-                onAction: () => _showStoreDialog(context, ref),
-              ),
-            );
-          }
-          return ListView.separated(
-            padding: const EdgeInsets.all(Tk.s16),
-            itemCount: stores.length,
-            separatorBuilder: (_, __) => const SizedBox(height: 10),
-            itemBuilder: (context, idx) {
-              final s = stores[idx];
-              return Card(
-                child: ListTile(
-                  leading: Icon(LucideIcons.store, color: context.cs.primary),
-                  title: Text(s.name, style: context.tt.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
-                  subtitle: Text('${_storeTypeLabel(s.type, l10n)}${s.area != null ? ' • ${s.area}' : ''}'),
-                  trailing: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      IconButton(
-                        icon: Icon(s.isFavorite ? Icons.star : Icons.star_border, color: s.isFavorite ? context.sem.gold : null),
-                        onPressed: () async {
-                          if (s.id == null) return;
-                          await ref.read(storeProductRepoProvider).toggleFavoriteStore(s.id!, !s.isFavorite);
-                          refreshAllData(ref);
-                        },
-                      ),
-                      IconButton(
-                        icon: const Icon(LucideIcons.trash2, size: 18),
-                        onPressed: () async {
-                          if (s.id == null) return;
-                          await ref.read(storeProductRepoProvider).deleteStore(s.id!);
-                          refreshAllData(ref);
-                        },
-                      ),
-                    ],
-                  ),
-                  onTap: () => _showStoreDialog(context, ref, existing: s),
-                ),
-              );
-            },
-          );
-        },
-      ),
-    );
-  }
-
-  String _storeTypeLabel(String t, AppL10n l10n) => switch (t) {
+  String _typeLabel(String t, AppL10n l10n) => switch (t) {
         'supermarket' => l10n.storeSupermarket,
         'grocery' => l10n.storeGrocery,
         'produce' => l10n.storeProduce,
@@ -345,97 +299,81 @@ class StoresScreen extends ConsumerWidget {
         _ => t,
       };
 
-  Future<void> _showStoreDialog(BuildContext context, WidgetRef ref, {Store? existing}) async {
-    final l10n = AppL10n.of(context);
-    final nameCtrl = TextEditingController(text: existing?.name ?? '');
-    final areaCtrl = TextEditingController(text: existing?.area ?? '');
-    final phoneCtrl = TextEditingController(text: existing?.phone ?? '');
-    final feeCtrl = TextEditingController(text: existing?.deliveryFee != null ? existing!.deliveryFee!.major.toString() : '');
-    String type = existing?.type ?? 'supermarket';
-    bool delivers = existing?.delivers ?? false;
-    final formKey = GlobalKey<FormState>();
+  Future<void> _open(BuildContext context, WidgetRef ref, {Store? existing}) async {
+    final s = await StoreForm.show(context, existing: existing);
+    if (s == null) return;
+    await ref.read(storeProductRepoProvider).saveStore(s);
+    refreshAllData(ref);
+  }
 
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setS) => AlertDialog(
-          title: Text(existing == null ? l10n.addStore : l10n.editStore),
-          content: SingleChildScrollView(
-            child: Form(
-              key: formKey,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  TextFormField(
-                    controller: nameCtrl,
-                    decoration: InputDecoration(labelText: l10n.storeName),
-                    validator: (v) => (v == null || v.trim().isEmpty) ? l10n.requiredField : null,
-                  ),
-                  const SizedBox(height: 10),
-                  DropdownButtonFormField<String>(
-                    initialValue: type,
-                    items: [
-                      DropdownMenuItem(value: 'supermarket', child: Text(l10n.storeSupermarket)),
-                      DropdownMenuItem(value: 'grocery', child: Text(l10n.storeGrocery)),
-                      DropdownMenuItem(value: 'produce', child: Text(l10n.storeProduce)),
-                      DropdownMenuItem(value: 'butcher', child: Text(l10n.storeButcher)),
-                      DropdownMenuItem(value: 'poultry', child: Text(l10n.storePoultry)),
-                      DropdownMenuItem(value: 'fish', child: Text(l10n.storeFish)),
-                      DropdownMenuItem(value: 'bakery', child: Text(l10n.storeBakery)),
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppL10n.of(context);
+    final storesAsync = ref.watch(storesProvider);
+
+    return GlassPage(
+      title: l10n.storesTitle,
+      fab: GlowFab(label: l10n.addStore, onPressed: () => _open(context, ref)),
+      body: storesAsync.when(
+        loading: () => const SkeletonList(count: 5),
+        error: (_, __) => GlassEmpty(icon: LucideIcons.alertCircle, message: l10n.errorGeneric),
+        data: (stores) {
+          if (stores.isEmpty) {
+            return GlassEmpty(
+              icon: LucideIcons.store,
+              message: l10n.noDataYet,
+              actionLabel: l10n.addStore,
+              onAction: () => _open(context, ref),
+            );
+          }
+          return ListView.separated(
+            padding: const EdgeInsets.fromLTRB(Tk.s16, 4, Tk.s16, 110),
+            itemCount: stores.length,
+            separatorBuilder: (_, __) => const SizedBox(height: 10),
+            itemBuilder: (context, idx) {
+              final s = stores[idx];
+              return Reveal(
+                delayMs: (idx.clamp(0, 8)) * 40,
+                child: GlassTile(
+                  onTap: () => _open(context, ref, existing: s),
+                  leading: IconOrb(icon: LucideIcons.store, size: 48, color: s.isFavorite ? context.sem.gold : Tk.mint),
+                  title: s.name,
+                  subtitle: '${_typeLabel(s.type, l10n)}${s.area != null ? ' • ${s.area}' : ''}',
+                  extra: s.delivers ? StatusTag(label: l10n.delivers, color: Tk.mint) : null,
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      MiniAction(
+                        icon: s.isFavorite ? Icons.star_rounded : Icons.star_border_rounded,
+                        color: s.isFavorite ? context.sem.gold : null,
+                        onTap: () async {
+                          if (s.id == null) return;
+                          await ref.read(storeProductRepoProvider).toggleFavoriteStore(s.id!, !s.isFavorite);
+                          refreshAllData(ref);
+                        },
+                      ),
+                      MiniAction(
+                        icon: LucideIcons.trash2,
+                        color: context.sem.danger,
+                        onTap: () async {
+                          if (s.id == null) return;
+                          await ref.read(storeProductRepoProvider).deleteStore(s.id!);
+                          refreshAllData(ref);
+                        },
+                      ),
                     ],
-                    onChanged: (v) => setS(() => type = v ?? 'supermarket'),
                   ),
-                  const SizedBox(height: 10),
-                  TextFormField(controller: areaCtrl, decoration: InputDecoration(labelText: l10n.storeArea)),
-                  const SizedBox(height: 10),
-                  TextFormField(controller: phoneCtrl, decoration: InputDecoration(labelText: l10n.storePhone)),
-                  SwitchListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: Text(l10n.delivers),
-                    value: delivers,
-                    onChanged: (v) => setS(() => delivers = v),
-                  ),
-                  if (delivers)
-                    TextFormField(
-                      controller: feeCtrl,
-                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                      decoration: InputDecoration(labelText: l10n.deliveryFee),
-                    ),
-                ],
-              ),
-            ),
-          ),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.cancel)),
-            FilledButton(
-              onPressed: () {
-                if (formKey.currentState!.validate()) Navigator.pop(ctx, true);
-              },
-              child: Text(l10n.save),
-            ),
-          ],
-        ),
+                ),
+              );
+            },
+          );
+        },
       ),
     );
-
-    if (ok == true) {
-      await ref.read(storeProductRepoProvider).saveStore(
-            Store(
-              id: existing?.id,
-              name: nameCtrl.text.trim(),
-              type: type,
-              area: areaCtrl.text.trim().isEmpty ? null : areaCtrl.text.trim(),
-              phone: phoneCtrl.text.trim().isEmpty ? null : phoneCtrl.text.trim(),
-              delivers: delivers,
-              deliveryFee: Money.tryParse(feeCtrl.text),
-              isFavorite: existing?.isFavorite ?? false,
-              createdAt: existing?.createdAt ?? DateTime.now().toUtc().toIso8601String(),
-            ),
-          );
-      refreshAllData(ref);
-    }
   }
 }
+
+// ═════════════════════════════ Products ══════════════════════════════════
 
 class ProductsScreen extends ConsumerStatefulWidget {
   const ProductsScreen({super.key});
@@ -447,147 +385,72 @@ class ProductsScreen extends ConsumerStatefulWidget {
 class _ProductsScreenState extends ConsumerState<ProductsScreen> {
   String _query = '';
 
+  Future<void> _add() async {
+    final p = await ProductForm.show(context);
+    if (p == null) return;
+    await ref.read(storeProductRepoProvider).saveProduct(p);
+    refreshAllData(ref);
+  }
+
+  Future<void> _editPrice(Product p, String lang) async {
+    final m = await PriceForm.show(context, name: p.localizedName(lang), current: p.defaultPrice);
+    if (m == null || p.id == null) return;
+    await ref.read(storeProductRepoProvider).updateProductDefaultPrice(p.id!, m);
+    refreshAllData(ref);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppL10n.of(context);
+    final ds = DS.of(context);
     final lang = Localizations.localeOf(context).languageCode;
     final prodsAsync = ref.watch(productsProvider);
 
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.productsTitle)),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () => _showAddProductDialog(context),
-        child: const Icon(LucideIcons.plus),
-      ),
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.all(Tk.s16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                TextField(
-                  decoration: InputDecoration(hintText: l10n.search, prefixIcon: const Icon(LucideIcons.search, size: 18)),
-                  onChanged: (v) => setState(() => _query = v),
-                ),
-                const SizedBox(height: 8),
-                const EstimatedPriceBadge(),
-              ],
-            ),
-          ),
-          Expanded(
-            child: prodsAsync.when(
-              loading: () => const Center(child: CircularProgressIndicator()),
-              error: (_, __) => Center(child: Text(l10n.errorGeneric)),
-              data: (all) {
-                final q = _query.trim().toLowerCase();
-                final items = q.isEmpty
-                    ? all
-                    : all.where((p) => p.nameAr.toLowerCase().contains(q) || p.nameEn.toLowerCase().contains(q)).toList();
-
-                return ListView.separated(
-                  padding: const EdgeInsets.fromLTRB(Tk.s16, 0, Tk.s16, 80),
-                  itemCount: items.length,
-                  separatorBuilder: (_, __) => const SizedBox(height: 8),
-                  itemBuilder: (context, idx) {
-                    final p = items[idx];
-                    return Card(
-                      child: ListTile(
-                        title: Text(p.localizedName(lang), style: context.tt.titleSmall?.copyWith(fontWeight: FontWeight.w600)),
-                        subtitle: Text(localizedUnit(p.unit, l10n)),
-                        trailing: Text(
-                          p.defaultPrice != null ? formatMoney(p.defaultPrice!, context) : '-',
-                          style: context.tt.titleSmall?.copyWith(fontWeight: FontWeight.w700, color: context.cs.primary),
-                        ),
-                        onTap: () => _showEditPriceDialog(context, p),
-                      ),
-                    );
-                  },
-                );
-              },
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Future<void> _showEditPriceDialog(BuildContext context, Product p) async {
-    final l10n = AppL10n.of(context);
-    final ctrl = TextEditingController(text: p.defaultPrice != null ? p.defaultPrice!.major.toString() : '');
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(l10n.defaultEstPrice),
-        content: TextField(
-          controller: ctrl,
-          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          decoration: InputDecoration(labelText: l10n.budgetAmount),
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.cancel)),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(l10n.save)),
-        ],
-      ),
-    );
-    if (ok == true && p.id != null) {
-      final m = Money.tryParse(ctrl.text);
-      if (m != null) {
-        await ref.read(storeProductRepoProvider).updateProductDefaultPrice(p.id!, m);
-        refreshAllData(ref);
-      }
-    }
-  }
-
-  Future<void> _showAddProductDialog(BuildContext context) async {
-    final l10n = AppL10n.of(context);
-    final arCtrl = TextEditingController();
-    final enCtrl = TextEditingController();
-    final priceCtrl = TextEditingController();
-    Unit unit = Unit.kg;
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setS) => AlertDialog(
-          title: Text(l10n.addProduct),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextField(controller: arCtrl, decoration: InputDecoration(labelText: l10n.nameAr)),
-              const SizedBox(height: 8),
-              TextField(controller: enCtrl, decoration: InputDecoration(labelText: l10n.nameEn)),
-              const SizedBox(height: 8),
-              DropdownButtonFormField<Unit>(
-                initialValue: unit,
-                items: Unit.values.map((u) => DropdownMenuItem(value: u, child: Text(localizedUnit(u, l10n)))).toList(),
-                onChanged: (u) => setS(() => unit = u ?? Unit.kg),
-              ),
-              const SizedBox(height: 8),
-              TextField(
-                controller: priceCtrl,
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                decoration: InputDecoration(labelText: l10n.defaultEstPrice),
-              ),
-            ],
-          ),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.cancel)),
-            FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(l10n.save)),
+    return GlassPage(
+      title: l10n.productsTitle,
+      fab: GlowFab(label: l10n.add, onPressed: _add),
+      header: Padding(
+        padding: const EdgeInsets.fromLTRB(Tk.s16, 4, Tk.s16, Tk.s8),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            GlassSearch(hint: l10n.search, onChanged: (v) => setState(() => _query = v)),
+            const SizedBox(height: 8),
+            const EstimatedPriceBadge(),
           ],
         ),
       ),
-    );
-    if (ok == true && arCtrl.text.trim().isNotEmpty) {
-      await ref.read(storeProductRepoProvider).saveProduct(
-            Product(
-              nameAr: arCtrl.text.trim(),
-              nameEn: enCtrl.text.trim().isEmpty ? arCtrl.text.trim() : enCtrl.text.trim(),
-              unit: unit,
-              defaultPrice: Money.tryParse(priceCtrl.text),
-              createdAt: DateTime.now().toUtc().toIso8601String(),
-            ),
+      body: prodsAsync.when(
+        loading: () => const SkeletonList(count: 7, itemHeight: 70),
+        error: (_, __) => GlassEmpty(icon: LucideIcons.alertCircle, message: l10n.errorGeneric),
+        data: (all) {
+          final q = _query.trim().toLowerCase();
+          final items = q.isEmpty
+              ? all
+              : all.where((p) => p.nameAr.toLowerCase().contains(q) || p.nameEn.toLowerCase().contains(q)).toList();
+          if (items.isEmpty) {
+            return GlassEmpty(icon: LucideIcons.tag, message: ds.nothingFound);
+          }
+          return ListView.separated(
+            padding: const EdgeInsets.fromLTRB(Tk.s16, 4, Tk.s16, 110),
+            itemCount: items.length,
+            separatorBuilder: (_, __) => const SizedBox(height: 8),
+            itemBuilder: (context, idx) {
+              final p = items[idx];
+              return GlassTile(
+                onTap: () => _editPrice(p, lang),
+                leading: const IconOrb(icon: LucideIcons.tag, size: 44),
+                title: p.localizedName(lang),
+                subtitle: localizedUnit(p.unit, l10n),
+                trailing: Text(
+                  p.defaultPrice != null ? formatMoney(p.defaultPrice!, context) : '-',
+                  style: context.tt.titleSmall?.copyWith(fontWeight: FontWeight.w800, color: Tk.mint),
+                ),
+              );
+            },
           );
-      refreshAllData(ref);
-    }
+        },
+      ),
+    );
   }
 }

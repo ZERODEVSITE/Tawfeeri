@@ -16,8 +16,9 @@ class SplashScreen extends ConsumerStatefulWidget {
   ConsumerState<SplashScreen> createState() => _SplashScreenState();
 }
 
-class _SplashScreenState extends ConsumerState<SplashScreen> with SingleTickerProviderStateMixin {
+class _SplashScreenState extends ConsumerState<SplashScreen> with TickerProviderStateMixin {
   late final AnimationController _ctrl;
+  late final AnimationController _exit;
   bool _navigated = false;
 
   // Logo aspect (assets/splash_mark.png is 512x309) and the y-fraction that
@@ -30,14 +31,19 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with SingleTickerPr
   void initState() {
     super.initState();
     _ctrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 3000));
+    _exit = AnimationController(vsync: this, duration: const Duration(milliseconds: 750));
     _ctrl.forward().whenComplete(() {
-      Future.delayed(const Duration(milliseconds: 350), _navigate);
+      Future.delayed(const Duration(milliseconds: 300), _navigate);
     });
   }
 
-  void _navigate() {
+  /// Plays the exit "portal" so the animation flows into the next screen,
+  /// then navigates.
+  Future<void> _navigate() async {
     if (!mounted || _navigated) return;
     _navigated = true;
+    await _exit.forward();
+    if (!mounted) return;
     final done = ref.read(settingsControllerProvider).onboardingDone;
     context.go(done ? '/home' : '/onboarding');
   }
@@ -45,6 +51,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with SingleTickerPr
   @override
   void dispose() {
     _ctrl.dispose();
+    _exit.dispose();
     super.dispose();
   }
 
@@ -138,17 +145,46 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with SingleTickerPr
       backgroundColor: Tk.bgDeep,
       body: GestureDetector(
         behavior: HitTestBehavior.opaque,
-        onTap: _navigate,
-        child: AppBackdropAlways(
+        onTap: () {
+          if (_navigated) return;
+          _ctrl.stop();
+          _ctrl.value = 1;
+          _navigate();
+        },
+        child: Stack(
+          children: [
+            Positioned.fill(child: _splashBody(l10n)),
+            Positioned.fill(
+              child: IgnorePointer(
+                child: AnimatedBuilder(
+                  animation: _exit,
+                  builder: (_, __) => CustomPaint(painter: _PortalPainter(Curves.easeInOutCubic.transform(_exit.value))),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _splashBody(AppL10n l10n) {
+    return Builder(
+      builder: (context) => AppBackdropAlways(
           child: SafeArea(
             child: AnimatedBuilder(
-              animation: _ctrl,
+              animation: Listenable.merge([_ctrl, _exit]),
               builder: (context, _) {
                 final titleP = _t(0.62, 0.86);
                 final tagP = _t(0.76, 0.96);
                 final footP = _t(0.86, 1.0);
                 final glow = _t(0.30, 0.85, Curves.easeOut);
-                return Stack(
+                final ex = Curves.easeIn.transform(_exit.value);
+                return Opacity(
+                  opacity: (1 - ex).clamp(0.0, 1.0),
+                  child: Transform.scale(
+                    scale: 1 + 0.35 * ex,
+                    child: Stack(
                   children: [
                     Align(
                       alignment: Alignment.center,
@@ -226,14 +262,42 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with SingleTickerPr
                       ),
                     ),
                   ],
+                    ),
+                  ),
                 );
               },
             ),
           ),
         ),
-      ),
     );
   }
+}
+
+/// Expanding dark disc with a mint rim that wipes the splash away.
+class _PortalPainter extends CustomPainter {
+  _PortalPainter(this.t);
+  final double t;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (t <= 0) return;
+    final c = size.center(Offset.zero);
+    final maxR = (size.height > size.width ? size.height : size.width) * 0.95;
+    final r = maxR * t;
+    canvas.drawCircle(
+      c,
+      r,
+      Paint()
+        ..color = Tk.mint.withValues(alpha: 0.5 * (1 - t))
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 10
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 14),
+    );
+    canvas.drawCircle(c, r, Paint()..color = Tk.bgDark);
+  }
+
+  @override
+  bool shouldRepaint(covariant _PortalPainter old) => old.t != t;
 }
 
 /// Clips a child to a rectangle given as fractions of its size.

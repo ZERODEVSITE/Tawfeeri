@@ -52,4 +52,6 @@ class LucideIcons {
   static const IconData users = Icons.group_outlined;
   static const IconData utensils = Icons.restaurant;
   static const IconData wallet = Icons.account_balance_wallet_outlined;
+  static const IconData edit = Icons.edit_outlined;
+  static const IconData moreVertical = Icons.more_vert;
 }

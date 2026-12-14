@@ -44,7 +44,7 @@ class AppTheme {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Tk.r28), side: BorderSide(color: sem.softBorder)),
       ),
       inputDecorationTheme: InputDecorationTheme(
-        filled: true, fillColor: scheme.surface,
+        filled: true, fillColor: isDark ? Tk.mint.withValues(alpha: 0.06) : scheme.surface,
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         border: OutlineInputBorder(borderRadius: radius, borderSide: BorderSide(color: sem.softBorder)),
         enabledBorder: OutlineInputBorder(borderRadius: radius, borderSide: BorderSide(color: sem.softBorder)),

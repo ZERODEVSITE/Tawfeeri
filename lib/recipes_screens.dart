@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
-import 'package:tawfeeri/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:tawfeeri/add_forms.dart';
+import 'package:tawfeeri/app_localizations.dart';
+import 'package:tawfeeri/common_widgets.dart';
+import 'package:tawfeeri/design_kit.dart';
 import 'package:tawfeeri/lucide_icons.dart';
+import 'package:tawfeeri/models.dart';
 import 'package:tawfeeri/providers.dart';
 import 'package:tawfeeri/tokens.dart';
 import 'package:tawfeeri/units.dart';
-import 'package:tawfeeri/models.dart';
-import 'package:tawfeeri/common_widgets.dart';
 
 class RecipesLibraryScreen extends ConsumerStatefulWidget {
   const RecipesLibraryScreen({super.key});
@@ -21,195 +23,115 @@ class _RecipesLibraryScreenState extends ConsumerState<RecipesLibraryScreen> {
   String _cuisine = 'all';
   bool _favOnly = false;
 
+  Future<void> _add() async {
+    final d = await RecipeForm.show(context);
+    if (d == null) return;
+    await ref.read(recipeRepoProvider).saveRecipe(
+          nameAr: d.nameAr,
+          nameEn: d.nameEn,
+          descriptionAr: d.description.isEmpty ? null : d.description,
+          descriptionEn: d.description.isEmpty ? null : d.description,
+          category: d.category,
+          cuisine: d.cuisine,
+          prepMinutes: d.prepMinutes,
+          cookMinutes: d.cookMinutes,
+          difficulty: d.difficulty,
+          servings: d.servings,
+          ingredients: d.ingredients
+              .map((i) => (nameAr: i.name, nameEn: i.name, quantity: i.quantity, unit: i.unit, productId: null))
+              .toList(),
+          steps: d.steps.map((s) => (textAr: s, textEn: s)).toList(),
+        );
+    ref.invalidate(recipesProvider);
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppL10n.of(context).savedSuccess)));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppL10n.of(context);
+    final ds = DS.of(context);
     final lang = Localizations.localeOf(context).languageCode;
     final recipesAsync = ref.watch(recipesProvider);
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.recipesTitle),
-        actions: [
-          IconButton(
-            icon: Icon(_favOnly ? Icons.favorite : Icons.favorite_border, color: _favOnly ? context.sem.danger : null),
-            tooltip: l10n.favorites,
-            onPressed: () => setState(() => _favOnly = !_favOnly),
-          ),
-          IconButton(
-            icon: const Icon(LucideIcons.plus),
-            tooltip: l10n.addRecipe,
-            onPressed: () => _showAddRecipeDialog(context),
-          ),
-        ],
-      ),
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.all(Tk.s16),
-            child: Column(
-              children: [
-                TextField(
-                  decoration: InputDecoration(
-                    hintText: l10n.searchRecipesHint,
-                    prefixIcon: const Icon(LucideIcons.search, size: 18),
-                  ),
-                  onChanged: (v) => setState(() => _query = v),
-                ),
-                const SizedBox(height: 10),
-                SegmentedButton<String>(
-                  segments: [
-                    ButtonSegment(value: 'all', label: Text(l10n.cuisineAll)),
-                    ButtonSegment(value: 'egyptian_arab', label: Text(l10n.cuisineEgyptian)),
-                    ButtonSegment(value: 'western_world', label: Text(l10n.cuisineWestern)),
-                  ],
-                  selected: {_cuisine},
-                  onSelectionChanged: (s) => setState(() => _cuisine = s.first),
-                ),
+    return GlassPage(
+      title: l10n.recipesTitle,
+      fab: GlowFab(label: l10n.addRecipe, onPressed: _add),
+      actions: [
+        BarAction(
+          icon: _favOnly ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+          color: _favOnly ? context.sem.danger : null,
+          tooltip: l10n.favorites,
+          onTap: () => setState(() => _favOnly = !_favOnly),
+        ),
+      ],
+      header: Padding(
+        padding: const EdgeInsets.fromLTRB(Tk.s16, 4, Tk.s16, Tk.s8),
+        child: Column(
+          children: [
+            GlassSearch(hint: l10n.searchRecipesHint, onChanged: (v) => setState(() => _query = v)),
+            const SizedBox(height: 10),
+            GlassSegments<String>(
+              value: _cuisine,
+              onChanged: (v) => setState(() => _cuisine = v),
+              items: [
+                (value: 'all', label: l10n.cuisineAll),
+                (value: 'egyptian_arab', label: l10n.cuisineEgyptian),
+                (value: 'western_world', label: l10n.cuisineWestern),
               ],
-            ),
-          ),
-          Expanded(
-            child: recipesAsync.when(
-              loading: () => const Center(child: CircularProgressIndicator()),
-              error: (_, __) => Center(child: Text(l10n.errorGeneric)),
-              data: (all) {
-                final q = _query.trim().toLowerCase();
-                final filtered = all.where((r) {
-                  if (_cuisine != 'all' && r.cuisine != _cuisine) return false;
-                  if (_favOnly && !r.isFavorite) return false;
-                  if (q.isEmpty) return true;
-                  final nameMatch = r.nameAr.toLowerCase().contains(q) || r.nameEn.toLowerCase().contains(q);
-                  final ingMatch = r.ingredients.any((i) => i.nameAr.toLowerCase().contains(q) || i.nameEn.toLowerCase().contains(q));
-                  return nameMatch || ingMatch;
-                }).toList();
-
-                if (filtered.isEmpty) {
-                  return Padding(
-                    padding: const EdgeInsets.all(Tk.s16),
-                    child: EmptyStateCard(icon: LucideIcons.bookOpen, message: l10n.noDataYet),
-                  );
-                }
-
-                return ListView.separated(
-                  padding: const EdgeInsets.fromLTRB(Tk.s16, 0, Tk.s16, Tk.s24),
-                  itemCount: filtered.length,
-                  separatorBuilder: (_, __) => const SizedBox(height: 10),
-                  itemBuilder: (context, idx) {
-                    final r = filtered[idx];
-                    return Card(
-                      child: ListTile(
-                        title: Text(r.localizedName(lang), style: context.tt.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
-                        subtitle: Text(
-                          '${r.totalMinutes} ${l10n.minutesShort} • ${l10n.servingsCount(r.servings)} • ${formatMoney(r.estimatedCost, context)}',
-                        ),
-                        trailing: IconButton(
-                          icon: Icon(r.isFavorite ? Icons.favorite : Icons.favorite_border, color: r.isFavorite ? context.sem.danger : null),
-                          onPressed: () async {
-                            if (r.id != null) {
-                              await ref.read(recipeRepoProvider).toggleFavorite(r.id!);
-                              ref.invalidate(recipesProvider);
-                            }
-                          },
-                        ),
-                        onTap: r.id != null ? () => context.push('/recipes/${r.id}') : null,
-                      ),
-                    );
-                  },
-                );
-              },
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Future<void> _showAddRecipeDialog(BuildContext context) async {
-    final l10n = AppL10n.of(context);
-    final arCtrl = TextEditingController();
-    final enCtrl = TextEditingController();
-    final ingCtrl = TextEditingController();
-    final stepCtrl = TextEditingController();
-    String cuisine = 'egyptian_arab';
-    final formKey = GlobalKey<FormState>();
-
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setS) => AlertDialog(
-          title: Text(l10n.addRecipe),
-          content: SingleChildScrollView(
-            child: Form(
-              key: formKey,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  TextFormField(
-                    controller: arCtrl,
-                    decoration: InputDecoration(labelText: l10n.nameAr),
-                    validator: (v) => (v == null || v.trim().isEmpty) ? l10n.requiredField : null,
-                  ),
-                  const SizedBox(height: 10),
-                  TextFormField(
-                    controller: enCtrl,
-                    decoration: InputDecoration(labelText: l10n.nameEn),
-                    validator: (v) => (v == null || v.trim().isEmpty) ? l10n.requiredField : null,
-                  ),
-                  const SizedBox(height: 10),
-                  DropdownButtonFormField<String>(
-                    initialValue: cuisine,
-                    items: [
-                      DropdownMenuItem(value: 'egyptian_arab', child: Text(l10n.cuisineEgyptian)),
-                      DropdownMenuItem(value: 'western_world', child: Text(l10n.cuisineWestern)),
-                    ],
-                    onChanged: (v) => setS(() => cuisine = v ?? 'egyptian_arab'),
-                  ),
-                  const SizedBox(height: 10),
-                  TextFormField(
-                    controller: ingCtrl,
-                    decoration: InputDecoration(labelText: l10n.ingredients),
-                    validator: (v) => (v == null || v.trim().isEmpty) ? l10n.requiredField : null,
-                  ),
-                  const SizedBox(height: 10),
-                  TextFormField(
-                    controller: stepCtrl,
-                    maxLines: 2,
-                    decoration: InputDecoration(labelText: l10n.steps),
-                    validator: (v) => (v == null || v.trim().isEmpty) ? l10n.requiredField : null,
-                  ),
-                ],
-              ),
-            ),
-          ),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.cancel)),
-            FilledButton(
-              onPressed: () {
-                if (formKey.currentState!.validate()) Navigator.pop(ctx, true);
-              },
-              child: Text(l10n.save),
             ),
           ],
         ),
       ),
-    );
+      body: recipesAsync.when(
+        loading: () => const SkeletonList(count: 6, itemHeight: 84),
+        error: (_, __) => GlassEmpty(icon: LucideIcons.alertCircle, message: l10n.errorGeneric),
+        data: (all) {
+          final q = _query.trim().toLowerCase();
+          final filtered = all.where((r) {
+            if (_cuisine != 'all' && r.cuisine != _cuisine) return false;
+            if (_favOnly && !r.isFavorite) return false;
+            if (q.isEmpty) return true;
+            final nameMatch = r.nameAr.toLowerCase().contains(q) || r.nameEn.toLowerCase().contains(q);
+            final ingMatch = r.ingredients.any((i) => i.nameAr.toLowerCase().contains(q) || i.nameEn.toLowerCase().contains(q));
+            return nameMatch || ingMatch;
+          }).toList();
 
-    if (ok == true) {
-      await ref.read(recipeRepoProvider).saveRecipe(
-            nameAr: arCtrl.text.trim(),
-            nameEn: enCtrl.text.trim(),
-            category: 'lunch',
-            cuisine: cuisine,
-            prepMinutes: 15,
-            cookMinutes: 25,
-            difficulty: 'easy',
-            servings: 4,
-            ingredients: [(nameAr: ingCtrl.text.trim(), nameEn: ingCtrl.text.trim(), quantity: 1, unit: Unit.piece, productId: null)],
-            steps: [(textAr: stepCtrl.text.trim(), textEn: stepCtrl.text.trim())],
+          if (filtered.isEmpty) {
+            return GlassEmpty(icon: LucideIcons.bookOpen, message: all.isEmpty ? l10n.noDataYet : ds.nothingFound);
+          }
+
+          return ListView.separated(
+            padding: const EdgeInsets.fromLTRB(Tk.s16, 4, Tk.s16, 110),
+            itemCount: filtered.length,
+            separatorBuilder: (_, __) => const SizedBox(height: 10),
+            itemBuilder: (context, idx) {
+              final r = filtered[idx];
+              return Reveal(
+                delayMs: (idx.clamp(0, 8)) * 35,
+                child: GlassTile(
+                  onTap: r.id != null ? () => context.push('/recipes/${r.id}') : null,
+                  leading: const IconOrb(icon: LucideIcons.chefHat, size: 50),
+                  title: r.localizedName(lang),
+                  subtitle: '${r.totalMinutes} ${l10n.minutesShort} • ${l10n.servingsCount(r.servings)} • ${formatMoney(r.estimatedCost, context)}',
+                  trailing: MiniAction(
+                    icon: r.isFavorite ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+                    color: r.isFavorite ? context.sem.danger : null,
+                    onTap: () async {
+                      if (r.id != null) {
+                        await ref.read(recipeRepoProvider).toggleFavorite(r.id!);
+                        ref.invalidate(recipesProvider);
+                      }
+                    },
+                  ),
+                ),
+              );
+            },
           );
-      ref.invalidate(recipesProvider);
-    }
+        },
+      ),
+    );
   }
 }
 
@@ -226,79 +148,132 @@ class RecipeDetailScreen extends ConsumerWidget {
       future: ref.read(recipeRepoProvider).getRecipeDetail(recipeId),
       builder: (context, snap) {
         if (!snap.hasData) {
-          return Scaffold(appBar: AppBar(), body: const Center(child: CircularProgressIndicator()));
+          return GlassPage(title: '', body: const SkeletonList(count: 4, itemHeight: 110));
         }
         final r = snap.data!;
-        return Scaffold(
-          appBar: AppBar(
-            title: Text(r.localizedName(lang)),
-            actions: [
-              if (r.isUser)
-                IconButton(
-                  icon: const Icon(LucideIcons.trash2),
-                  onPressed: () async {
-                    await ref.read(recipeRepoProvider).deleteRecipe(recipeId);
-                    ref.invalidate(recipesProvider);
-                    if (context.mounted) context.pop();
-                  },
-                ),
-            ],
-          ),
-          body: ListView(
-            padding: const EdgeInsets.all(Tk.s16),
-            children: [
-              if (r.localizedDesc(lang) != null) ...[
-                Text(r.localizedDesc(lang)!, style: context.tt.bodyLarge),
-                const SizedBox(height: Tk.s12),
-              ],
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  Chip(avatar: const Icon(LucideIcons.clock, size: 16), label: Text('${l10n.prepTime}: ${r.prepMinutes}${l10n.minutesShort}')),
-                  Chip(avatar: const Icon(LucideIcons.flame, size: 16), label: Text('${l10n.cookTime}: ${r.cookMinutes}${l10n.minutesShort}')),
-                  Chip(avatar: const Icon(LucideIcons.users, size: 16), label: Text(l10n.servingsCount(r.servings))),
-                  Chip(avatar: const Icon(LucideIcons.wallet, size: 16), label: Text(formatMoney(r.estimatedCost, context))),
-                ],
+        return GlassPage(
+          title: r.localizedName(lang),
+          actions: [
+            if (r.isUser)
+              BarAction(
+                icon: LucideIcons.trash2,
+                color: context.sem.danger,
+                onTap: () async {
+                  await ref.read(recipeRepoProvider).deleteRecipe(recipeId);
+                  ref.invalidate(recipesProvider);
+                  if (context.mounted) context.pop();
+                },
               ),
-              const SizedBox(height: 8),
-              const Align(alignment: AlignmentDirectional.centerStart, child: EstimatedPriceBadge()),
+          ],
+          body: ListView(
+            padding: const EdgeInsets.fromLTRB(Tk.s16, 4, Tk.s16, Tk.s32),
+            children: [
+              Reveal(
+                child: GlassCard(
+                  glow: true,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (r.localizedDesc(lang) != null) ...[
+                        Text(r.localizedDesc(lang)!, style: context.tt.bodyLarge?.copyWith(height: 1.55)),
+                        const SizedBox(height: Tk.s16),
+                      ],
+                      Row(
+                        children: [
+                          Expanded(child: _Fact(icon: LucideIcons.clock, label: l10n.prepTime, value: '${r.prepMinutes}${l10n.minutesShort}')),
+                          Expanded(child: _Fact(icon: LucideIcons.flame, label: l10n.cookTime, value: '${r.cookMinutes}${l10n.minutesShort}')),
+                        ],
+                      ),
+                      const SizedBox(height: 14),
+                      Row(
+                        children: [
+                          Expanded(child: _Fact(icon: LucideIcons.users, label: l10n.servingsCount(r.servings), value: '')),
+                          Expanded(child: _Fact(icon: LucideIcons.wallet, label: l10n.estCost, value: formatMoney(r.estimatedCost, context))),
+                        ],
+                      ),
+                      const SizedBox(height: 10),
+                      const EstimatedPriceBadge(),
+                    ],
+                  ),
+                ),
+              ),
               const SizedBox(height: Tk.s20),
-              SectionHeader(title: l10n.ingredients),
-              const SizedBox(height: 8),
-              Card(
+              GlassSection(l10n.ingredients),
+              GlassCard(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                 child: Column(
                   children: r.ingredients
-                      .map((i) => ListTile(
-                            leading: Icon(LucideIcons.check, size: 18, color: context.cs.primary),
-                            title: Text(i.localizedName(lang)),
-                            trailing: Text('${i.quantity} ${localizedUnit(i.unit, l10n)}', style: context.tt.labelLarge),
+                      .map((i) => Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 9),
+                            child: Row(
+                              children: [
+                                const Icon(LucideIcons.check, size: 18, color: Tk.mint),
+                                const SizedBox(width: 10),
+                                Expanded(child: Text(i.localizedName(lang), style: context.tt.bodyMedium?.copyWith(fontWeight: FontWeight.w600))),
+                                Text('${fmtNum(i.quantity)} ${localizedUnit(i.unit, l10n)}',
+                                    style: context.tt.labelLarge?.copyWith(color: Tk.mint, fontWeight: FontWeight.w800)),
+                              ],
+                            ),
                           ))
                       .toList(),
                 ),
               ),
               const SizedBox(height: Tk.s20),
-              SectionHeader(title: l10n.steps),
-              const SizedBox(height: 8),
-              Card(
-                child: Column(
-                  children: r.steps
-                      .map((s) => ListTile(
-                            leading: CircleAvatar(
-                              radius: 14,
-                              backgroundColor: context.cs.primary,
-                              foregroundColor: context.cs.onPrimary,
-                              child: Text('${s.stepNo}', style: const TextStyle(fontSize: 12)),
+              GlassSection(l10n.steps),
+              ...r.steps.map((s) => Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: GlassCard(
+                      radius: 22,
+                      padding: const EdgeInsets.all(14),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Container(
+                            width: 34,
+                            height: 34,
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: Tk.mint,
+                              boxShadow: [BoxShadow(color: Tk.mint.withValues(alpha: 0.4), blurRadius: 12, spreadRadius: -2)],
                             ),
-                            title: Text(s.localizedText(lang)),
-                          ))
-                      .toList(),
-                ),
-              ),
+                            child: Text('${s.stepNo}', style: const TextStyle(color: Color(0xFF03211A), fontWeight: FontWeight.w800)),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(child: Text(s.localizedText(lang), style: context.tt.bodyMedium?.copyWith(height: 1.6))),
+                        ],
+                      ),
+                    ),
+                  )),
             ],
           ),
         );
       },
+    );
+  }
+}
+
+class _Fact extends StatelessWidget {
+  const _Fact({required this.icon, required this.label, required this.value});
+  final IconData icon;
+  final String label, value;
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        IconOrb(icon: icon, size: 40),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.tt.labelSmall?.copyWith(color: context.sem.mutedText)),
+              if (value.isNotEmpty)
+                Text(value, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.tt.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }
@@ -322,47 +297,78 @@ class _SmartCookScreenState extends ConsumerState<SmartCookScreen> {
     final invAsync = ref.watch(inventoryListProvider);
     final recipesAsync = ref.watch(recipesProvider);
 
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.smartCookTitle)),
+    return GlassPage(
+      title: l10n.smartCookTitle,
+      subtitle: l10n.smartCookSubtitle,
       body: ListView(
-        padding: const EdgeInsets.all(Tk.s16),
+        padding: const EdgeInsets.fromLTRB(Tk.s16, 4, Tk.s16, Tk.s32),
         children: [
-          Text(l10n.smartCookSubtitle, style: context.tt.bodyMedium?.copyWith(color: context.sem.mutedText)),
-          const SizedBox(height: 8),
-          SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            title: Text(l10n.useHomeInventory),
-            value: _useHomeInventory,
-            onChanged: (v) => setState(() => _useHomeInventory = v),
+          GlassCard(
+            glow: true,
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+            child: SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              secondary: const IconOrb(icon: LucideIcons.package, size: 44),
+              title: Text(l10n.useHomeInventory, style: const TextStyle(fontWeight: FontWeight.w800)),
+              value: _useHomeInventory,
+              onChanged: (v) => setState(() => _useHomeInventory = v),
+            ),
           ),
+          const SizedBox(height: Tk.s16),
           productsAsync.when(
-            loading: () => const LinearProgressIndicator(),
+            loading: () => const Shimmer(
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  SkeletonBox(width: 90, height: 38, radius: 19),
+                  SkeletonBox(width: 70, height: 38, radius: 19),
+                  SkeletonBox(width: 110, height: 38, radius: 19),
+                  SkeletonBox(width: 80, height: 38, radius: 19),
+                ],
+              ),
+            ),
             error: (_, __) => const SizedBox.shrink(),
             data: (prods) => Wrap(
               spacing: 8,
-              runSpacing: 6,
-              children: prods.take(20).map((p) {
+              runSpacing: 8,
+              children: prods.take(24).map((p) {
                 final selected = p.id != null && _selectedProductIds.contains(p.id);
-                return FilterChip(
-                  label: Text(p.localizedName(lang)),
-                  selected: selected,
-                  onSelected: (v) {
+                return GestureDetector(
+                  onTap: () {
                     if (p.id == null) return;
                     setState(() {
-                      if (v) {
-                        _selectedProductIds.add(p.id!);
-                      } else {
+                      if (selected) {
                         _selectedProductIds.remove(p.id!);
+                      } else {
+                        _selectedProductIds.add(p.id!);
                       }
                     });
                   },
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 200),
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(20),
+                      color: selected ? Tk.mint : Tk.mint.withValues(alpha: 0.07),
+                      border: Border.all(color: selected ? Tk.mint : context.sem.softBorder),
+                      boxShadow: selected ? [BoxShadow(color: Tk.mint.withValues(alpha: 0.35), blurRadius: 12, spreadRadius: -3)] : null,
+                    ),
+                    child: Text(
+                      p.localizedName(lang),
+                      style: context.tt.labelLarge?.copyWith(
+                        fontWeight: FontWeight.w700,
+                        color: selected ? const Color(0xFF03211A) : null,
+                      ),
+                    ),
+                  ),
                 );
               }).toList(),
             ),
           ),
           const SizedBox(height: Tk.s20),
           recipesAsync.when(
-            loading: () => const Center(child: CircularProgressIndicator()),
+            loading: () => const SkeletonList(count: 3, itemHeight: 90, padding: EdgeInsets.zero),
             error: (_, __) => Text(l10n.errorGeneric),
             data: (recipes) {
               final invItems = _useHomeInventory ? (invAsync.valueOrNull ?? []) : <InventoryItem>[];
@@ -380,21 +386,21 @@ class _SmartCookScreenState extends ConsumerState<SmartCookScreen> {
                     householdServings: 4,
                   );
               if (matches.isEmpty) {
-                return EmptyStateCard(icon: LucideIcons.chefHat, message: l10n.noDataYet);
+                return SizedBox(height: 320, child: GlassEmpty(icon: LucideIcons.chefHat, message: l10n.noDataYet));
               }
               return Column(
                 children: matches.map((m) {
+                  final share = m.totalIngredients == 0 ? 0.0 : m.availableCount / m.totalIngredients;
                   return Padding(
                     padding: const EdgeInsets.only(bottom: 10),
-                    child: Card(
-                      child: ListTile(
-                        title: Text(m.recipe.localizedName(lang), style: context.tt.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
-                        subtitle: Text(
+                    child: GlassTile(
+                      onTap: m.recipe.id != null ? () => context.push('/recipes/${m.recipe.id}') : null,
+                      leading: const IconOrb(icon: LucideIcons.chefHat, size: 48),
+                      title: m.recipe.localizedName(lang),
+                      subtitle:
                           '${l10n.availableIngredients}: ${m.availableCount}/${m.totalIngredients} • ${l10n.missingIngredients}: ${m.missingIngredients.length}',
-                        ),
-                        trailing: const Icon(LucideIcons.chevronRight),
-                        onTap: m.recipe.id != null ? () => context.push('/recipes/${m.recipe.id}') : null,
-                      ),
+                      extra: GlowBar(value: share, height: 7, color: share >= 0.8 ? Tk.mint : context.sem.warning),
+                      trailing: const Icon(LucideIcons.chevronRight, size: 18),
                     ),
                   );
                 }).toList(),
