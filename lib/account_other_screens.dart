@@ -6,12 +6,10 @@ import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:tawfeeri/add_forms.dart';
 import 'package:tawfeeri/app_localizations.dart';
-import 'package:tawfeeri/common_widgets.dart';
 import 'package:tawfeeri/design_kit.dart';
 import 'package:tawfeeri/lucide_icons.dart';
 import 'package:tawfeeri/models.dart';
 import 'package:tawfeeri/money.dart';
-import 'package:tawfeeri/ocr_service.dart';
 import 'package:tawfeeri/native_bridge.dart';
 import 'package:tawfeeri/providers.dart';
 import 'package:tawfeeri/storage_service.dart';
@@ -427,7 +425,6 @@ class _InvoiceScannerScreenState extends ConsumerState<InvoiceScannerScreen> {
   final _totalCtrl = TextEditingController();
   final _noteCtrl = TextEditingController();
   bool _scanning = false;
-  OcrParseResult? _ocrResult;
   String? _savedImagePath;
 
   @override
@@ -445,20 +442,10 @@ class _InvoiceScannerScreenState extends ConsumerState<InvoiceScannerScreen> {
       setState(() => _scanning = true);
       // Every photographed invoice is kept in Download/Tawfeeri/Invoices.
       final savedTo = await StorageService.saveInvoiceImage(file.path);
-      final res = await ref.read(ocrServiceProvider).extractFromImage(file.path);
-      setState(() {
-        _savedImagePath = savedTo;
-        _ocrResult = res;
-        if (res.detectedTotal != null) {
-          _totalCtrl.text = res.detectedTotal!.major.toString();
-        }
-      });
-      if (!res.succeeded && mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.ocrFallbackMsg)));
-      }
+      setState(() => _savedImagePath = savedTo);
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.ocrFallbackMsg)));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr(context, 'تعذّر حفظ صورة الفاتورة', 'Could not save the invoice photo'))));
       }
     } finally {
       if (mounted) setState(() => _scanning = false);
@@ -531,7 +518,7 @@ class _InvoiceScannerScreenState extends ConsumerState<InvoiceScannerScreen> {
           ),
           const SizedBox(height: 10),
           Text(
-            tr(context, 'يقرأ الفاتورة بالعربية والإنجليزية معا بدون إنترنت.', 'Reads invoices in Arabic and English together, offline.'),
+            tr(context, 'صوّر الفاتورة لحفظها، ثم اكتب الإجمالي.', 'Take a photo of the invoice to keep it, then type the total.'),
             textAlign: TextAlign.center,
             style: context.tt.labelSmall?.copyWith(color: context.sem.mutedText),
           ),
@@ -561,27 +548,6 @@ class _InvoiceScannerScreenState extends ConsumerState<InvoiceScannerScreen> {
                   SizedBox(height: 10),
                   SkeletonBox(height: 14, width: 160),
                 ],
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(l10n.ocrExtracting, textAlign: TextAlign.center, style: context.tt.bodySmall?.copyWith(color: context.sem.mutedText)),
-          ],
-          if (_ocrResult != null && _ocrResult!.items.isNotEmpty) ...[
-            const SizedBox(height: Tk.s16),
-            GlassCard(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              child: Column(
-                children: _ocrResult!.items
-                    .map((i) => Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 9),
-                          child: Row(
-                            children: [
-                              Expanded(child: Text(i.name, style: context.tt.bodyMedium?.copyWith(fontWeight: FontWeight.w600))),
-                              Text(formatMoney(i.price, context), style: context.tt.labelLarge?.copyWith(color: Tk.mint, fontWeight: FontWeight.w800)),
-                            ],
-                          ),
-                        ))
-                    .toList(),
               ),
             ),
           ],
