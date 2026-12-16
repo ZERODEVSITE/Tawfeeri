@@ -47,4 +47,6 @@ flutter {
 
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
+    // Offline Arabic + English OCR (Tesseract). Language data lives in assets/tessdata.
+    implementation("cz.adaptech.tesseract4android:tesseract4android:4.7.0")
 }
