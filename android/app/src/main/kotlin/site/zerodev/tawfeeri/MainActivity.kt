@@ -2,23 +2,18 @@ package site.zerodev.tawfeeri
 
 import android.content.ContentUris
 import android.content.ContentValues
-import android.graphics.BitmapFactory
 import android.net.Uri
 import android.os.Build
 import android.provider.MediaStore
-import com.googlecode.tesseract.android.TessBaseAPI
-import io.flutter.FlutterInjector
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import java.io.File
-import java.io.FileOutputStream
 import java.util.concurrent.Executors
 
 /**
  * Native helpers for Tawfeeri:
- *  - ocr:        offline Arabic + English text recognition (Tesseract)
  *  - saveFile:   copy a file into Download/Tawfeeri/<subdir> (MediaStore on Android 10+)
  *  - listFiles:  list the files the app saved in that folder
  *  - readFile:   read one of those files back
@@ -31,7 +26,6 @@ class MainActivity : FlutterActivity() {
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL)
             .setMethodCallHandler { call, result ->
                 when (call.method) {
-                    "ocr" -> runAsync(result) { ocr(call) }
                     "saveFile" -> runAsync(result) { saveFile(call) }
                     "listFiles" -> runAsync(result) { listFiles(call) }
                     "readFile" -> runAsync(result) { readFile(call) }
@@ -48,53 +42,6 @@ class MainActivity : FlutterActivity() {
             } catch (e: Exception) {
                 runOnUiThread { result.error("NATIVE_ERROR", e.message, null) }
             }
-        }
-    }
-
-    // ------------------------------------------------------------------ OCR
-    private fun ocr(call: MethodCall): String? {
-        val path = call.argument<String>("path") ?: return null
-        val langs = call.argument<String>("langs") ?: "ara+eng"
-
-        val root = File(filesDir, "tesseract")
-        val tessData = File(root, "tessdata")
-        if (!tessData.exists()) tessData.mkdirs()
-
-        for (code in langs.split("+")) {
-            val target = File(tessData, "$code.traineddata")
-            if (target.exists() && target.length() > 0L) continue
-            val key = FlutterInjector.instance().flutterLoader()
-                .getLookupKeyForAsset("assets/tessdata/$code.traineddata")
-            try {
-                assets.open(key).use { input ->
-                    FileOutputStream(target).use { output -> input.copyTo(output) }
-                }
-            } catch (e: Exception) {
-                target.delete()
-                return MISSING_LANGUAGE_DATA
-            }
-        }
-
-        val bounds = BitmapFactory.Options()
-        bounds.inJustDecodeBounds = true
-        BitmapFactory.decodeFile(path, bounds)
-        val longestSide = maxOf(bounds.outWidth, bounds.outHeight)
-        var sample = 1
-        while (longestSide / sample > 3200) sample *= 2
-
-        val options = BitmapFactory.Options()
-        options.inSampleSize = sample
-        val bitmap = BitmapFactory.decodeFile(path, options) ?: return null
-
-        val api = TessBaseAPI()
-        try {
-            if (!api.init(root.absolutePath, langs)) return null
-            api.setPageSegMode(TessBaseAPI.PageSegMode.PSM_AUTO)
-            api.setImage(bitmap)
-            return api.getUTF8Text()
-        } finally {
-            api.recycle()
-            bitmap.recycle()
         }
     }
 
@@ -199,6 +146,5 @@ class MainActivity : FlutterActivity() {
 
     companion object {
         private const val CHANNEL = "tawfeeri/native"
-        private const val MISSING_LANGUAGE_DATA = "__MISSING_LANGUAGE_DATA__"
     }
 }
