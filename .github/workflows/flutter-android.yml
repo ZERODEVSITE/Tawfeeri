@@ -32,6 +32,16 @@ jobs:
           channel: stable
           cache: true
 
+      - name: Download Tesseract language data (Arabic + English OCR)
+        run: |
+          mkdir -p assets/tessdata
+          for lang in ara eng; do
+            curl --fail --location --retry 5 --retry-delay 5 \
+              -o "assets/tessdata/${lang}.traineddata" \
+              "https://github.com/tesseract-ocr/tessdata_fast/raw/main/${lang}.traineddata"
+          done
+          ls -l assets/tessdata
+
       - name: Install dependencies
         run: flutter pub get
 
