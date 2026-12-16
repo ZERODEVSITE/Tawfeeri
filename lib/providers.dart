@@ -47,6 +47,16 @@ class SettingsController extends StateNotifier<AppSettings> {
     await _repo.save(state);
   }
 
+  Future<void> setRamadanMode(bool on) async {
+    state = state.copyWith(ramadanMode: on);
+    await _repo.save(state);
+  }
+
+  Future<void> setRamadanPlan({String? start, int? budgetMinor}) async {
+    state = state.copyWith(ramadanStart: start, ramadanBudgetMinor: budgetMinor);
+    await _repo.save(state);
+  }
+
   Future<void> updateNotifications({
     bool? mealPlan,
     bool? expiry,
@@ -87,6 +97,24 @@ final shoppingGeneratorProvider = Provider((ref) => ShoppingListGenerator(ref.wa
 
 // Reactive Data Providers
 final budgetSummaryProvider = FutureProvider<BudgetSummary>((ref) => ref.watch(budgetRepoProvider).getSummary());
+
+/// Spending recorded from the first day of Ramadan until 30 days later.
+final ramadanSpendProvider = FutureProvider<Money>((ref) async {
+  final settings = ref.watch(settingsControllerProvider);
+  final start = DateTime.tryParse(settings.ramadanStart.isEmpty ? '2027-02-08' : settings.ramadanStart);
+  if (start == null) return Money.zero;
+  final from = DateTime(start.year, start.month, start.day);
+  final until = from.add(const Duration(days: 30));
+  final expenses = await ref.watch(expensesProvider.future);
+  var total = Money.zero;
+  for (final e in expenses) {
+    final at = DateTime.tryParse(e.spentAt);
+    if (at == null || at.isBefore(from) || !at.isBefore(until)) continue;
+    total = total + e.amount;
+  }
+  return total;
+});
+
 final dailySpendProvider = FutureProvider<List<({String day, Money total})>>((ref) => ref.watch(budgetRepoProvider).getDailySpendLast7Days());
 final expensesProvider = FutureProvider<List<Expense>>((ref) => ref.watch(budgetRepoProvider).getExpenses());
 final householdMembersProvider = FutureProvider<List<HouseholdMember>>((ref) => ref.watch(householdRepoProvider).getMembers());

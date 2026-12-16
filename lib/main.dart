@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:tawfeeri/app_localizations.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -8,6 +10,7 @@ import 'package:tawfeeri/app_theme.dart';
 import 'package:tawfeeri/settings_repository.dart';
 import 'package:tawfeeri/notification_service.dart';
 import 'package:tawfeeri/app_router.dart';
+import 'package:tawfeeri/storage_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -15,6 +18,9 @@ Future<void> main() async {
   final db = await AppDatabase.instance();
   final settingsRepo = SettingsRepository();
   final initialSettings = await settingsRepo.load();
+
+  // Creates the Download/Tawfeeri folders on first launch (never blocks startup).
+  unawaited(StorageService.ensureFolders());
 
   await NotificationService.instance.init();
   await NotificationService.instance.requestPermissionIfNeeded();

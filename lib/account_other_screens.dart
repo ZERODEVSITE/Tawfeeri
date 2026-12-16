@@ -12,8 +12,11 @@ import 'package:tawfeeri/lucide_icons.dart';
 import 'package:tawfeeri/models.dart';
 import 'package:tawfeeri/money.dart';
 import 'package:tawfeeri/ocr_service.dart';
+import 'package:tawfeeri/native_bridge.dart';
 import 'package:tawfeeri/providers.dart';
+import 'package:tawfeeri/storage_service.dart';
 import 'package:tawfeeri/tokens.dart';
+import 'package:tawfeeri/tr.dart';
 
 // ═════════════════════════════════════════════════════════════════════════
 // Settings hub: profile, management, customization, notifications, data
@@ -163,6 +166,52 @@ class SettingsScreen extends ConsumerWidget {
             ],
           ),
           const SizedBox(height: Tk.s16),
+
+          // ── Ramadan mode ──
+          GlassSection(tr(context, 'وضع رمضان', 'Ramadan mode')),
+          GlassCard(
+            radius: 26,
+            glow: settings.ramadanMode,
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+            child: Column(
+              children: [
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  secondary: const IconOrb(icon: Icons.nights_stay_rounded, size: 44),
+                  title: Text(tr(context, 'وضع رمضان', 'Ramadan mode'), style: const TextStyle(fontWeight: FontWeight.w800)),
+                  subtitle: Text(tr(context, 'خطة إفطار وسحور، وصفات رمضان وميزانية الشهر',
+                      'Iftar and suhoor plan, Ramadan recipes and monthly budget')),
+                  value: settings.ramadanMode,
+                  onChanged: (v) => notifier.setRamadanMode(v),
+                ),
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: TextButton.icon(
+                    onPressed: () => context.push('/ramadan'),
+                    icon: const Icon(Icons.tune_rounded, size: 18),
+                    label: Text(tr(context, 'ميزانية رمضان والتفاصيل', 'Ramadan budget and details')),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: Tk.s16),
+
+          // ── Kitchen guides ──
+          GlassSection(tr(context, 'أدلة المطبخ', 'Kitchen guides')),
+          tile(Icons.timer_rounded, tr(context, 'أزمنة السلق والشوي', 'Boiling and grilling times'),
+              tr(context, 'بيض ولحوم ودجاج وأسماك وخضار وحبوب', 'Eggs, meat, poultry, fish, vegetables, grains'), '/reference/cooking'),
+          tile(Icons.kitchen_rounded, tr(context, 'جدول حفظ الطعام', 'Food storage guide'),
+              tr(context, 'كم يوما في الثلاجة والفريزر', 'How long in the fridge and freezer'), '/reference/storage'),
+          tile(Icons.restaurant_rounded, tr(context, 'السكاكين ودرجات الاستواء', 'Knives and doneness'),
+              tr(context, 'أنواع السكاكين والتقطيع ودرجات حرارة اللحوم', 'Knife types, cuts and meat temperatures'), '/reference/knives'),
+          tile(Icons.menu_book_rounded, tr(context, 'قاموس مصطلحات الطبخ', 'Cooking glossary'),
+              tr(context, 'معاني المصطلحات والتقنيات', 'Meaning of cooking terms and techniques'), '/reference/glossary'),
+          tile(Icons.calendar_month_rounded, tr(context, 'مواسم الخضار والفاكهة', 'Seasonal produce'),
+              tr(context, 'ماذا يُزرع ويُحصد في كل شهر', 'What is in season each month'), '/reference/seasons'),
+          tile(Icons.scale_rounded, tr(context, 'محوّل المقادير والحرارة', 'Measure and temperature converter'),
+              tr(context, 'كوب وملعقة إلى جرام، وسيليزيوس وفهرنهايت', 'Cups and spoons to grams, °C and °F'), '/converter'),
+          const SizedBox(height: Tk.s8),
 
           // ── Management ──
           GlassSection(ds.management),
@@ -379,6 +428,7 @@ class _InvoiceScannerScreenState extends ConsumerState<InvoiceScannerScreen> {
   final _noteCtrl = TextEditingController();
   bool _scanning = false;
   OcrParseResult? _ocrResult;
+  String? _savedImagePath;
 
   @override
   void dispose() {
@@ -393,8 +443,11 @@ class _InvoiceScannerScreenState extends ConsumerState<InvoiceScannerScreen> {
       final file = await _picker.pickImage(source: source);
       if (file == null) return;
       setState(() => _scanning = true);
+      // Every photographed invoice is kept in Download/Tawfeeri/Invoices.
+      final savedTo = await StorageService.saveInvoiceImage(file.path);
       final res = await ref.read(ocrServiceProvider).extractFromImage(file.path);
       setState(() {
+        _savedImagePath = savedTo;
         _ocrResult = res;
         if (res.detectedTotal != null) {
           _totalCtrl.text = res.detectedTotal!.major.toString();
@@ -476,6 +529,27 @@ class _InvoiceScannerScreenState extends ConsumerState<InvoiceScannerScreen> {
               ),
             ],
           ),
+          const SizedBox(height: 10),
+          Text(
+            tr(context, 'يقرأ الفاتورة بالعربية والإنجليزية معا بدون إنترنت.', 'Reads invoices in Arabic and English together, offline.'),
+            textAlign: TextAlign.center,
+            style: context.tt.labelSmall?.copyWith(color: context.sem.mutedText),
+          ),
+          if (_savedImagePath != null) ...[
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                const Icon(Icons.check_circle_rounded, size: 18, color: Tk.mint),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    tr(context, 'حُفظت صورة الفاتورة في $_savedImagePath', 'Invoice photo saved to $_savedImagePath'),
+                    style: context.tt.bodySmall,
+                  ),
+                ),
+              ],
+            ),
+          ],
           if (_scanning) ...[
             const SizedBox(height: Tk.s16),
             const Shimmer(
@@ -617,6 +691,26 @@ class NotificationsScreen extends ConsumerWidget {
 class BackupScreen extends ConsumerWidget {
   const BackupScreen({super.key});
 
+  Future<bool> _confirmRestore(BuildContext context, AppL10n l10n) async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.restoreConfirmTitle),
+        content: Text(l10n.restoreConfirmBody),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.cancel)),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(l10n.confirm)),
+        ],
+      ),
+    );
+    return confirm == true;
+  }
+
+  void _snack(BuildContext context, String message) {
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppL10n.of(context);
@@ -625,16 +719,107 @@ class BackupScreen extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(Tk.s16, 4, Tk.s16, Tk.s32),
         children: [
+          GlassCard(
+            glow: true,
+            padding: const EdgeInsets.all(Tk.s16),
+            child: Row(
+              children: [
+                const IconOrb(icon: Icons.folder_special_rounded, size: 50),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(tr(context, 'مجلد توفيري على هاتفك', 'Your Tawfeeri folder'),
+                          style: context.tt.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
+                      const SizedBox(height: 4),
+                      Text(
+                        tr(
+                          context,
+                          '${StorageService.rootHint}\nفيه صور الفواتير (Invoices) والنسخ الاحتياطية (Backups) ويُنشأ تلقائيا.',
+                          '${StorageService.rootHint}\nHolds your scanned invoices (Invoices) and backups (Backups); created automatically.',
+                        ),
+                        style: context.tt.bodySmall?.copyWith(height: 1.5),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: Tk.s16),
+          GlassTile(
+            leading: const IconOrb(icon: Icons.save_alt_rounded, size: 50),
+            title: tr(context, 'حفظ نسخة في مجلد توفيري', 'Save a backup to the Tawfeeri folder'),
+            subtitle: '${StorageService.rootHint}/${StorageService.backupsFolder}',
+            trailing: const Icon(LucideIcons.chevronRight, size: 18),
+            onTap: () async {
+              final json = await ref.read(backupServiceProvider).exportFullBackupJson();
+              final saved = await StorageService.saveBackup(json);
+              _snack(
+                context,
+                saved == null
+                    ? tr(context, 'تعذّر الحفظ في المجلد، جرّب التصدير والمشاركة', 'Could not save to the folder; try export and share')
+                    : '${l10n.backupSuccess}: $saved',
+              );
+            },
+          ),
+          const SizedBox(height: 10),
+          GlassTile(
+            leading: const IconOrb(icon: Icons.folder_open_rounded, size: 50),
+            title: tr(context, 'استعادة من مجلد توفيري', 'Restore from the Tawfeeri folder'),
+            subtitle: tr(context, 'اختر إحدى النسخ المحفوظة هناك', 'Choose one of the backups saved there'),
+            trailing: const Icon(LucideIcons.chevronRight, size: 18),
+            onTap: () async {
+              final files = await StorageService.listBackups();
+              if (!context.mounted) return;
+              if (files.isEmpty) {
+                _snack(
+                  context,
+                  tr(context, 'لا توجد نسخ في مجلد توفيري. يمكنك اختيار ملف يدويا من الزر التالي.',
+                      'No backups in the Tawfeeri folder. You can pick a file manually with the next button.'),
+                );
+                return;
+              }
+              final chosen = await showModalBottomSheet<PublicFile>(
+                context: context,
+                showDragHandle: true,
+                builder: (ctx) => ListView(
+                  shrinkWrap: true,
+                  children: [
+                    for (final f in files)
+                      ListTile(
+                        leading: const Icon(Icons.description_outlined),
+                        title: Text(f.name),
+                        subtitle: Text(
+                            '${f.modified.toIso8601String().substring(0, 16).replaceFirst('T', ' ')} • ${(f.size / 1024).toStringAsFixed(0)} KB'),
+                        onTap: () => Navigator.of(ctx).pop(f),
+                      ),
+                  ],
+                ),
+              );
+              if (chosen == null || !context.mounted) return;
+              if (!await _confirmRestore(context, l10n)) return;
+              final content = await StorageService.readBackup(chosen);
+              if (content == null) {
+                _snack(context, tr(context, 'تعذّرت قراءة الملف', 'Could not read the file'));
+                return;
+              }
+              await ref.read(backupServiceProvider).importFullBackupJson(content);
+              refreshAllData(ref);
+              _snack(context, l10n.restoreSuccess);
+            },
+          ),
+          const SizedBox(height: 10),
           GlassTile(
             leading: const IconOrb(icon: LucideIcons.upload, size: 50),
             title: l10n.exportJson,
             trailing: const Icon(LucideIcons.chevronRight, size: 18),
             onTap: () async {
               final json = await ref.read(backupServiceProvider).exportFullBackupJson();
+              await StorageService.saveBackup(json);
               await ref.read(backupServiceProvider).writeAndShare(json, 'tawfeeri_backup.json');
-              if (context.mounted) {
-                ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.backupSuccess)));
-              }
+              _snack(context, l10n.backupSuccess);
             },
           ),
           const SizedBox(height: 10),
@@ -643,26 +828,13 @@ class BackupScreen extends ConsumerWidget {
             title: l10n.importJson,
             trailing: const Icon(LucideIcons.chevronRight, size: 18),
             onTap: () async {
-              final confirm = await showDialog<bool>(
-                context: context,
-                builder: (ctx) => AlertDialog(
-                  title: Text(l10n.restoreConfirmTitle),
-                  content: Text(l10n.restoreConfirmBody),
-                  actions: [
-                    TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.cancel)),
-                    FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(l10n.confirm)),
-                  ],
-                ),
-              );
-              if (confirm != true) return;
+              if (!await _confirmRestore(context, l10n)) return;
               final picked = await FilePicker.platform.pickFiles(type: FileType.custom, allowedExtensions: ['json']);
               if (picked == null || picked.files.single.path == null) return;
               final content = await File(picked.files.single.path!).readAsString();
               await ref.read(backupServiceProvider).importFullBackupJson(content);
               refreshAllData(ref);
-              if (context.mounted) {
-                ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.restoreSuccess)));
-              }
+              _snack(context, l10n.restoreSuccess);
             },
           ),
           const SizedBox(height: 10),

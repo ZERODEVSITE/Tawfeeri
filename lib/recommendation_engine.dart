@@ -1,6 +1,7 @@
 import 'package:tawfeeri/money.dart';
 import 'package:tawfeeri/units.dart';
 import 'package:tawfeeri/models.dart';
+import 'package:tawfeeri/recipe_categories.dart';
 
 class RecommendationWeights {
   const RecommendationWeights({
@@ -196,9 +197,12 @@ class RecommendationEngine {
     required String lang,
     Money? totalPeriodBudget,
     List<FoodPreference> preferences = const [],
+    bool ramadanMode = false,
   }) {
     if (allRecipes.isEmpty) return const [];
-    final mealTypes = ['breakfast', 'lunch', 'dinner'];
+    // In Ramadan the day is iftar (stored as dinner), a sweet/snack slot and
+    // suhoor (stored as breakfast) instead of breakfast / lunch / dinner.
+    final mealTypes = ramadanMode ? ['dinner', 'snack', 'breakfast'] : ['breakfast', 'lunch', 'dinner'];
     final totalMeals = daysCount * mealTypes.length;
     final perMealCap = (totalPeriodBudget != null && totalPeriodBudget.minor > 0)
         ? Money((totalPeriodBudget.minor / totalMeals).round())
@@ -211,7 +215,7 @@ class RecommendationEngine {
     for (var d = 0; d < daysCount; d++) {
       final dayStr = start.add(Duration(days: d)).toIso8601String().substring(0, 10);
       for (final mType in mealTypes) {
-        final candidates = allRecipes.where((r) => r.category == mType).toList();
+        final candidates = _candidatesFor(allRecipes, mType, ramadanMode);
         final pool = candidates.isNotEmpty ? candidates : allRecipes;
 
         final scored = pool
@@ -245,6 +249,26 @@ class RecommendationEngine {
       }
     }
     return planItems;
+  }
+
+  List<Recipe> _candidatesFor(List<Recipe> all, String mealType, bool ramadanMode) {
+    if (ramadanMode) {
+      final tag = switch (mealType) {
+        'dinner' => 'iftar',
+        'breakfast' => 'suhoor',
+        _ => 'ramadan_sweet',
+      };
+      final special = all.where((r) {
+        if (!recipeTags(r.tags).contains(tag)) return false;
+        // Iftar picks a main dish (not a lone soup or side).
+        if (mealType == 'dinner') {
+          return r.category == 'lunch' || r.category == 'dinner' || r.category == 'seafood';
+        }
+        return true;
+      }).toList();
+      if (special.isNotEmpty) return special;
+    }
+    return all.where((r) => plannerMealTypeFor(r.category) == mealType).toList();
   }
 
   List<ScoredRecipe> suggestFromAvailable({

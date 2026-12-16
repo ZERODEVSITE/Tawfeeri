@@ -7,7 +7,9 @@ import 'package:tawfeeri/budget_stores_screens.dart';
 import 'package:tawfeeri/home_dashboard_screen.dart';
 import 'package:tawfeeri/inventory_screen.dart';
 import 'package:tawfeeri/meals_screen.dart';
+import 'package:tawfeeri/ramadan_screen.dart';
 import 'package:tawfeeri/recipes_screens.dart';
+import 'package:tawfeeri/reference_screens.dart';
 import 'package:tawfeeri/shopping_screen.dart';
 import 'package:tawfeeri/splash_onboarding_screens.dart';
 import 'package:tawfeeri/tokens.dart';
@@ -32,11 +34,26 @@ final appRouter = GoRouter(
     GoRoute(path: '/budget', pageBuilder: (_, state) => _slide(state, const BudgetScreen())),
     GoRoute(path: '/stores', pageBuilder: (_, state) => _slide(state, const StoresScreen())),
     GoRoute(path: '/products', pageBuilder: (_, state) => _slide(state, const ProductsScreen())),
-    GoRoute(path: '/recipes', pageBuilder: (_, state) => _slide(state, const RecipesLibraryScreen())),
+    GoRoute(
+      path: '/recipes',
+      pageBuilder: (_, state) => _slide(
+        state,
+        RecipesLibraryScreen(
+          initialCategory: state.uri.queryParameters['cat'],
+          initialTag: state.uri.queryParameters['tag'],
+        ),
+      ),
+    ),
     GoRoute(
       path: '/recipes/:id',
       pageBuilder: (_, state) => _slide(state, RecipeDetailScreen(recipeId: int.parse(state.pathParameters['id']!))),
     ),
+    GoRoute(path: '/ramadan', pageBuilder: (_, state) => _slide(state, const RamadanScreen())),
+    GoRoute(
+      path: '/reference/:kind',
+      pageBuilder: (_, state) => _slide(state, ReferenceScreen(kind: state.pathParameters['kind']!)),
+    ),
+    GoRoute(path: '/converter', pageBuilder: (_, state) => _slide(state, const ConverterScreen())),
     GoRoute(path: '/smart-cook', pageBuilder: (_, state) => _slide(state, const SmartCookScreen())),
     GoRoute(path: '/invoice-scanner', pageBuilder: (_, state) => _slide(state, const InvoiceScannerScreen())),
     GoRoute(path: '/notifications', pageBuilder: (_, state) => _slide(state, const NotificationsScreen())),

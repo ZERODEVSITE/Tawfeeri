@@ -8,11 +8,17 @@ import 'package:tawfeeri/design_kit.dart';
 import 'package:tawfeeri/lucide_icons.dart';
 import 'package:tawfeeri/models.dart';
 import 'package:tawfeeri/providers.dart';
+import 'package:tawfeeri/recipe_categories.dart';
+import 'package:tawfeeri/text_utils.dart';
 import 'package:tawfeeri/tokens.dart';
+import 'package:tawfeeri/tr.dart';
 import 'package:tawfeeri/units.dart';
 
 class RecipesLibraryScreen extends ConsumerStatefulWidget {
-  const RecipesLibraryScreen({super.key});
+  const RecipesLibraryScreen({super.key, this.initialCategory, this.initialTag});
+
+  final String? initialCategory;
+  final String? initialTag;
 
   @override
   ConsumerState<RecipesLibraryScreen> createState() => _RecipesLibraryScreenState();
@@ -22,6 +28,15 @@ class _RecipesLibraryScreenState extends ConsumerState<RecipesLibraryScreen> {
   String _query = '';
   String _cuisine = 'all';
   bool _favOnly = false;
+  String? _category;
+  String? _tag;
+
+  @override
+  void initState() {
+    super.initState();
+    _category = widget.initialCategory;
+    _tag = widget.initialTag;
+  }
 
   Future<void> _add() async {
     final d = await RecipeForm.show(context);
@@ -81,6 +96,48 @@ class _RecipesLibraryScreenState extends ConsumerState<RecipesLibraryScreen> {
                 (value: 'western_world', label: l10n.cuisineWestern),
               ],
             ),
+            const SizedBox(height: 10),
+            SizedBox(
+              height: 38,
+              child: ListView(
+                scrollDirection: Axis.horizontal,
+                children: [
+                  GlassPill(
+                    label: tr(context, 'كل الفئات', 'All categories'),
+                    icon: Icons.apps_rounded,
+                    filled: _category == null,
+                    onTap: () => setState(() => _category = null),
+                  ),
+                  for (final c in kRecipeCategories) ...[
+                    const SizedBox(width: 8),
+                    GlassPill(
+                      label: c.label(lang),
+                      icon: c.icon,
+                      filled: _category == c.code,
+                      onTap: () => setState(() => _category = _category == c.code ? null : c.code),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            const SizedBox(height: 8),
+            SizedBox(
+              height: 38,
+              child: ListView(
+                scrollDirection: Axis.horizontal,
+                children: [
+                  for (final t in kRecipeTagFilters) ...[
+                    GlassPill(
+                      label: t.label(lang),
+                      icon: t.icon,
+                      filled: _tag == t.tag,
+                      onTap: () => setState(() => _tag = _tag == t.tag ? null : t.tag),
+                    ),
+                    const SizedBox(width: 8),
+                  ],
+                ],
+              ),
+            ),
           ],
         ),
       ),
@@ -88,14 +145,19 @@ class _RecipesLibraryScreenState extends ConsumerState<RecipesLibraryScreen> {
         loading: () => const SkeletonList(count: 6, itemHeight: 84),
         error: (_, __) => GlassEmpty(icon: LucideIcons.alertCircle, message: l10n.errorGeneric),
         data: (all) {
-          final q = _query.trim().toLowerCase();
           final filtered = all.where((r) {
             if (_cuisine != 'all' && r.cuisine != _cuisine) return false;
             if (_favOnly && !r.isFavorite) return false;
-            if (q.isEmpty) return true;
-            final nameMatch = r.nameAr.toLowerCase().contains(q) || r.nameEn.toLowerCase().contains(q);
-            final ingMatch = r.ingredients.any((i) => i.nameAr.toLowerCase().contains(q) || i.nameEn.toLowerCase().contains(q));
-            return nameMatch || ingMatch;
+            if (_category != null && r.category != _category) return false;
+            if (_tag != null && !recipeTags(r.tags).contains(_tag)) return false;
+            if (_query.trim().isEmpty) return true;
+            return matchesQuery(_query, [
+              r.nameAr,
+              r.nameEn,
+              r.localizedDesc(lang),
+              ...r.ingredients.map((i) => i.nameAr),
+              ...r.ingredients.map((i) => i.nameEn),
+            ]);
           }).toList();
 
           if (filtered.isEmpty) {
@@ -114,7 +176,7 @@ class _RecipesLibraryScreenState extends ConsumerState<RecipesLibraryScreen> {
                   onTap: r.id != null ? () => context.push('/recipes/${r.id}') : null,
                   leading: const IconOrb(icon: LucideIcons.chefHat, size: 50),
                   title: r.localizedName(lang),
-                  subtitle: '${r.totalMinutes} ${l10n.minutesShort} • ${l10n.servingsCount(r.servings)} • ${formatMoney(r.estimatedCost, context)}',
+                  subtitle: '${recipeCategoryLabel(r.category, lang)} • ${r.totalMinutes} ${l10n.minutesShort} • ${l10n.servingsCount(r.servings)} • ${formatMoney(r.estimatedCost, context)}',
                   trailing: MiniAction(
                     icon: r.isFavorite ? Icons.favorite_rounded : Icons.favorite_border_rounded,
                     color: r.isFavorite ? context.sem.danger : null,
@@ -135,22 +197,130 @@ class _RecipesLibraryScreenState extends ConsumerState<RecipesLibraryScreen> {
   }
 }
 
-class RecipeDetailScreen extends ConsumerWidget {
+class RecipeDetailScreen extends ConsumerStatefulWidget {
   const RecipeDetailScreen({super.key, required this.recipeId});
   final int recipeId;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<RecipeDetailScreen> createState() => _RecipeDetailScreenState();
+}
+
+class _RecipeDetailScreenState extends ConsumerState<RecipeDetailScreen> {
+  late final Future<Recipe?> _future;
+  final Set<int> _doneIngredients = {};
+  final Set<int> _doneSteps = {};
+
+  @override
+  void initState() {
+    super.initState();
+    _future = ref.read(recipeRepoProvider).getRecipeDetail(widget.recipeId);
+  }
+
+  void _toggle(Set<int> set, int index) {
+    setState(() {
+      if (!set.remove(index)) set.add(index);
+    });
+  }
+
+  Widget _ingredientRow(BuildContext context, int index, RecipeIngredient i, String lang, AppL10n l10n) {
+    final done = _doneIngredients.contains(index);
+    final h = humanize(i.quantity, i.unit);
+    final muted = context.sem.mutedText;
+    final nameStyle = context.tt.bodyMedium?.copyWith(
+      fontWeight: FontWeight.w600,
+      color: done ? muted : null,
+      decoration: done ? TextDecoration.lineThrough : null,
+    );
+    final qtyStyle = context.tt.labelLarge?.copyWith(
+      color: done ? muted : Tk.mint,
+      fontWeight: FontWeight.w800,
+      decoration: done ? TextDecoration.lineThrough : null,
+    );
+    return InkWell(
+      borderRadius: BorderRadius.circular(12),
+      onTap: () => _toggle(_doneIngredients, index),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 9),
+        child: Row(
+          children: [
+            Icon(
+              done ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
+              size: 22,
+              color: done ? Tk.mint : muted,
+            ),
+            const SizedBox(width: 10),
+            Expanded(child: Text(i.localizedName(lang), style: nameStyle)),
+            Text('${fmtNum(h.qty)} ${localizedUnit(h.unit, l10n)}', style: qtyStyle),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _stepCard(BuildContext context, int index, RecipeStep s, String lang) {
+    final done = _doneSteps.contains(index);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: GestureDetector(
+        onTap: () => _toggle(_doneSteps, index),
+        child: Opacity(
+          opacity: done ? 0.55 : 1,
+          child: GlassCard(
+            radius: 22,
+            padding: const EdgeInsets.all(14),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  width: 34,
+                  height: 34,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: Tk.mint,
+                    boxShadow: [BoxShadow(color: Tk.mint.withValues(alpha: 0.4), blurRadius: 12, spreadRadius: -2)],
+                  ),
+                  child: done
+                      ? const Icon(Icons.check_rounded, size: 20, color: Color(0xFF03211A))
+                      : Text('${s.stepNo}', style: const TextStyle(color: Color(0xFF03211A), fontWeight: FontWeight.w800)),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    s.localizedText(lang),
+                    style: context.tt.bodyMedium?.copyWith(
+                      height: 1.6,
+                      decoration: done ? TextDecoration.lineThrough : null,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = AppL10n.of(context);
     final lang = Localizations.localeOf(context).languageCode;
 
     return FutureBuilder<Recipe?>(
-      future: ref.read(recipeRepoProvider).getRecipeDetail(recipeId),
+      future: _future,
       builder: (context, snap) {
         if (!snap.hasData) {
           return const GlassPage(title: '', body: SkeletonList(count: 4, itemHeight: 110));
         }
         final r = snap.data!;
+        final totalIng = r.ingredients.length;
+        final doneIng = _doneIngredients.length;
+        final tagPills = <Widget>[
+          GlassPill(label: recipeCategoryLabel(r.category, lang), icon: recipeCategoryByCode(r.category)?.icon),
+          for (final t in kRecipeTagFilters)
+            if (recipeTags(r.tags).contains(t.tag)) GlassPill(label: t.label(lang), icon: t.icon),
+        ];
         return GlassPage(
           title: r.localizedName(lang),
           actions: [
@@ -159,7 +329,7 @@ class RecipeDetailScreen extends ConsumerWidget {
                 icon: LucideIcons.trash2,
                 color: context.sem.danger,
                 onTap: () async {
-                  await ref.read(recipeRepoProvider).deleteRecipe(recipeId);
+                  await ref.read(recipeRepoProvider).deleteRecipe(widget.recipeId);
                   ref.invalidate(recipesProvider);
                   if (context.mounted) context.pop();
                 },
@@ -176,8 +346,10 @@ class RecipeDetailScreen extends ConsumerWidget {
                     children: [
                       if (r.localizedDesc(lang) != null) ...[
                         Text(r.localizedDesc(lang)!, style: context.tt.bodyLarge?.copyWith(height: 1.55)),
-                        const SizedBox(height: Tk.s16),
+                        const SizedBox(height: Tk.s12),
                       ],
+                      Wrap(spacing: 8, runSpacing: 8, children: tagPills),
+                      const SizedBox(height: Tk.s16),
                       Row(
                         children: [
                           Expanded(child: _Fact(icon: LucideIcons.clock, label: l10n.prepTime, value: '${r.prepMinutes}${l10n.minutesShort}')),
@@ -202,49 +374,37 @@ class RecipeDetailScreen extends ConsumerWidget {
               GlassCard(
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                 child: Column(
-                  children: r.ingredients
-                      .map((i) => Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 9),
-                            child: Row(
-                              children: [
-                                const Icon(LucideIcons.check, size: 18, color: Tk.mint),
-                                const SizedBox(width: 10),
-                                Expanded(child: Text(i.localizedName(lang), style: context.tt.bodyMedium?.copyWith(fontWeight: FontWeight.w600))),
-                                Text('${fmtNum(i.quantity)} ${localizedUnit(i.unit, l10n)}',
-                                    style: context.tt.labelLarge?.copyWith(color: Tk.mint, fontWeight: FontWeight.w800)),
-                              ],
-                            ),
-                          ))
-                      .toList(),
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            tr(context, 'تم تجهيز $doneIng من $totalIng (اضغط على المكوّن لشطبه)',
+                                '$doneIng of $totalIng ready (tap an ingredient to tick it off)'),
+                            style: context.tt.labelMedium?.copyWith(color: context.sem.mutedText),
+                          ),
+                        ),
+                        if (doneIng > 0 || _doneSteps.isNotEmpty)
+                          IconButton(
+                            tooltip: tr(context, 'إعادة التعيين', 'Reset'),
+                            icon: const Icon(Icons.restart_alt_rounded, size: 22),
+                            onPressed: () => setState(() {
+                              _doneIngredients.clear();
+                              _doneSteps.clear();
+                            }),
+                          ),
+                      ],
+                    ),
+                    GlowBar(value: totalIng == 0 ? 0.0 : doneIng / totalIng, height: 6),
+                    const SizedBox(height: 4),
+                    for (var idx = 0; idx < r.ingredients.length; idx++) _ingredientRow(context, idx, r.ingredients[idx], lang, l10n),
+                  ],
                 ),
               ),
               const SizedBox(height: Tk.s20),
               GlassSection(l10n.steps),
-              ...r.steps.map((s) => Padding(
-                    padding: const EdgeInsets.only(bottom: 10),
-                    child: GlassCard(
-                      radius: 22,
-                      padding: const EdgeInsets.all(14),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Container(
-                            width: 34,
-                            height: 34,
-                            alignment: Alignment.center,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: Tk.mint,
-                              boxShadow: [BoxShadow(color: Tk.mint.withValues(alpha: 0.4), blurRadius: 12, spreadRadius: -2)],
-                            ),
-                            child: Text('${s.stepNo}', style: const TextStyle(color: Color(0xFF03211A), fontWeight: FontWeight.w800)),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(child: Text(s.localizedText(lang), style: context.tt.bodyMedium?.copyWith(height: 1.6))),
-                        ],
-                      ),
-                    ),
-                  )),
+              for (var idx = 0; idx < r.steps.length; idx++) _stepCard(context, idx, r.steps[idx], lang),
             ],
           ),
         );
@@ -288,6 +448,7 @@ class SmartCookScreen extends ConsumerStatefulWidget {
 class _SmartCookScreenState extends ConsumerState<SmartCookScreen> {
   final Set<int> _selectedProductIds = {};
   bool _useHomeInventory = true;
+  String _productQuery = '';
 
   @override
   Widget build(BuildContext context) {
@@ -315,6 +476,11 @@ class _SmartCookScreenState extends ConsumerState<SmartCookScreen> {
             ),
           ),
           const SizedBox(height: Tk.s16),
+          GlassSearch(
+            hint: tr(context, 'ابحث عن مكوّن لإضافته', 'Search an ingredient to add'),
+            onChanged: (v) => setState(() => _productQuery = v),
+          ),
+          const SizedBox(height: Tk.s12),
           productsAsync.when(
             loading: () => const Shimmer(
               child: Wrap(
@@ -332,7 +498,7 @@ class _SmartCookScreenState extends ConsumerState<SmartCookScreen> {
             data: (prods) => Wrap(
               spacing: 8,
               runSpacing: 8,
-              children: prods.take(24).map((p) {
+              children: prods.where((p) => matchesQuery(_productQuery, [p.nameAr, p.nameEn])).take(40).map((p) {
                 final selected = p.id != null && _selectedProductIds.contains(p.id);
                 return GestureDetector(
                   onTap: () {

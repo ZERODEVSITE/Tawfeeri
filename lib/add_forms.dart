@@ -9,7 +9,10 @@ import 'package:tawfeeri/models.dart';
 import 'package:tawfeeri/money.dart';
 import 'package:tawfeeri/providers.dart';
 import 'package:tawfeeri/tokens.dart';
+import 'package:tawfeeri/recipe_categories.dart';
 import 'package:tawfeeri/units.dart';
+import 'package:tawfeeri/voice_input.dart';
+import 'package:tawfeeri/tr.dart';
 
 // ═════════════════════════════════════════════════════════════════════════
 // Full-screen "add / edit" sheets. Every "+" button in the app opens one of
@@ -410,13 +413,6 @@ Future<void> pickDateInto(
   if (picked != null) c.text = _isoDay(picked);
 }
 
-String _mealTypeName(String t, AppL10n l10n) => switch (t) {
-      'breakfast' => l10n.mealBreakfast,
-      'lunch' => l10n.mealLunch,
-      'dinner' => l10n.mealDinner,
-      _ => l10n.mealSnack,
-    };
-
 List<Choice<Unit>> _unitItems(AppL10n l10n) => Unit.values.map((u) => ch(u, localizedUnit(u, l10n))).toList();
 
 // ═════════════════════════════ Inventory ═════════════════════════════════
@@ -484,6 +480,19 @@ class _InventoryFormState extends ConsumerState<InventoryForm> {
     ));
   }
 
+  void _fromVoice(String phrase) {
+    final item = parseVoiceItem(phrase);
+    if (item.name.isEmpty) return;
+    setState(() {
+      _name.text = item.name;
+      if (item.quantity != null) _qty.text = fmtNum(item.quantity!);
+      if (item.unit != null) _unit = item.unit!;
+      if (item.price != null) _price.text = fmtNum(item.price!);
+    });
+    ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text('${tr(context, 'تمت الإضافة', 'Added')}: ${item.name}')));
+    _save();
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppL10n.of(context);
@@ -499,6 +508,10 @@ class _InventoryFormState extends ConsumerState<InventoryForm> {
       onSave: _save,
       saveLabel: l10n.save,
       children: [
+        if (widget.existing == null) ...[
+          VoiceMicButton(onResult: _fromVoice),
+          const SizedBox(height: 12),
+        ],
         if (widget.existing == null && prods.isNotEmpty) ...[
           GlassSection(ds.quickPick),
           SizedBox(
@@ -642,6 +655,23 @@ class _ExpenseFormState extends ConsumerState<ExpenseForm> {
     ));
   }
 
+  void _fromVoice(String phrase) {
+    final item = parseVoiceItem(phrase);
+    final amount = item.price ?? item.quantity;
+    if (amount == null || amount <= 0) {
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(
+        content: Text(tr(context, 'لم أفهم المبلغ، قل مثلا: صرفت 150 على خضار', 'I missed the amount, try: spent 150 on vegetables')),
+      ));
+      return;
+    }
+    setState(() {
+      _amount.text = fmtNum(amount);
+      if (item.name.isNotEmpty) _note.text = item.name;
+    });
+    ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text('${tr(context, 'تم تسجيل المصروف', 'Expense added')}: ${fmtNum(amount)}')));
+    _save();
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppL10n.of(context);
@@ -656,6 +686,10 @@ class _ExpenseFormState extends ConsumerState<ExpenseForm> {
       onSave: _save,
       saveLabel: l10n.save,
       children: [
+        if (widget.existing == null) ...[
+          VoiceMicButton(onResult: _fromVoice),
+          const SizedBox(height: 12),
+        ],
         AmountField(controller: _amount, label: l10n.expenseAmount, quick: const [20, 50, 100, 200, 500, 1000]),
         if (cats.isNotEmpty)
           ChoiceWrap<String?>(
@@ -780,6 +814,19 @@ class _ShoppingItemFormState extends ConsumerState<ShoppingItemForm> {
     super.dispose();
   }
 
+  void _fromVoice(String phrase) {
+    final item = parseVoiceItem(phrase);
+    if (item.name.isEmpty) return;
+    setState(() {
+      _name.text = item.name;
+      if (item.quantity != null) _qty.text = fmtNum(item.quantity!);
+      if (item.unit != null) _unit = item.unit!;
+      if (item.price != null) _price.text = fmtNum(item.price!);
+    });
+    ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text('${tr(context, 'تمت الإضافة', 'Added')}: ${item.name}')));
+    _save();
+  }
+
   void _save() {
     if (!_key.currentState!.validate()) return;
     Navigator.of(context).pop((
@@ -803,6 +850,8 @@ class _ShoppingItemFormState extends ConsumerState<ShoppingItemForm> {
       onSave: _save,
       saveLabel: l10n.save,
       children: [
+        VoiceMicButton(onResult: _fromVoice),
+        const SizedBox(height: 12),
         if (prods.isNotEmpty) ...[
           GlassSection(ds.quickPick),
           SizedBox(
@@ -1437,7 +1486,7 @@ class _RecipeFormState extends State<RecipeForm> {
           label: ds.mealType,
           value: _category,
           onChanged: (v) => setState(() => _category = v),
-          items: ['breakfast', 'lunch', 'dinner', 'snack'].map((t) => ch(t, _mealTypeName(t, l10n))).toList(),
+          items: kRecipeCategories.map((c) => ch(c.code, c.label(Localizations.localeOf(context).languageCode))).toList(),
         ),
         ChoiceWrap<String>(
           label: ds.difficulty,

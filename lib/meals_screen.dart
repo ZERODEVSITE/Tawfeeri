@@ -10,6 +10,8 @@ import 'package:tawfeeri/models.dart';
 import 'package:tawfeeri/common_widgets.dart';
 import 'package:tawfeeri/design_kit.dart';
 import 'package:tawfeeri/add_forms.dart';
+import 'package:tawfeeri/recipe_categories.dart';
+import 'package:tawfeeri/tr.dart';
 
 class MealPlannerScreen extends ConsumerStatefulWidget {
   const MealPlannerScreen({super.key});
@@ -49,6 +51,7 @@ class _MealPlannerScreenState extends ConsumerState<MealPlannerScreen> {
             lang: lang,
             totalPeriodBudget: budgetSum.activeBudget?.amount,
             preferences: prefs,
+            ramadanMode: ref.read(settingsControllerProvider).ramadanMode,
           );
 
       await ref.read(mealPlanRepoProvider).createPlanWithItems(
@@ -96,6 +99,7 @@ class _MealPlannerScreenState extends ConsumerState<MealPlannerScreen> {
     final ds = DS.of(context);
     final lang = Localizations.localeOf(context).languageCode;
     final planAsync = ref.watch(activeMealPlanProvider);
+    final ramadan = ref.watch(settingsControllerProvider).ramadanMode;
     final todayStr = DateTime.now().toIso8601String().substring(0, 10);
 
     return GlassPage(
@@ -133,6 +137,32 @@ class _MealPlannerScreenState extends ConsumerState<MealPlannerScreen> {
                     ? const Shimmer(child: SkeletonBox(width: 18, height: 18, radius: 9))
                     : const Icon(LucideIcons.sparkles, size: 20),
                 label: Text(l10n.generatePlan, style: const TextStyle(fontWeight: FontWeight.w800)),
+              ),
+            ),
+            const SizedBox(height: 10),
+            SizedBox(
+              height: 38,
+              child: ListView(
+                scrollDirection: Axis.horizontal,
+                children: [
+                  if (ramadan) ...[
+                    GlassPill(
+                      label: tr(context, 'وضع رمضان', 'Ramadan mode'),
+                      icon: Icons.nights_stay_rounded,
+                      filled: true,
+                      onTap: () => context.push('/ramadan'),
+                    ),
+                    const SizedBox(width: 8),
+                  ],
+                  for (final c in kRecipeCategories) ...[
+                    GlassPill(
+                      label: c.label(lang),
+                      icon: c.icon,
+                      onTap: () => context.push('/recipes?cat=${c.code}'),
+                    ),
+                    const SizedBox(width: 8),
+                  ],
+                ],
               ),
             ),
           ],
@@ -201,7 +231,7 @@ class _MealPlannerScreenState extends ConsumerState<MealPlannerScreen> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    '${_mealTypeLabel(item.mealType, l10n)} • ${l10n.servingsCount(item.servings)} • ${formatMoney(item.estCost, context)}',
+                                    '${_mealTypeLabel(item.mealType, l10n, ramadan)} • ${l10n.servingsCount(item.servings)} • ${formatMoney(item.estCost, context)}',
                                     style: context.tt.bodySmall?.copyWith(color: context.sem.mutedText),
                                   ),
                                   if (item.reason != null && item.reason!.isNotEmpty)
@@ -239,12 +269,24 @@ class _MealPlannerScreenState extends ConsumerState<MealPlannerScreen> {
     );
   }
 
-  String _mealTypeLabel(String t, AppL10n l10n) => switch (t) {
-        'breakfast' => l10n.mealBreakfast,
-        'lunch' => l10n.mealLunch,
-        'dinner' => l10n.mealDinner,
-        _ => l10n.mealSnack,
-      };
+  String _mealTypeLabel(String t, AppL10n l10n, bool ramadan) {
+    if (ramadan) {
+      switch (t) {
+        case 'dinner':
+          return tr(context, 'إفطار', 'Iftar');
+        case 'breakfast':
+          return tr(context, 'سحور', 'Suhoor');
+        case 'snack':
+          return tr(context, 'حلو وفاصل', 'Sweets');
+      }
+    }
+    return switch (t) {
+      'breakfast' => l10n.mealBreakfast,
+      'lunch' => l10n.mealLunch,
+      'dinner' => l10n.mealDinner,
+      _ => l10n.mealSnack,
+    };
+  }
 
   Future<void> _addMeal(MealPlan? activePlan) async {
     final d = await MealForm.show(context, defaultServings: activePlan?.servings ?? 4);
