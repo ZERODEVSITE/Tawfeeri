@@ -112,7 +112,7 @@ class RamadanScreen extends ConsumerWidget {
             title: title,
             subtitle: subtitle,
             trailing: const Icon(Icons.chevron_right_rounded),
-            onTap: () => context.push(route),
+            onTap: () => route == '/meals' ? context.go(route) : context.push(route),
           ),
         );
 
