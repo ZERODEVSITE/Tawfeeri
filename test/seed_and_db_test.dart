@@ -18,18 +18,43 @@ import 'package:tawfeeri/shopping_list_generator.dart';
 void main() {
   sqfliteFfiInit();
 
-  test('Seed data contains 200 distinct recipes (120 Egyptian/Arab + 80 Western/Global)', () {
-    final raw = File('assets/recipes.json').readAsStringSync();
-    final list = (jsonDecode(raw) as List).cast<Map<String, dynamic>>();
-    expect(list.length, 200);
-    expect(list.map((r) => r['code']).toSet().length, 200);
-    expect(list.map((r) => r['name_ar']).toSet().length, 200);
-    expect(list.map((r) => r['name_en']).toSet().length, 200);
-    expect(list.where((r) => r['cuisine'] == 'egyptian_arab').length, 120);
-    expect(list.where((r) => r['cuisine'] == 'western_world').length, 80);
+  test('Seed data: distinct, complete and consistent recipes', () {
+    final list = (jsonDecode(File('assets/recipes.json').readAsStringSync()) as List).cast<Map<String, dynamic>>();
+    final products = (jsonDecode(File('assets/products.json').readAsStringSync()) as List).cast<Map<String, dynamic>>();
+    final productByCode = {for (final p in products) p['code'] as String: p};
+    expect(productByCode.length, products.length, reason: 'product codes must be unique');
+    expect(products.map((p) => p['name_ar']).toSet().length, products.length, reason: 'product Arabic names must be unique');
+
+    expect(list.length, greaterThanOrEqualTo(200));
+    expect(list.map((r) => r['code']).toSet().length, list.length);
+    expect(list.map((r) => r['name_ar']).toSet().length, list.length);
+    expect(list.map((r) => r['name_en']).toSet().length, list.length);
+    expect(list.where((r) => r['cuisine'] == 'egyptian_arab'), isNotEmpty);
+    expect(list.where((r) => r['cuisine'] == 'western_world'), isNotEmpty);
+
+    const categories = {'breakfast', 'lunch', 'dinner', 'soup', 'seafood', 'side', 'bakery', 'dessert', 'drink', 'snack'};
+    for (final c in categories) {
+      expect(list.where((r) => r['category'] == c), isNotEmpty, reason: 'no recipes in category $c');
+    }
     for (final r in list) {
-      expect((r['ingredients'] as List).isNotEmpty, isTrue);
-      expect((r['steps'] as List).isNotEmpty, isTrue);
+      final code = r['code'];
+      expect(categories.contains(r['category']), isTrue, reason: '$code category');
+      expect(['egyptian_arab', 'western_world'].contains(r['cuisine']), isTrue, reason: '$code cuisine');
+      final ings = (r['ingredients'] as List).cast<Map<String, dynamic>>();
+      final steps = (r['steps'] as List).cast<Map<String, dynamic>>();
+      expect(ings, isNotEmpty, reason: '$code ingredients');
+      expect(steps.length, greaterThanOrEqualTo(3), reason: '$code steps');
+      for (var i = 0; i < steps.length; i++) {
+        expect(steps[i]['step_no'], i + 1, reason: '$code step numbering');
+        expect((steps[i]['text_ar'] as String).trim(), isNotEmpty);
+        expect((steps[i]['text_en'] as String).trim(), isNotEmpty);
+      }
+      for (final ing in ings) {
+        final product = productByCode[ing['product_code']];
+        expect(product, isNotNull, reason: '$code uses unknown product ${ing['product_code']}');
+        expect(ing['unit'], product!['unit'], reason: '$code unit mismatch for ${ing['product_code']}');
+        expect((ing['quantity'] as num) > 0, isTrue, reason: '$code quantity');
+      }
     }
   });
 
@@ -49,8 +74,9 @@ void main() {
     final storeRepo = StoreProductRepository(appDb);
     final backupSvc = BackupService(appDb);
 
+    final expectedCount = (jsonDecode(File('assets/recipes.json').readAsStringSync()) as List).length;
     final recipes = await recipeRepo.getRecipes();
-    expect(recipes.length, 200);
+    expect(recipes.length, expectedCount);
 
     // Budget edge cases: zero & normal budget
     await budgetRepo.setBudget(
