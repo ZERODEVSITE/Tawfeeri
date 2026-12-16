@@ -3,10 +3,10 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:image_picker/image_picker.dart';
 import 'package:tawfeeri/add_forms.dart';
 import 'package:tawfeeri/app_localizations.dart';
 import 'package:tawfeeri/design_kit.dart';
+import 'package:tawfeeri/invoices_screen.dart';
 import 'package:tawfeeri/lucide_icons.dart';
 import 'package:tawfeeri/models.dart';
 import 'package:tawfeeri/money.dart';
@@ -411,171 +411,6 @@ class HouseholdScreen extends ConsumerWidget {
   }
 }
 
-// ═════════════════════════════ Invoice scanner ═══════════════════════════
-
-class InvoiceScannerScreen extends ConsumerStatefulWidget {
-  const InvoiceScannerScreen({super.key});
-
-  @override
-  ConsumerState<InvoiceScannerScreen> createState() => _InvoiceScannerScreenState();
-}
-
-class _InvoiceScannerScreenState extends ConsumerState<InvoiceScannerScreen> {
-  final _picker = ImagePicker();
-  final _totalCtrl = TextEditingController();
-  final _noteCtrl = TextEditingController();
-  bool _scanning = false;
-  String? _savedImagePath;
-
-  @override
-  void dispose() {
-    _totalCtrl.dispose();
-    _noteCtrl.dispose();
-    super.dispose();
-  }
-
-  Future<void> _scan(ImageSource source) async {
-    try {
-      final file = await _picker.pickImage(source: source);
-      if (file == null) return;
-      setState(() => _scanning = true);
-      // Every photographed invoice is kept in Download/Tawfeeri/Invoices.
-      final savedTo = await StorageService.saveInvoiceImage(file.path);
-      setState(() => _savedImagePath = savedTo);
-    } catch (_) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr(context, 'تعذّر حفظ صورة الفاتورة', 'Could not save the invoice photo'))));
-      }
-    } finally {
-      if (mounted) setState(() => _scanning = false);
-    }
-  }
-
-  Future<void> _saveExpense() async {
-    final l10n = AppL10n.of(context);
-    final total = Money.tryParse(_totalCtrl.text);
-    if (total == null || total.minor <= 0) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.invalidNumber)));
-      return;
-    }
-    await ref.read(budgetRepoProvider).saveExpense(
-          Expense(
-            amount: total,
-            categoryCode: 'groceries',
-            spentAt: DateTime.now().toUtc().toIso8601String(),
-            note: _noteCtrl.text.trim().isEmpty ? l10n.invoiceScannerTitle : _noteCtrl.text.trim(),
-          ),
-        );
-    refreshAllData(ref);
-    if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.savedSuccess)));
-      context.pop();
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppL10n.of(context);
-    return GlassPage(
-      title: l10n.invoiceScannerTitle,
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(Tk.s16, 4, Tk.s16, Tk.s32),
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: GlassCard(
-                  glow: true,
-                  radius: 26,
-                  onTap: _scanning ? null : () => _scan(ImageSource.camera),
-                  padding: const EdgeInsets.symmetric(vertical: 22),
-                  child: Column(
-                    children: [
-                      const IconOrb(icon: LucideIcons.camera, size: 56),
-                      const SizedBox(height: 10),
-                      Text(l10n.pickFromCamera, textAlign: TextAlign.center, style: context.tt.labelLarge?.copyWith(fontWeight: FontWeight.w800)),
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: GlassCard(
-                  radius: 26,
-                  onTap: _scanning ? null : () => _scan(ImageSource.gallery),
-                  padding: const EdgeInsets.symmetric(vertical: 22),
-                  child: Column(
-                    children: [
-                      const IconOrb(icon: LucideIcons.image, size: 56),
-                      const SizedBox(height: 10),
-                      Text(l10n.pickFromGallery, textAlign: TextAlign.center, style: context.tt.labelLarge?.copyWith(fontWeight: FontWeight.w800)),
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          Text(
-            tr(context, 'صوّر الفاتورة لحفظها، ثم اكتب الإجمالي.', 'Take a photo of the invoice to keep it, then type the total.'),
-            textAlign: TextAlign.center,
-            style: context.tt.labelSmall?.copyWith(color: context.sem.mutedText),
-          ),
-          if (_savedImagePath != null) ...[
-            const SizedBox(height: 10),
-            Row(
-              children: [
-                const Icon(Icons.check_circle_rounded, size: 18, color: Tk.mint),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    tr(context, 'حُفظت صورة الفاتورة في $_savedImagePath', 'Invoice photo saved to $_savedImagePath'),
-                    style: context.tt.bodySmall,
-                  ),
-                ),
-              ],
-            ),
-          ],
-          if (_scanning) ...[
-            const SizedBox(height: Tk.s16),
-            const Shimmer(
-              child: Column(
-                children: [
-                  SkeletonBox(height: 14),
-                  SizedBox(height: 10),
-                  SkeletonBox(height: 14, width: 220),
-                  SizedBox(height: 10),
-                  SkeletonBox(height: 14, width: 160),
-                ],
-              ),
-            ),
-          ],
-          const SizedBox(height: Tk.s20),
-          GField(
-            controller: _totalCtrl,
-            label: l10n.invoiceTotal,
-            icon: LucideIcons.receipt,
-            keyboard: const TextInputType.numberWithOptions(decimal: true),
-          ),
-          GField(controller: _noteCtrl, label: l10n.expenseNote, icon: LucideIcons.fileText),
-          const SizedBox(height: 6),
-          FilledButton.icon(
-            onPressed: _saveExpense,
-            style: FilledButton.styleFrom(
-              backgroundColor: Tk.mint,
-              foregroundColor: const Color(0xFF03211A),
-              minimumSize: const Size(64, 58),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
-            ),
-            icon: const Icon(LucideIcons.check, size: 20),
-            label: Text(l10n.saveInvoiceExpense, style: const TextStyle(fontWeight: FontWeight.w800)),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 // ═════════════════════════════ Notifications ═════════════════════════════
 
 class NotificationsScreen extends ConsumerWidget {
@@ -719,6 +554,7 @@ class BackupScreen extends ConsumerWidget {
             subtitle: '${StorageService.rootHint}/${StorageService.backupsFolder}',
             trailing: const Icon(LucideIcons.chevronRight, size: 18),
             onTap: () async {
+              if (!await ensureStorageAccess(context)) return;
               final json = await ref.read(backupServiceProvider).exportFullBackupJson();
               final saved = await StorageService.saveBackup(json);
               _snack(
@@ -736,6 +572,7 @@ class BackupScreen extends ConsumerWidget {
             subtitle: tr(context, 'اختر إحدى النسخ المحفوظة هناك', 'Choose one of the backups saved there'),
             trailing: const Icon(LucideIcons.chevronRight, size: 18),
             onTap: () async {
+              if (!await ensureStorageAccess(context)) return;
               final files = await StorageService.listBackups();
               if (!context.mounted) return;
               if (files.isEmpty) {

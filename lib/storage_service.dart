@@ -1,99 +1,126 @@
-import 'dart:convert';
 import 'dart:io';
 
-import 'package:path_provider/path_provider.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tawfeeri/native_bridge.dart';
 
-/// Keeps scanned invoices and backups in a folder that is created
-/// automatically on the phone: Download/Tawfeeri/Invoices and
-/// Download/Tawfeeri/Backups.
+/// Keeps invoice photos and backups in /storage/emulated/0/Tawfeeri APP.
+/// Every invoice category is a folder inside Invoices.
 class StorageService {
   StorageService._();
 
   static const String invoicesFolder = 'Invoices';
   static const String backupsFolder = 'Backups';
-  static const String rootHint = 'Download/Tawfeeri';
-  static const String _readyKey = 'public_folders_ready_v1';
+  static const String rootHint = '/storage/emulated/0/Tawfeeri APP';
 
   static String _two(int v) => v.toString().padLeft(2, '0');
 
   static String _stamp(DateTime t) =>
       '${t.year}${_two(t.month)}${_two(t.day)}_${_two(t.hour)}${_two(t.minute)}${_two(t.second)}';
 
-  /// Creates the Tawfeeri folders (once) by placing a short README in each.
   static Future<void> ensureFolders() async {
+    await NativeBridge.storageRoot();
+  }
+
+  static String cleanCategory(String name) =>
+      name.replaceAll(RegExp(r'[\\/:*?"<>|.\n]'), ' ').trim();
+
+  static String _baseName(String path) => path.split('/').last;
+
+  static Future<Directory?> _dir(String sub) async {
+    final root = await NativeBridge.storageRoot();
+    if (root == null) return null;
+    return Directory('$root/$sub').create(recursive: true);
+  }
+
+  static Future<List<String>> categories() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
-      if (prefs.getBool(_readyKey) ?? false) return;
-      final tmp = await getTemporaryDirectory();
-      final notes = <String, String>{
-        invoicesFolder: 'هذا المجلد أنشأه تطبيق توفيري تلقائيا، وتُحفظ فيه صور الفواتير التي تصوّرها.\n'
-            'This folder was created automatically by Tawfeeri. Photos of invoices you scan are saved here.\n',
-        backupsFolder: 'هذا المجلد أنشأه تطبيق توفيري تلقائيا، وتُحفظ فيه النسخ الاحتياطية.\n'
-            'This folder was created automatically by Tawfeeri. Your backups are saved here.\n',
-      };
-      var allSaved = true;
-      for (final entry in notes.entries) {
-        final file = File('${tmp.path}/tawfeeri_readme_${entry.key}.txt');
-        await file.writeAsString(entry.value);
-        final saved = await NativeBridge.saveFile(
-          srcPath: file.path,
-          name: 'README.txt',
-          subdir: entry.key,
-          mime: 'text/plain',
-        );
-        if (saved == null) allSaved = false;
-      }
-      if (allSaved) await prefs.setBool(_readyKey, true);
-    } catch (_) {
-      // Folders are a convenience; never block the app.
+      final dir = await _dir(invoicesFolder);
+      if (dir == null) return [];
+      return [
+        await for (final e in dir.list())
+          if (e is Directory) _baseName(e.path),
+      ]..sort();
+    } on FileSystemException {
+      return [];
     }
   }
 
-  /// Saves a photo of an invoice. Returns where it was saved, or null.
-  static Future<String?> saveInvoiceImage(String imagePath) async {
+  /// Saves a photo of an invoice under its category. Returns the path, or null.
+  static Future<String?> saveInvoiceImage(String imagePath, String category, String total) async {
     try {
-      final lower = imagePath.toLowerCase();
-      final isPng = lower.endsWith('.png');
-      final name = 'invoice_${_stamp(DateTime.now())}.${isPng ? 'png' : 'jpg'}';
-      return await NativeBridge.saveFile(
-        srcPath: imagePath,
-        name: name,
-        subdir: invoicesFolder,
-        mime: isPng ? 'image/png' : 'image/jpeg',
-      );
-    } catch (_) {
+      final dir = await _dir('$invoicesFolder/${cleanCategory(category)}');
+      if (dir == null) return null;
+      final ext = imagePath.toLowerCase().endsWith('.png') ? 'png' : 'jpg';
+      final suffix = total.isEmpty ? '' : '__$total';
+      final target = '${dir.path}/invoice_${_stamp(DateTime.now())}$suffix.$ext';
+      await File(imagePath).copy(target);
+      return target;
+    } on FileSystemException {
       return null;
+    }
+  }
+
+  static Future<List<PublicFile>> _files(Directory dir, List<String> extensions) async {
+    final out = <PublicFile>[];
+    await for (final e in dir.list(recursive: true)) {
+      if (e is! File) continue;
+      final name = _baseName(e.path);
+      if (!extensions.any(name.toLowerCase().endsWith)) continue;
+      final stat = await e.stat();
+      out.add(PublicFile(name: name, uri: e.path, size: stat.size, modified: stat.modified));
+    }
+    out.sort((a, b) => b.modified.compareTo(a.modified));
+    return out;
+  }
+
+  static Future<List<PublicFile>> listInvoices() async {
+    try {
+      final dir = await _dir(invoicesFolder);
+      return dir == null ? [] : await _files(dir, ['.jpg', '.jpeg', '.png']);
+    } on FileSystemException {
+      return [];
+    }
+  }
+
+  static String categoryOf(PublicFile file) {
+    final parts = file.uri.split('/');
+    return parts.length < 2 ? '' : parts[parts.length - 2];
+  }
+
+  static Future<void> delete(PublicFile file) async {
+    try {
+      await File(file.uri).delete();
+    } on FileSystemException {
+      return;
     }
   }
 
   /// Writes the backup JSON into the Backups folder. Returns where it went.
   static Future<String?> saveBackup(String json) async {
     try {
-      final tmp = await getTemporaryDirectory();
-      final name = 'tawfeeri_backup_${_stamp(DateTime.now())}.json';
-      final file = File('${tmp.path}/$name');
+      final dir = await _dir(backupsFolder);
+      if (dir == null) return null;
+      final file = File('${dir.path}/tawfeeri_backup_${_stamp(DateTime.now())}.json');
       await file.writeAsString(json);
-      return await NativeBridge.saveFile(
-        srcPath: file.path,
-        name: name,
-        subdir: backupsFolder,
-        mime: 'application/json',
-      );
-    } catch (_) {
+      return file.path;
+    } on FileSystemException {
       return null;
     }
   }
 
   static Future<List<PublicFile>> listBackups() async {
-    final all = await NativeBridge.listFiles(backupsFolder);
-    return all.where((f) => f.name.toLowerCase().endsWith('.json')).toList();
+    try {
+      final dir = await _dir(backupsFolder);
+      return dir == null ? [] : await _files(dir, ['.json']);
+    } on FileSystemException {
+      return [];
+    }
   }
 
   static Future<String?> readBackup(PublicFile file) async {
-    final bytes = await NativeBridge.readFile(file.uri);
-    if (bytes == null) return null;
-    return utf8.decode(bytes);
+    try {
+      return await File(file.uri).readAsString();
+    } on FileSystemException {
+      return null;
+    }
   }
 }
