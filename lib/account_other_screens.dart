@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:tawfeeri/add_forms.dart';
 import 'package:tawfeeri/app_localizations.dart';
+import 'package:tawfeeri/auto_backup.dart';
 import 'package:tawfeeri/design_kit.dart';
 import 'package:tawfeeri/invoices_screen.dart';
 import 'package:tawfeeri/lucide_icons.dart';
@@ -546,6 +547,8 @@ class BackupScreen extends ConsumerWidget {
               ],
             ),
           ),
+          const SizedBox(height: Tk.s16),
+          const AutoBackupCard(),
           const SizedBox(height: Tk.s16),
           GlassTile(
             leading: const IconOrb(icon: Icons.save_alt_rounded, size: 50),

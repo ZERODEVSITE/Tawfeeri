@@ -5,9 +5,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:tawfeeri/add_forms.dart';
 import 'package:tawfeeri/app_localizations.dart';
+import 'package:tawfeeri/common_widgets.dart';
 import 'package:tawfeeri/design_kit.dart';
+import 'package:tawfeeri/invoice_edit_screen.dart';
+import 'package:tawfeeri/invoice_store.dart';
 import 'package:tawfeeri/lucide_icons.dart';
-import 'package:tawfeeri/models.dart';
 import 'package:tawfeeri/money.dart';
 import 'package:tawfeeri/native_bridge.dart';
 import 'package:tawfeeri/providers.dart';
@@ -37,7 +39,9 @@ class InvoiceScannerScreen extends ConsumerStatefulWidget {
 
 class _InvoiceScannerScreenState extends ConsumerState<InvoiceScannerScreen> with WidgetsBindingObserver {
   final _picker = ImagePicker();
-  List<PublicFile> _invoices = [];
+  List<Invoice> _invoices = [];
+  DateTime _month = DateTime(DateTime.now().year, DateTime.now().month);
+  bool _monthOnly = false;
   List<String> _categories = [];
   String? _filter;
 
@@ -60,7 +64,7 @@ class _InvoiceScannerScreenState extends ConsumerState<InvoiceScannerScreen> wit
   }
 
   Future<void> _load() async {
-    final invoices = await StorageService.listInvoices();
+    final invoices = await InvoiceStore.list();
     final categories = await StorageService.categories();
     if (!mounted) return;
     setState(() {
@@ -94,21 +98,8 @@ class _InvoiceScannerScreenState extends ConsumerState<InvoiceScannerScreen> wit
       );
       if (details == null || !mounted) return;
       final (category, total) = details;
-      final saved = await StorageService.saveInvoiceImage(photo.path, category, total == null ? '' : '${total.major}');
-      if (!mounted) return;
-      if (saved == null) {
-        _message(tr(context, 'تعذّر حفظ الفاتورة', 'Could not save the invoice'));
-        return;
-      }
-      if (total != null) {
-        await ref.read(budgetRepoProvider).saveExpense(Expense(
-              amount: total,
-              categoryCode: 'groceries',
-              spentAt: DateTime.now().toUtc().toIso8601String(),
-              note: category,
-            ));
-        refreshAllData(ref);
-      }
+      await InvoiceStore.add(ref.read(budgetRepoProvider), photo: photo.path, category: category, total: total);
+      refreshAllData(ref);
       if (!mounted) return;
       _message(tr(context, 'تم حفظ الفاتورة', 'Invoice saved'));
       await _load();
@@ -117,49 +108,85 @@ class _InvoiceScannerScreenState extends ConsumerState<InvoiceScannerScreen> wit
     }
   }
 
-  String _details(PublicFile f) {
-    final stem = f.name.substring(0, f.name.lastIndexOf('.'));
-    final total = stem.contains('__') ? ' • ${stem.split('__').last}' : '';
-    return '${f.modified.toIso8601String().substring(0, 10)}$total';
+  String _details(Invoice i) {
+    final total = i.total == null ? '' : ' • ${formatMoney(i.total!, context)}';
+    return '${i.date.toIso8601String().substring(0, 10)}$total';
   }
 
-  Future<void> _open(PublicFile f) async {
-    final delete = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => Dialog.fullscreen(
-        child: Scaffold(
-          appBar: AppBar(
-            title: Text('${StorageService.categoryOf(f)} • ${_details(f)}'),
-            actions: [
-              IconButton(icon: const Icon(Icons.delete_outline), onPressed: () => Navigator.of(ctx).pop(true)),
+  Future<void> _open(Invoice invoice) async {
+    final categories = [..._categories];
+    await Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (_) => InvoiceEditScreen(invoice: invoice, categories: categories),
+    ));
+    await _load();
+  }
+
+  List<Invoice> _inMonth(DateTime m) =>
+      _invoices.where((i) => i.date.year == m.year && i.date.month == m.month).toList();
+
+  Money _sum(List<Invoice> list) => list.fold(Money.zero, (s, i) => s + (i.total ?? Money.zero));
+
+  Widget _summary() {
+    final current = _inMonth(_month);
+    final total = _sum(current);
+    final previous = _sum(_inMonth(DateTime(_month.year, _month.month - 1)));
+    final diff = total.minor - previous.minor;
+    final byCategory = <String, Money>{};
+    for (final i in current) {
+      byCategory[i.category] = (byCategory[i.category] ?? Money.zero) + (i.total ?? Money.zero);
+    }
+    final ranked = byCategory.entries.toList()..sort((a, b) => b.value.minor.compareTo(a.value.minor));
+    final compare = diff == 0
+        ? tr(context, 'مثل الشهر السابق', 'Same as last month')
+        : diff > 0
+            ? '${tr(context, 'أكثر من الشهر السابق بـ', 'Up from last month by')} ${formatMoney(Money(diff), context)}'
+            : '${tr(context, 'أقل من الشهر السابق بـ', 'Down from last month by')} ${formatMoney(Money(-diff), context)}';
+    return GlassCard(
+      padding: const EdgeInsets.all(Tk.s16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              IconButton(
+                tooltip: tr(context, 'الشهر السابق', 'Previous month'),
+                icon: const Icon(Icons.arrow_back),
+                onPressed: () => setState(() => _month = DateTime(_month.year, _month.month - 1)),
+              ),
+              Expanded(
+                child: Text('${tr(context, 'ملخص شهر', 'Summary')} ${_month.month}/${_month.year}',
+                    textAlign: TextAlign.center),
+              ),
+              IconButton(
+                tooltip: tr(context, 'الشهر التالي', 'Next month'),
+                icon: const Icon(Icons.arrow_forward),
+                onPressed: () => setState(() => _month = DateTime(_month.year, _month.month + 1)),
+              ),
             ],
           ),
-          body: InteractiveViewer(maxScale: 5, child: Center(child: Image.file(File(f.uri)))),
-        ),
-      ),
-    );
-    if (delete != true || !mounted) return;
-    final sure = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(tr(ctx, 'حذف هذه الفاتورة؟', 'Delete this invoice?')),
-        actions: [
-          TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: Text(tr(ctx, 'إلغاء', 'Cancel'))),
-          TextButton(onPressed: () => Navigator.of(ctx).pop(true), child: Text(tr(ctx, 'حذف', 'Delete'))),
+          Text(formatMoney(total, context),
+              textAlign: TextAlign.center, style: Theme.of(context).textTheme.headlineSmall),
+          Text('${tr(context, 'عدد الفواتير', 'Invoices')}: ${current.length}', textAlign: TextAlign.center),
+          Text(compare, textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodySmall),
+          for (final e in ranked)
+            Row(children: [Expanded(child: Text(e.key)), Text(formatMoney(e.value, context))]),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(tr(context, 'اعرض فواتير هذا الشهر فقط', 'Show this month only')),
+            value: _monthOnly,
+            onChanged: (v) => setState(() => _monthOnly = v),
+          ),
         ],
       ),
     );
-    if (sure != true) return;
-    await StorageService.delete(f);
-    await _load();
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppL10n.of(context);
-    final shown = _filter == null
-        ? _invoices
-        : _invoices.where((f) => StorageService.categoryOf(f) == _filter).toList();
+    final shown = (_monthOnly ? _inMonth(_month) : _invoices)
+        .where((i) => _filter == null || i.category == _filter)
+        .toList();
     return GlassPage(
       title: l10n.invoiceScannerTitle,
       body: ListView(
@@ -184,6 +211,8 @@ class _InvoiceScannerScreenState extends ConsumerState<InvoiceScannerScreen> wit
               ),
             ],
           ),
+          const SizedBox(height: Tk.s16),
+          _summary(),
           const SizedBox(height: Tk.s16),
           Wrap(
             spacing: 8,
@@ -216,11 +245,11 @@ class _InvoiceScannerScreenState extends ConsumerState<InvoiceScannerScreen> wit
                       Expanded(
                         child: ClipRRect(
                           borderRadius: BorderRadius.circular(18),
-                          child: Image.file(File(f.uri), fit: BoxFit.cover, cacheWidth: 500),
+                          child: Image.file(File(f.path), fit: BoxFit.cover, cacheWidth: 500),
                         ),
                       ),
                       const SizedBox(height: 4),
-                      Text(StorageService.categoryOf(f), maxLines: 1, overflow: TextOverflow.ellipsis),
+                      Text(f.category, maxLines: 1, overflow: TextOverflow.ellipsis),
                       Text(_details(f), style: Theme.of(context).textTheme.bodySmall),
                     ],
                   ),

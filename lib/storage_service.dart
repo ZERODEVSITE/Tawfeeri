@@ -25,7 +25,12 @@ class StorageService {
 
   static String _baseName(String path) => path.split('/').last;
 
-  static Future<Directory?> _dir(String sub) async {
+  static String baseName(String path) => _baseName(path);
+
+  static String stamp(DateTime t) => _stamp(t);
+
+  /// The folder [sub] inside the public folder, or null without access.
+  static Future<Directory?> directory(String sub) async {
     final root = await NativeBridge.storageRoot();
     if (root == null) return null;
     return Directory('$root/$sub').create(recursive: true);
@@ -33,7 +38,7 @@ class StorageService {
 
   static Future<List<String>> categories() async {
     try {
-      final dir = await _dir(invoicesFolder);
+      final dir = await directory(invoicesFolder);
       if (dir == null) return [];
       return [
         await for (final e in dir.list())
@@ -44,62 +49,32 @@ class StorageService {
     }
   }
 
-  /// Saves a photo of an invoice under its category. Returns the path, or null.
-  static Future<String?> saveInvoiceImage(String imagePath, String category, String total) async {
+  /// Files under [sub] with one of [extensions], newest first.
+  static Future<List<PublicFile>> filesIn(String sub, List<String> extensions) async {
     try {
-      final dir = await _dir('$invoicesFolder/${cleanCategory(category)}');
-      if (dir == null) return null;
-      final ext = imagePath.toLowerCase().endsWith('.png') ? 'png' : 'jpg';
-      final suffix = total.isEmpty ? '' : '__$total';
-      final target = '${dir.path}/invoice_${_stamp(DateTime.now())}$suffix.$ext';
-      await File(imagePath).copy(target);
-      return target;
-    } on FileSystemException {
-      return null;
-    }
-  }
-
-  static Future<List<PublicFile>> _files(Directory dir, List<String> extensions) async {
-    final out = <PublicFile>[];
-    await for (final e in dir.list(recursive: true)) {
-      if (e is! File) continue;
-      final name = _baseName(e.path);
-      if (!extensions.any(name.toLowerCase().endsWith)) continue;
-      final stat = await e.stat();
-      out.add(PublicFile(name: name, uri: e.path, size: stat.size, modified: stat.modified));
-    }
-    out.sort((a, b) => b.modified.compareTo(a.modified));
-    return out;
-  }
-
-  static Future<List<PublicFile>> listInvoices() async {
-    try {
-      final dir = await _dir(invoicesFolder);
-      return dir == null ? [] : await _files(dir, ['.jpg', '.jpeg', '.png']);
+      final dir = await directory(sub);
+      if (dir == null) return [];
+      final out = <PublicFile>[];
+      await for (final e in dir.list(recursive: true)) {
+        if (e is! File) continue;
+        final name = _baseName(e.path);
+        if (!extensions.any(name.toLowerCase().endsWith)) continue;
+        final stat = await e.stat();
+        out.add(PublicFile(name: name, uri: e.path, size: stat.size, modified: stat.modified));
+      }
+      out.sort((a, b) => b.modified.compareTo(a.modified));
+      return out;
     } on FileSystemException {
       return [];
     }
   }
 
-  static String categoryOf(PublicFile file) {
-    final parts = file.uri.split('/');
-    return parts.length < 2 ? '' : parts[parts.length - 2];
-  }
-
-  static Future<void> delete(PublicFile file) async {
-    try {
-      await File(file.uri).delete();
-    } on FileSystemException {
-      return;
-    }
-  }
-
   /// Writes the backup JSON into the Backups folder. Returns where it went.
-  static Future<String?> saveBackup(String json) async {
+  static Future<String?> saveBackup(String json, {String prefix = 'tawfeeri_backup'}) async {
     try {
-      final dir = await _dir(backupsFolder);
+      final dir = await directory(backupsFolder);
       if (dir == null) return null;
-      final file = File('${dir.path}/tawfeeri_backup_${_stamp(DateTime.now())}.json');
+      final file = File('${dir.path}/${prefix}_${_stamp(DateTime.now())}.json');
       await file.writeAsString(json);
       return file.path;
     } on FileSystemException {
@@ -107,14 +82,7 @@ class StorageService {
     }
   }
 
-  static Future<List<PublicFile>> listBackups() async {
-    try {
-      final dir = await _dir(backupsFolder);
-      return dir == null ? [] : await _files(dir, ['.json']);
-    } on FileSystemException {
-      return [];
-    }
-  }
+  static Future<List<PublicFile>> listBackups() => filesIn(backupsFolder, ['.json']);
 
   static Future<String?> readBackup(PublicFile file) async {
     try {

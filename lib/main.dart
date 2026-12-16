@@ -6,6 +6,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:tawfeeri/providers.dart';
 import 'package:tawfeeri/app_database.dart';
+import 'package:tawfeeri/auto_backup.dart';
 import 'package:tawfeeri/app_theme.dart';
 import 'package:tawfeeri/settings_repository.dart';
 import 'package:tawfeeri/notification_service.dart';
@@ -21,6 +22,9 @@ Future<void> main() async {
 
   // Creates the Download/Tawfeeri folders on first launch (never blocks startup).
   unawaited(StorageService.ensureFolders());
+
+  WidgetsBinding.instance.addObserver(AutoBackup(db));
+  unawaited(AutoBackup.runIfDue(db));
 
   await NotificationService.instance.init();
   await NotificationService.instance.requestPermissionIfNeeded();
