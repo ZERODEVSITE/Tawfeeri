@@ -435,7 +435,6 @@ class _InvoiceScannerScreenState extends ConsumerState<InvoiceScannerScreen> {
   }
 
   Future<void> _scan(ImageSource source) async {
-    final l10n = AppL10n.of(context);
     try {
       final file = await _picker.pickImage(source: source);
       if (file == null) return;
