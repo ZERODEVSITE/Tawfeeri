@@ -9,7 +9,6 @@ import 'package:tawfeeri/design_kit.dart';
 import 'package:tawfeeri/invoices_screen.dart';
 import 'package:tawfeeri/lucide_icons.dart';
 import 'package:tawfeeri/models.dart';
-import 'package:tawfeeri/money.dart';
 import 'package:tawfeeri/native_bridge.dart';
 import 'package:tawfeeri/providers.dart';
 import 'package:tawfeeri/storage_service.dart';
