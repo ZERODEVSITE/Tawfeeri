@@ -211,7 +211,9 @@ class _VoiceMicButtonState extends State<VoiceMicButton> {
       localeId: localeId,
       listenFor: const Duration(seconds: 25),
       pauseFor: const Duration(seconds: 3),
-      listenOptions: SpeechListenOptions(partialResults: true, onDevice: _onDevice, cancelOnError: true),
+      partialResults: true,
+      onDevice: _onDevice,
+      cancelOnError: true,
     );
   }
 
