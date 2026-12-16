@@ -21,9 +21,8 @@ dependencies:
   shared_preferences: ^2.2.3
   flutter_local_notifications: ^17.2.1
   image_picker: ^1.1.2
-  google_mlkit_text_recognition: ^0.13.0
   fl_chart: ^0.68.0
-  share_plus: ^9.0.0
+  share_plus: ^10.1.4
   file_picker: ^8.3.7
   speech_to_text: ^7.3.0
 
@@ -43,7 +42,6 @@ flutter:
     - assets/products.json
     - assets/recipes.json
     - assets/reference.json
-    - assets/tessdata/
   fonts:
     - family: IBMPlexSansArabic
       fonts:
