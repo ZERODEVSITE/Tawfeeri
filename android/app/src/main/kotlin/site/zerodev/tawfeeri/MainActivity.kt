@@ -1,150 +1,81 @@
 package site.zerodev.tawfeeri
 
-import android.content.ContentUris
-import android.content.ContentValues
+import android.Manifest
+import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
-import android.provider.MediaStore
+import android.os.Bundle
+import android.os.Environment
+import android.provider.Settings
+import android.widget.Toast
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
-import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import java.io.File
-import java.util.concurrent.Executors
 
-/**
- * Native helpers for Tawfeeri:
- *  - saveFile:   copy a file into Download/Tawfeeri/<subdir> (MediaStore on Android 10+)
- *  - listFiles:  list the files the app saved in that folder
- *  - readFile:   read one of those files back
- */
+/** Storage access for the public "Tawfeeri APP" folder. Files are handled in Dart. */
 class MainActivity : FlutterActivity() {
-    private val worker = Executors.newSingleThreadExecutor()
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        val prefs = getSharedPreferences("tawfeeri_native", MODE_PRIVATE)
+        if (!hasAccess() && !prefs.getBoolean("asked_storage", false)) {
+            prefs.edit().putBoolean("asked_storage", true).apply()
+            requestAccess()
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        createFolders()
+    }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
-        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "tawfeeri/native")
             .setMethodCallHandler { call, result ->
                 when (call.method) {
-                    "saveFile" -> runAsync(result) { saveFile(call) }
-                    "listFiles" -> runAsync(result) { listFiles(call) }
-                    "readFile" -> runAsync(result) { readFile(call) }
+                    "storageRoot" -> result.success(createFolders())
+                    "requestStorage" -> {
+                        requestAccess()
+                        result.success(null)
+                    }
                     else -> result.notImplemented()
                 }
             }
     }
 
-    private fun runAsync(result: MethodChannel.Result, block: () -> Any?) {
-        worker.execute {
+    private fun hasAccess(): Boolean = when {
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.R -> Environment.isExternalStorageManager()
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.M ->
+            checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED
+        else -> true
+    }
+
+    /** Creates the folders and returns the root path, or null without access. */
+    private fun createFolders(): String? {
+        if (!hasAccess()) return null
+        val root = File(Environment.getExternalStorageDirectory(), "Tawfeeri APP")
+        File(root, "Invoices").mkdirs()
+        File(root, "Backups").mkdirs()
+        return if (root.isDirectory) root.absolutePath else null
+    }
+
+    private fun requestAccess() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            Toast.makeText(this, "فعّل السماح بإدارة الملفات لإنشاء مجلد Tawfeeri APP", Toast.LENGTH_LONG).show()
             try {
-                val value = block()
-                runOnUiThread { result.success(value) }
+                startActivity(
+                    Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, Uri.parse("package:$packageName"))
+                )
             } catch (e: Exception) {
-                runOnUiThread { result.error("NATIVE_ERROR", e.message, null) }
+                startActivity(Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION))
             }
-        }
-    }
-
-    // ---------------------------------------------------------------- files
-    private fun appFolder(sub: String): File {
-        val base = getExternalFilesDir(null) ?: filesDir
-        val dir = File(base, "Tawfeeri/$sub")
-        if (!dir.exists()) dir.mkdirs()
-        return dir
-    }
-
-    private fun saveFile(call: MethodCall): String? {
-        val src = call.argument<String>("srcPath") ?: return null
-        val name = call.argument<String>("name") ?: return null
-        val sub = call.argument<String>("subdir") ?: "Files"
-        val mime = call.argument<String>("mime") ?: "application/octet-stream"
-        val srcFile = File(src)
-        if (!srcFile.exists()) return null
-
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            val values = ContentValues()
-            values.put(MediaStore.MediaColumns.DISPLAY_NAME, name)
-            values.put(MediaStore.MediaColumns.MIME_TYPE, mime)
-            values.put(MediaStore.MediaColumns.RELATIVE_PATH, "Download/Tawfeeri/$sub")
-            values.put(MediaStore.MediaColumns.IS_PENDING, 1)
-            val resolver = contentResolver
-            val uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values) ?: return null
-            try {
-                resolver.openOutputStream(uri)?.use { out ->
-                    srcFile.inputStream().use { input -> input.copyTo(out) }
-                }
-                val done = ContentValues()
-                done.put(MediaStore.MediaColumns.IS_PENDING, 0)
-                resolver.update(uri, done, null, null)
-            } catch (e: Exception) {
-                resolver.delete(uri, null, null)
-                throw e
-            }
-            return "Download/Tawfeeri/$sub/$name"
-        }
-
-        // Android 9 and below: app-specific external folder, no permission needed.
-        val target = File(appFolder(sub), name)
-        srcFile.copyTo(target, true)
-        return target.absolutePath
-    }
-
-    private fun listFiles(call: MethodCall): List<Map<String, Any?>> {
-        val sub = call.argument<String>("subdir") ?: return emptyList()
-        val out = ArrayList<Map<String, Any?>>()
-
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            val collection = MediaStore.Downloads.EXTERNAL_CONTENT_URI
-            val projection = arrayOf(
-                MediaStore.MediaColumns._ID,
-                MediaStore.MediaColumns.DISPLAY_NAME,
-                MediaStore.MediaColumns.SIZE,
-                MediaStore.MediaColumns.DATE_MODIFIED,
+        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            requestPermissions(
+                arrayOf(Manifest.permission.WRITE_EXTERNAL_STORAGE, Manifest.permission.READ_EXTERNAL_STORAGE),
+                7001,
             )
-            val selection = MediaStore.MediaColumns.RELATIVE_PATH + " LIKE ?"
-            val args = arrayOf("Download/Tawfeeri/$sub/%")
-            val order = MediaStore.MediaColumns.DATE_MODIFIED + " DESC"
-            contentResolver.query(collection, projection, selection, args, order)?.use { cursor ->
-                val idCol = cursor.getColumnIndexOrThrow(MediaStore.MediaColumns._ID)
-                val nameCol = cursor.getColumnIndexOrThrow(MediaStore.MediaColumns.DISPLAY_NAME)
-                val sizeCol = cursor.getColumnIndexOrThrow(MediaStore.MediaColumns.SIZE)
-                val dateCol = cursor.getColumnIndexOrThrow(MediaStore.MediaColumns.DATE_MODIFIED)
-                while (cursor.moveToNext()) {
-                    val uri = ContentUris.withAppendedId(collection, cursor.getLong(idCol))
-                    val entry = HashMap<String, Any?>()
-                    entry["name"] = cursor.getString(nameCol)
-                    entry["uri"] = uri.toString()
-                    entry["size"] = cursor.getLong(sizeCol)
-                    entry["modified"] = cursor.getLong(dateCol) * 1000L
-                    out.add(entry)
-                }
-            }
-            return out
         }
-
-        val files = appFolder(sub).listFiles() ?: return out
-        files.sortByDescending { it.lastModified() }
-        for (f in files) {
-            if (!f.isFile) continue
-            val entry = HashMap<String, Any?>()
-            entry["name"] = f.name
-            entry["uri"] = f.absolutePath
-            entry["size"] = f.length()
-            entry["modified"] = f.lastModified()
-            out.add(entry)
-        }
-        return out
-    }
-
-    private fun readFile(call: MethodCall): ByteArray? {
-        val location = call.argument<String>("uri") ?: return null
-        if (location.startsWith("content://")) {
-            return contentResolver.openInputStream(Uri.parse(location))?.use { it.readBytes() }
-        }
-        return File(location).readBytes()
-    }
-
-    companion object {
-        private const val CHANNEL = "tawfeeri/native"
     }
 }
