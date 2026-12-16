@@ -25,6 +25,7 @@ dependencies:
   fl_chart: ^0.68.0
   share_plus: ^9.0.0
   file_picker: ^8.0.6
+  speech_to_text: ^7.0.0
 
 dev_dependencies:
   flutter_test:
@@ -41,6 +42,8 @@ flutter:
     - assets/categories.json
     - assets/products.json
     - assets/recipes.json
+    - assets/reference.json
+    - assets/tessdata/
   fonts:
     - family: IBMPlexSansArabic
       fonts:
