@@ -381,7 +381,8 @@ class _Spark {
   final bool gold;
 }
 
-/// First-run flow: 1) name + profile photo, 2) budget, 3-5) quick tour.
+/// First-run flow: 1) name + profile photo, 2) budget, 3) household members,
+/// 4-6) quick tour.
 /// Every step can be skipped; whatever was entered is saved when it ends.
 class OnboardingScreen extends ConsumerStatefulWidget {
   const OnboardingScreen({super.key});
@@ -391,14 +392,24 @@ class OnboardingScreen extends ConsumerStatefulWidget {
 }
 
 class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
-  static const int _pageCount = 5;
+  static const int _pageCount = 6;
   static const int _budgetPage = 1;
+  static const int _householdPage = 2;
+  static const int _maxMembers = 20;
   static const int _maxBudgetMinor = 10000000000; // 100,000,000 in major units
 
   final _controller = PageController();
   final _nameCtrl = TextEditingController();
   final _budgetCtrl = TextEditingController();
+  final _allergyCtrl = TextEditingController();
+  final _dislikeCtrl = TextEditingController();
+
+  /// Members per age group; portion factors match the member form.
+  final Map<String, int> _counts = {'adult': 1, 'teen': 0, 'child': 0, 'senior': 0};
+  static const Map<String, double> _factors = {'adult': 1.0, 'teen': 0.85, 'child': 0.5, 'senior': 0.8};
+  static const List<String> _groupOrder = ['adult', 'teen', 'child', 'senior'];
   int _page = 0;
+  bool _visitedHousehold = false; // members are only created if this step was seen
   String _period = 'monthly';
   String? _budgetError;
   bool _saving = false;
@@ -433,6 +444,80 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
   bool get _budgetTextInvalid => _budgetCtrl.text.trim().isNotEmpty && _validBudget() == null;
 
+  int get _totalMembers => _counts.values.fold<int>(0, (a, b) => a + b);
+
+  /// Same rule the meal planner uses: sum of portions, rounded up, 1..20.
+  int get _servings {
+    var sum = 0.0;
+    _counts.forEach((g, n) => sum += n * (_factors[g] ?? 1.0));
+    return sum.ceil().clamp(1, _maxMembers);
+  }
+
+  void _changeCount(String group, int delta) {
+    final next = (_counts[group] ?? 0) + delta;
+    if (next < 0) return;
+    if (delta > 0 && _totalMembers >= _maxMembers) return;
+    setState(() => _counts[group] = next);
+  }
+
+  String _groupLabel(AppL10n l10n, String group) => switch (group) {
+        'teen' => l10n.ageTeen,
+        'child' => l10n.ageChild,
+        'senior' => l10n.ageSenior,
+        _ => l10n.ageAdult,
+      };
+
+  /// Members to create, built before any await so the context is still valid.
+  List<HouseholdMember> _buildMembers(AppL10n l10n, String userName) {
+    final now = DateTime.now().toUtc().toIso8601String();
+    final out = <HouseholdMember>[];
+    for (final g in _groupOrder) {
+      final n = _counts[g] ?? 0;
+      for (var i = 1; i <= n; i++) {
+        final isUser = g == 'adult' && i == 1 && userName.isNotEmpty;
+        out.add(HouseholdMember(
+          name: isUser ? userName : '${_groupLabel(l10n, g)} $i',
+          ageGroup: g,
+          portionFactor: _factors[g] ?? 1.0,
+          createdAt: now,
+        ));
+      }
+    }
+    return out;
+  }
+
+  /// "peanuts، shrimp" -> ['peanuts', 'shrimp'] (comma / Arabic comma / newline).
+  List<String> _tokens(String text) {
+    final seen = <String>{};
+    final out = <String>[];
+    for (final raw in text.split(RegExp(r'[,،؛;\n]'))) {
+      final t = raw.trim();
+      if (t.isEmpty || t.length > 40) continue;
+      if (seen.add(t.toLowerCase())) out.add(t);
+      if (out.length >= 20) break;
+    }
+    return out;
+  }
+
+  Future<void> _saveHousehold(List<HouseholdMember> members) async {
+    final repo = ref.read(householdRepoProvider);
+    // Never duplicate people if the flow is ever run on a database that has some.
+    if ((await repo.getMembers()).isEmpty) {
+      for (final m in members) {
+        await repo.saveMember(m);
+      }
+    }
+    final existing = await repo.getPreferences();
+    bool has(String type, String value) =>
+        existing.any((p) => p.type == type && p.value.toLowerCase() == value.toLowerCase());
+    for (final v in _tokens(_allergyCtrl.text)) {
+      if (!has('allergy', v)) await repo.addPreference(FoodPreference(type: 'allergy', value: v));
+    }
+    for (final v in _tokens(_dislikeCtrl.text)) {
+      if (!has('dislike', v)) await repo.addPreference(FoodPreference(type: 'dislike', value: v));
+    }
+  }
+
   void _animateTo(int page) => _controller.animateToPage(
         page,
         duration: const Duration(milliseconds: 280),
@@ -460,6 +545,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     setState(() => _saving = true);
     final notifier = ref.read(settingsControllerProvider.notifier);
     final name = _nameCtrl.text.trim();
+    final members = _visitedHousehold ? _buildMembers(AppL10n.of(context), name) : <HouseholdMember>[];
     if (name.isNotEmpty) await notifier.setUserName(name);
 
     final budget = _validBudget();
@@ -477,12 +563,23 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       }
     }
 
+    var householdFailed = false;
+    try {
+      await _saveHousehold(members);
+    } catch (_) {
+      householdFailed = true;
+    }
+    refreshAllData(ref);
+
     await notifier.completeOnboarding();
     if (!mounted) return;
-    if (budgetFailed) {
+    if (budgetFailed || householdFailed) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text(tr(context, 'تعذّر حفظ الميزانية، يمكنك تحديدها لاحقاً من الشاشة الرئيسية',
-            'Could not save the budget, you can set it later from the home screen')),
+        content: Text(budgetFailed
+            ? tr(context, 'تعذّر حفظ الميزانية، يمكنك تحديدها لاحقاً من الشاشة الرئيسية',
+                'Could not save the budget, you can set it later from the home screen')
+            : tr(context, 'تعذّر حفظ أفراد الأسرة، يمكنك إضافتهم لاحقاً من الإعدادات',
+                'Could not save the household, you can add it later from settings')),
       ));
     }
     context.go('/home');
@@ -493,6 +590,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     _controller.dispose();
     _nameCtrl.dispose();
     _budgetCtrl.dispose();
+    _allergyCtrl.dispose();
+    _dislikeCtrl.dispose();
     super.dispose();
   }
 
@@ -534,11 +633,11 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         ],
       );
 
-  InputDecoration _fieldDecoration(String label, String hint) => InputDecoration(
+  InputDecoration _fieldDecoration(String label, String hint, {IconData icon = LucideIcons.user}) => InputDecoration(
         labelText: label,
         hintText: hint,
         counterText: '',
-        prefixIcon: const Icon(LucideIcons.user, color: Tk.mint),
+        prefixIcon: Icon(icon, color: Tk.mint),
         filled: true,
         fillColor: Tk.mint.withValues(alpha: 0.07),
         contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
@@ -665,7 +764,124 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     ]);
   }
 
-  // Steps 3-5: quick tour.
+  static const Map<String, IconData> _groupIcons = {
+    'adult': Icons.person,
+    'teen': Icons.face,
+    'child': Icons.child_care,
+    'senior': Icons.elderly,
+  };
+
+  Widget _roundButton(IconData icon, VoidCallback? onTap) => SizedBox(
+        width: 40,
+        height: 40,
+        child: OutlinedButton(
+          onPressed: onTap,
+          style: OutlinedButton.styleFrom(
+            padding: EdgeInsets.zero,
+            shape: const CircleBorder(),
+            side: BorderSide(color: Tk.mint.withValues(alpha: onTap == null ? 0.2 : 0.6)),
+          ),
+          child: Icon(icon, size: 20, color: onTap == null ? context.sem.mutedText : Tk.mint),
+        ),
+      );
+
+  Widget _memberCounter(AppL10n l10n, String group) {
+    final count = _counts[group] ?? 0;
+    final canAdd = _totalMembers < _maxMembers;
+    return Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      decoration: BoxDecoration(
+        color: Tk.mint.withValues(alpha: count > 0 ? 0.10 : 0.05),
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: Tk.mint.withValues(alpha: count > 0 ? 0.45 : 0.2)),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(shape: BoxShape.circle, color: Tk.mint.withValues(alpha: 0.14)),
+            child: Icon(_groupIcons[group], color: Tk.mint),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(_groupLabel(l10n, group), style: context.tt.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+                Text(
+                  tr(context, 'الحصة ×${fmtNum(_factors[group] ?? 1.0)}', 'Portion ×${fmtNum(_factors[group] ?? 1.0)}'),
+                  style: context.tt.labelMedium?.copyWith(color: context.sem.mutedText),
+                ),
+              ],
+            ),
+          ),
+          _roundButton(Icons.remove, count > 0 ? () => _changeCount(group, -1) : null),
+          SizedBox(
+            width: 38,
+            child: Text('$count', textAlign: TextAlign.center, style: context.tt.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+          ),
+          _roundButton(Icons.add, canAdd ? () => _changeCount(group, 1) : null),
+        ],
+      ),
+    );
+  }
+
+  // Step 3: household members.
+  Widget _householdStep(AppL10n l10n) {
+    final total = _totalMembers;
+    return _pageBody([
+      _hero(LucideIcons.users),
+      const SizedBox(height: Tk.s24),
+      _heading(
+        tr(context, 'كم عدد أفراد أسرتك؟', 'How many people are in your household?'),
+        tr(context, 'اختر عدد الأفراد في كل فئة، وسنضبط الحصص واقتراحات الوجبات عليها.',
+            'Choose how many people are in each group and we will adjust portions and meal suggestions.'),
+      ),
+      const SizedBox(height: Tk.s24),
+      for (final g in _groupOrder) _memberCounter(l10n, g),
+      Padding(
+        padding: const EdgeInsets.symmetric(vertical: 6),
+        child: Text(
+          total == 0
+              ? tr(context, 'لم تحدد أحداً، سنستخدم 4 حصص افتراضياً', 'Nobody selected, we will use 4 portions by default')
+              : tr(context, 'الإجمالي: $total أفراد • حوالي $_servings حصة', 'Total: $total people • about $_servings portions'),
+          textAlign: TextAlign.center,
+          style: context.tt.bodyMedium?.copyWith(color: Tk.gold, fontWeight: FontWeight.w700),
+        ),
+      ),
+      const SizedBox(height: Tk.s8),
+      TextField(
+        controller: _allergyCtrl,
+        textInputAction: TextInputAction.next,
+        decoration: _fieldDecoration(
+          tr(context, 'حساسية (اختياري)', 'Allergies (optional)'),
+          tr(context, 'مثال: فول سوداني، جمبري', 'e.g. peanuts, shrimp'),
+          icon: LucideIcons.alertTriangle,
+        ),
+      ),
+      const SizedBox(height: Tk.s12),
+      TextField(
+        controller: _dislikeCtrl,
+        textInputAction: TextInputAction.done,
+        decoration: _fieldDecoration(
+          tr(context, 'أكل لا تفضّلونه (اختياري)', 'Foods you dislike (optional)'),
+          tr(context, 'مثال: كبدة، سمك', 'e.g. liver, fish'),
+          icon: Icons.thumb_down_alt_outlined,
+        ),
+      ),
+      const SizedBox(height: 6),
+      Text(
+        tr(context, 'افصل بين الأصناف بفاصلة، ويمكنك تعديل كل ذلك لاحقاً من الإعدادات',
+            'Separate items with commas; you can change all of this later in settings'),
+        textAlign: TextAlign.center,
+        style: context.tt.labelMedium?.copyWith(color: context.sem.mutedText),
+      ),
+    ]);
+  }
+
+  // Steps 4-6: quick tour.
   Widget _introPage(IconData icon, String title, String desc) => _pageBody([
         _hero(icon),
         const SizedBox(height: Tk.s32),
@@ -695,11 +911,15 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   controller: _controller,
                   onPageChanged: (i) {
                     FocusScope.of(context).unfocus();
-                    setState(() => _page = i);
+                    setState(() {
+                      _page = i;
+                      if (i >= _householdPage) _visitedHousehold = true;
+                    });
                   },
                   children: [
                     _profilePage(ds, avatarPath),
                     _budgetStep(l10n),
+                    _householdStep(l10n),
                     _introPage(LucideIcons.wallet, l10n.onboardingTitle1, l10n.onboardingDesc1),
                     _introPage(LucideIcons.utensils, l10n.onboardingTitle2, l10n.onboardingDesc2),
                     _introPage(LucideIcons.shoppingBag, l10n.onboardingTitle3, l10n.onboardingDesc3),
