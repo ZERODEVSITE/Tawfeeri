@@ -1,79 +1,177 @@
 [
-  {
-    "code": "grains",
-    "name_ar": "حبوب وأرز ومكرونة",
-    "name_en": "Grains, Rice & Pasta",
-    "kind": "product",
-    "icon": "wheat"
-  },
-  {
-    "code": "legumes",
-    "name_ar": "بقوليات",
-    "name_en": "Legumes",
-    "kind": "product",
-    "icon": "bean"
-  },
-  {
-    "code": "vegetables",
-    "name_ar": "خضروات",
-    "name_en": "Vegetables",
-    "kind": "product",
-    "icon": "carrot"
-  },
-  {
-    "code": "fruits",
-    "name_ar": "فواكه",
-    "name_en": "Fruits",
-    "kind": "product",
-    "icon": "apple"
-  },
-  {
-    "code": "meat",
-    "name_ar": "لحوم ودواجن وأسماك",
-    "name_en": "Meat, Poultry & Fish",
-    "kind": "product",
-    "icon": "beef"
-  },
-  {
-    "code": "dairy",
-    "name_ar": "ألبان وأجبان وبيض",
-    "name_en": "Dairy & Eggs",
-    "kind": "product",
-    "icon": "milk"
-  },
-  {
-    "code": "pantry",
-    "name_ar": "زيوت وتوابل ومعلبات",
-    "name_en": "Oils, Spices & Pantry",
-    "kind": "product",
-    "icon": "package"
-  },
-  {
-    "code": "bakery",
-    "name_ar": "مخبوزات",
-    "name_en": "Bakery",
-    "kind": "product",
-    "icon": "croissant"
-  },
-  {
-    "code": "groceries",
-    "name_ar": "مشتريات غذائية",
-    "name_en": "Groceries",
-    "kind": "expense",
-    "icon": "shopping_cart"
-  },
-  {
-    "code": "dining",
-    "name_ar": "وجبات سريعة",
-    "name_en": "Quick Meals",
-    "kind": "expense",
-    "icon": "utensils"
-  },
-  {
-    "code": "delivery",
-    "name_ar": "توصيل طلبات",
-    "name_en": "Delivery",
-    "kind": "expense",
-    "icon": "truck"
-  }
+ {
+  "code": "grains",
+  "name_ar": "أرز ومكرونة وحبوب",
+  "name_en": "Rice, Pasta & Grains",
+  "kind": "product",
+  "icon": "wheat"
+ },
+ {
+  "code": "flour_baking",
+  "name_ar": "دقيق ومستلزمات الخبز والحلويات",
+  "name_en": "Flour & Baking Supplies",
+  "kind": "product",
+  "icon": "wheat"
+ },
+ {
+  "code": "bakery",
+  "name_ar": "مخبوزات وعجائن",
+  "name_en": "Bread & Dough",
+  "kind": "product",
+  "icon": "croissant"
+ },
+ {
+  "code": "legumes",
+  "name_ar": "بقوليات",
+  "name_en": "Legumes",
+  "kind": "product",
+  "icon": "bean"
+ },
+ {
+  "code": "vegetables",
+  "name_ar": "خضروات",
+  "name_en": "Vegetables",
+  "kind": "product",
+  "icon": "carrot"
+ },
+ {
+  "code": "herbs",
+  "name_ar": "ورقيات وأعشاب طازجة",
+  "name_en": "Leafy Greens & Fresh Herbs",
+  "kind": "product",
+  "icon": "leaf"
+ },
+ {
+  "code": "fruits",
+  "name_ar": "فواكه",
+  "name_en": "Fruits",
+  "kind": "product",
+  "icon": "apple"
+ },
+ {
+  "code": "meat",
+  "name_ar": "لحوم حمراء",
+  "name_en": "Red Meat",
+  "kind": "product",
+  "icon": "beef"
+ },
+ {
+  "code": "poultry",
+  "name_ar": "دواجن وطيور",
+  "name_en": "Poultry",
+  "kind": "product",
+  "icon": "drumstick"
+ },
+ {
+  "code": "fish",
+  "name_ar": "أسماك ومأكولات بحرية",
+  "name_en": "Fish & Seafood",
+  "kind": "product",
+  "icon": "fish"
+ },
+ {
+  "code": "deli",
+  "name_ar": "مصنّعات ولانشون",
+  "name_en": "Deli & Processed Meat",
+  "kind": "product",
+  "icon": "sausage"
+ },
+ {
+  "code": "dairy",
+  "name_ar": "ألبان وأجبان وبيض",
+  "name_en": "Dairy & Eggs",
+  "kind": "product",
+  "icon": "milk"
+ },
+ {
+  "code": "oils",
+  "name_ar": "زيوت وسمن",
+  "name_en": "Oils & Ghee",
+  "kind": "product",
+  "icon": "droplet"
+ },
+ {
+  "code": "spices",
+  "name_ar": "توابل وبهارات",
+  "name_en": "Spices",
+  "kind": "product",
+  "icon": "flame"
+ },
+ {
+  "code": "nuts",
+  "name_ar": "مكسرات وفاكهة مجففة",
+  "name_en": "Nuts & Dried Fruit",
+  "kind": "product",
+  "icon": "nut"
+ },
+ {
+  "code": "sweets",
+  "name_ar": "سكر وعسل ومربى",
+  "name_en": "Sugar, Honey & Jams",
+  "kind": "product",
+  "icon": "candy"
+ },
+ {
+  "code": "canned",
+  "name_ar": "معلبات وصلصات",
+  "name_en": "Canned Food & Sauces",
+  "kind": "product",
+  "icon": "package"
+ },
+ {
+  "code": "pantry",
+  "name_ar": "مؤن وأساسيات",
+  "name_en": "Pantry Staples",
+  "kind": "product",
+  "icon": "package"
+ },
+ {
+  "code": "beverages",
+  "name_ar": "مشروبات",
+  "name_en": "Beverages",
+  "kind": "product",
+  "icon": "cup"
+ },
+ {
+  "code": "snacks",
+  "name_ar": "سناكس وحلويات",
+  "name_en": "Snacks & Sweets",
+  "kind": "product",
+  "icon": "cookie"
+ },
+ {
+  "code": "frozen",
+  "name_ar": "مجمدات",
+  "name_en": "Frozen Food",
+  "kind": "product",
+  "icon": "snowflake"
+ },
+ {
+  "code": "household",
+  "name_ar": "منظفات ومستلزمات منزلية",
+  "name_en": "Household & Cleaning",
+  "kind": "product",
+  "icon": "spray"
+ },
+ {
+  "code": "groceries",
+  "name_ar": "مشتريات غذائية",
+  "name_en": "Groceries",
+  "kind": "expense",
+  "icon": "shopping_cart"
+ },
+ {
+  "code": "dining",
+  "name_ar": "وجبات سريعة",
+  "name_en": "Quick Meals",
+  "kind": "expense",
+  "icon": "utensils"
+ },
+ {
+  "code": "delivery",
+  "name_ar": "توصيل طلبات",
+  "name_en": "Delivery",
+  "kind": "expense",
+  "icon": "truck"
+ }
 ]
