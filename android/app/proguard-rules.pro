@@ -9,3 +9,10 @@
 -keep class com.googlecode.tesseract.android.** { *; }
 -keep class cz.adaptech.tesseract4android.** { *; }
 -dontwarn com.googlecode.tesseract.android.**
+
+# Scheduled notifications are stored with Gson and need generic type details
+# in release builds.
+-keepattributes Signature,*Annotation*
+-keep class com.dexterous.flutterlocalnotifications.** { *; }
+-keep class com.google.gson.reflect.TypeToken { *; }
+-keep class * extends com.google.gson.reflect.TypeToken
