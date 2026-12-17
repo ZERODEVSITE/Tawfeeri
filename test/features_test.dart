@@ -120,6 +120,57 @@ void main() {
       await db.db.close();
     });
 
+    test('renamed built-in products are not duplicated and keep their edits', () async {
+      final db = await open();
+      await seed(db);
+      final before = (await db.db.rawQuery('SELECT COUNT(*) AS c FROM products')).first['c'];
+      await db.db.update('products', {'name_ar': 'أرز تجريبي', 'default_price': 9900}, where: 'code = ?', whereArgs: ['rice']);
+      await seed(db);
+      final rows = await db.db.query('products', where: 'code = ?', whereArgs: ['rice']);
+      expect(rows.length, 1);
+      expect(rows.first['name_ar'], 'أرز تجريبي');
+      expect(rows.first['default_price'], 9900);
+      final after = (await db.db.rawQuery('SELECT COUNT(*) AS c FROM products')).first['c'];
+      expect(after, before);
+      await db.db.close();
+    });
+
+    test('older installs get codes and refined categories without duplicates', () async {
+      final db = await open();
+      await seed(db);
+      final before = (await db.db.rawQuery('SELECT COUNT(*) AS c FROM products')).first['c'];
+      final meat = await db.db.query('categories', where: 'code = ?', whereArgs: ['meat']);
+      await db.db.update(
+        'products',
+        {'code': null, 'category_id': meat.first['id']},
+        where: 'name_ar = ?',
+        whereArgs: ['صدور دجاج'],
+      );
+      await seed(db);
+      final rows = await db.db.rawQuery(
+        "SELECT p.code AS pc, c.code AS cc FROM products p JOIN categories c ON c.id = p.category_id WHERE p.name_ar = 'صدور دجاج'",
+      );
+      expect(rows.length, 1);
+      expect(rows.first['pc'], 'chicken_breast');
+      expect(rows.first['cc'], 'poultry');
+      final after = (await db.db.rawQuery('SELECT COUNT(*) AS c FROM products')).first['c'];
+      expect(after, before);
+      await db.db.close();
+    });
+
+    test('a category the person chose themselves is not overwritten', () async {
+      final db = await open();
+      await seed(db);
+      final pantry = await db.db.query('categories', where: 'code = ?', whereArgs: ['pantry']);
+      await db.db.update('products', {'category_id': pantry.first['id']}, where: 'code = ?', whereArgs: ['chicken_breast']);
+      await seed(db);
+      final rows = await db.db.rawQuery(
+        "SELECT c.code AS cc FROM products p JOIN categories c ON c.id = p.category_id WHERE p.code = 'chicken_breast'",
+      );
+      expect(rows.first['cc'], 'pantry');
+      await db.db.close();
+    });
+
     test('Ramadan plan uses iftar, sweets and suhoor slots', () async {
       final db = await open();
       await seed(db);
