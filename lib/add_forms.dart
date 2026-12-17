@@ -12,6 +12,7 @@ import 'package:tawfeeri/tokens.dart';
 import 'package:tawfeeri/recipe_categories.dart';
 import 'package:tawfeeri/units.dart';
 import 'package:tawfeeri/voice_input.dart';
+import 'package:tawfeeri/text_utils.dart';
 import 'package:tawfeeri/tr.dart';
 
 // ═════════════════════════════════════════════════════════════════════════
@@ -1239,9 +1240,21 @@ class _StoreFormState extends State<StoreForm> {
 
 // ═════════════════════════════ Product ═══════════════════════════════════
 
+/// Result of [ProductForm]: either a saved [product] or a request to delete.
+class ProductFormResult {
+  const ProductFormResult.saved(Product this.product) : deleted = false;
+  const ProductFormResult.deleted() : product = null, deleted = true;
+  final Product? product;
+  final bool deleted;
+}
+
 class ProductForm extends ConsumerStatefulWidget {
-  const ProductForm({super.key});
-  static Future<Product?> show(BuildContext context) => showFormSheet<Product>(context, const ProductForm());
+  const ProductForm({super.key, this.existing, this.initialCategoryId});
+  final Product? existing;
+  final int? initialCategoryId;
+
+  static Future<ProductFormResult?> show(BuildContext context, {Product? existing, int? initialCategoryId}) =>
+      showFormSheet<ProductFormResult>(context, ProductForm(existing: existing, initialCategoryId: initialCategoryId));
 
   @override
   ConsumerState<ProductForm> createState() => _ProductFormState();
@@ -1249,11 +1262,12 @@ class ProductForm extends ConsumerStatefulWidget {
 
 class _ProductFormState extends ConsumerState<ProductForm> {
   final _key = GlobalKey<FormState>();
-  final _ar = TextEditingController();
-  final _en = TextEditingController();
-  final _price = TextEditingController();
-  Unit _unit = Unit.kg;
-  int? _cat;
+  late final TextEditingController _ar = TextEditingController(text: widget.existing?.nameAr ?? '');
+  late final TextEditingController _en = TextEditingController(text: widget.existing?.nameEn ?? '');
+  late final TextEditingController _price = TextEditingController(
+      text: widget.existing?.defaultPrice != null ? fmtNum(widget.existing!.defaultPrice!.major.toDouble()) : '');
+  late Unit _unit = widget.existing?.unit ?? Unit.kg;
+  late int? _cat = widget.existing?.categoryId ?? widget.initialCategoryId;
 
   @override
   void dispose() {
@@ -1263,18 +1277,49 @@ class _ProductFormState extends ConsumerState<ProductForm> {
     super.dispose();
   }
 
+  String _norm(String v) => normalizeText(v);
+
+  bool _nameTaken(String name) {
+    final n = _norm(name);
+    if (n.isEmpty) return false;
+    final all = ref.read(productsProvider).valueOrNull ?? const <Product>[];
+    for (final p in all) {
+      if (p.id != null && p.id == widget.existing?.id) continue;
+      if (_norm(p.nameAr) == n || _norm(p.nameEn) == n) return true;
+    }
+    return false;
+  }
+
   void _save() {
     if (!_key.currentState!.validate()) return;
     final ar = _ar.text.trim();
     final en = _en.text.trim();
-    Navigator.of(context).pop(Product(
+    final old = widget.existing;
+    Navigator.of(context).pop(ProductFormResult.saved(Product(
+      id: old?.id,
       nameAr: ar.isEmpty ? en : ar,
       nameEn: en.isEmpty ? ar : en,
       categoryId: _cat,
       unit: _unit,
       defaultPrice: Money.tryParse(_price.text),
-      createdAt: DateTime.now().toUtc().toIso8601String(),
-    ));
+      isSeed: old?.isSeed ?? false,
+      createdAt: old?.createdAt ?? DateTime.now().toUtc().toIso8601String(),
+    )));
+  }
+
+  Future<void> _delete() async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(tr(ctx, 'حذف المنتج؟', 'Delete product?')),
+        content: Text(tr(ctx, 'هيتم حذف "${widget.existing!.nameAr}" نهائيا.', 'This will permanently delete "${widget.existing!.nameEn}".')),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr(ctx, 'إلغاء', 'Cancel'))),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(tr(ctx, 'حذف', 'Delete'))),
+        ],
+      ),
+    );
+    if (ok == true && mounted) Navigator.of(context).pop(const ProductFormResult.deleted());
   }
 
   @override
@@ -1283,8 +1328,10 @@ class _ProductFormState extends ConsumerState<ProductForm> {
     final ds = DS.of(context);
     final lang = Localizations.localeOf(context).languageCode;
     final cats = (ref.watch(categoriesProvider).valueOrNull ?? []).where((c) => c.kind == 'product').toList();
+    final existing = widget.existing;
+    final taken = tr(context, 'المنتج ده موجود بالفعل', 'This product already exists');
     return FormSheetFrame(
-      title: l10n.addProduct,
+      title: existing == null ? l10n.addProduct : tr(context, 'تعديل المنتج', 'Edit product'),
       icon: LucideIcons.tag,
       formKey: _key,
       onSave: _save,
@@ -1295,9 +1342,18 @@ class _ProductFormState extends ConsumerState<ProductForm> {
           controller: _ar,
           label: l10n.nameAr,
           icon: LucideIcons.tag,
-          validator: (v) => ((v ?? '').trim().isEmpty && _en.text.trim().isEmpty) ? l10n.requiredField : null,
+          validator: (v) {
+            if ((v ?? '').trim().isEmpty && _en.text.trim().isEmpty) return l10n.requiredField;
+            if (_nameTaken(v ?? '')) return taken;
+            return null;
+          },
         ),
-        GField(controller: _en, label: l10n.nameEn, icon: LucideIcons.globe),
+        GField(
+          controller: _en,
+          label: l10n.nameEn,
+          icon: LucideIcons.globe,
+          validator: (v) => _nameTaken(v ?? '') ? taken : null,
+        ),
         if (cats.isNotEmpty)
           ChoiceWrap<int?>(
             label: l10n.category,
@@ -1312,7 +1368,25 @@ class _ProductFormState extends ConsumerState<ProductForm> {
           label: l10n.defaultEstPrice,
           icon: LucideIcons.coins,
           keyboard: const TextInputType.numberWithOptions(decimal: true),
+          validator: (v) {
+            final t = (v ?? '').trim();
+            if (t.isNotEmpty && Money.tryParse(t) == null) return l10n.invalidNumber;
+            return null;
+          },
         ),
+        if (existing != null && !existing.isSeed) ...[
+          const SizedBox(height: 8),
+          OutlinedButton.icon(
+            onPressed: _delete,
+            style: OutlinedButton.styleFrom(
+              foregroundColor: Theme.of(context).colorScheme.error,
+              minimumSize: const Size(64, 52),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+            ),
+            icon: const Icon(LucideIcons.trash2, size: 20),
+            label: Text(tr(context, 'حذف المنتج', 'Delete product')),
+          ),
+        ],
       ],
     );
   }

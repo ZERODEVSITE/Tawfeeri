@@ -6,7 +6,7 @@ import 'package:tawfeeri/schema.dart';
 
 /// Bump when assets/recipes.json or assets/products.json change so existing
 /// installs pick up the new built-in catalogue on the next launch.
-const int kSeedContentVersion = 2;
+const int kSeedContentVersion = 3;
 const String kSeedVersionKey = 'seed_content_version';
 
 class AppDatabase {
@@ -96,41 +96,76 @@ class AppDatabase {
     await db.transaction((txn) async {
       final catIds = <String, int>{};
       for (final c in cats) {
-        final id = await txn.insert(
-          'categories',
-          {
-            'code': c['code'],
-            'name_ar': c['name_ar'],
-            'name_en': c['name_en'],
-            'kind': c['kind'],
-            'icon': c['icon'],
-          },
-          conflictAlgorithm: ConflictAlgorithm.ignore,
-        );
-        if (id > 0) {
-          catIds[c['code'] as String] = id;
+        final values = <String, Object?>{
+          'code': c['code'],
+          'name_ar': c['name_ar'],
+          'name_en': c['name_en'],
+          'kind': c['kind'],
+          'icon': c['icon'],
+        };
+        final existing = await txn.query('categories', where: 'code = ?', whereArgs: [c['code']]);
+        if (existing.isEmpty) {
+          catIds[c['code'] as String] = await txn.insert('categories', values);
         } else {
-          final existing = await txn.query('categories', where: 'code = ?', whereArgs: [c['code']]);
-          if (existing.isNotEmpty) catIds[c['code'] as String] = existing.first['id'] as int;
+          // Built-in categories are not user-editable: keep names/icons fresh.
+          final id = existing.first['id'] as int;
+          await txn.update(
+            'categories',
+            {'name_ar': c['name_ar'], 'name_en': c['name_en'], 'icon': c['icon']},
+            where: 'id = ?',
+            whereArgs: [id],
+          );
+          catIds[c['code'] as String] = id;
         }
       }
 
-      final existingProducts =
-          await txn.query('products', columns: ['id', 'name_ar'], where: 'is_seed = 1');
-      final productIdByName = <String, int>{};
+      // Built-in products are matched by their stable `code` (so renaming one
+      // never creates a duplicate). Older installs have no code yet, so fall
+      // back to the Arabic name once and backfill the code.
+      final existingProducts = await txn.query(
+        'products',
+        columns: ['id', 'name_ar', 'code', 'category_id'],
+        where: 'is_seed = 1',
+      );
+      final idByCode = <String, int>{};
+      final idByLegacyName = <String, int>{};
+      final categoryById = <int, int?>{};
       for (final row in existingProducts) {
-        productIdByName[row['name_ar'] as String] = row['id'] as int;
+        final id = row['id'] as int;
+        categoryById[id] = row['category_id'] as int?;
+        final rowCode = row['code'] as String?;
+        if (rowCode != null) {
+          idByCode[rowCode] = id;
+        } else {
+          idByLegacyName[row['name_ar'] as String] = id;
+        }
       }
 
       final prodIds = <String, int>{};
       for (final pr in prods) {
         final code = pr['code'] as String;
-        final known = productIdByName[pr['name_ar'] as String];
+        final catId = catIds[pr['category_code']];
+        var known = idByCode[code];
+        if (known == null) {
+          final legacy = idByLegacyName[pr['name_ar'] as String];
+          if (legacy != null) {
+            known = legacy;
+            await txn.update('products', {'code': code}, where: 'id = ?', whereArgs: [legacy]);
+            idByLegacyName.remove(pr['name_ar'] as String);
+            idByCode[code] = legacy;
+          }
+        }
         if (known != null) {
           prodIds[code] = known;
+          // Re-file a built-in product into its refined category, but only if
+          // the person has not moved it somewhere else themselves.
+          final movedFrom = pr['moved_from'] as String?;
+          if (movedFrom != null && catId != null && catIds[movedFrom] == categoryById[known]) {
+            await txn.update('products', {'category_id': catId}, where: 'id = ?', whereArgs: [known]);
+            categoryById[known] = catId;
+          }
           continue;
         }
-        final catId = catIds[pr['category_code']];
         final id = await txn.insert('products', {
           'name_ar': pr['name_ar'],
           'name_en': pr['name_en'],
@@ -139,9 +174,10 @@ class AppDatabase {
           'default_price': pr['default_price'],
           'is_seed': 1,
           'created_at': now,
+          'code': code,
         });
         prodIds[code] = id;
-        productIdByName[pr['name_ar'] as String] = id;
+        idByCode[code] = id;
       }
 
       final existingRecipes = await txn.query(

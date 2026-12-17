@@ -2,7 +2,7 @@
 /// Quantities are REAL (not money). Dates are ISO-8601 TEXT (UTC) or 'YYYY-MM-DD'.
 /// Bump [kDbVersion] and append to [migrations] to evolve without losing user data.
 const kDbName = 'tawfeeri.db';
-const kDbVersion = 1;
+const kDbVersion = 2;
 
 const List<String> createStatements = [
   '''CREATE TABLE settings(
@@ -62,7 +62,8 @@ const List<String> createStatements = [
     unit TEXT NOT NULL,
     default_price INTEGER CHECK(default_price IS NULL OR default_price >= 0),
     is_seed INTEGER NOT NULL DEFAULT 0,
-    created_at TEXT NOT NULL
+    created_at TEXT NOT NULL,
+    code TEXT
   )''',
   '''CREATE TABLE store_products(
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -224,8 +225,15 @@ const List<String> createStatements = [
   'CREATE INDEX idx_meal_items_plan_day ON meal_plan_items(plan_id, day)',
   'CREATE INDEX idx_shop_items_list ON shopping_list_items(list_id)',
   'CREATE INDEX idx_products_name ON products(name_ar, name_en)',
+  'CREATE UNIQUE INDEX idx_products_code ON products(code) WHERE code IS NOT NULL',
 ];
 
 /// Incremental migrations keyed by the version they upgrade TO. Never edit
 /// shipped entries; append new ones so user data is preserved on update.
-const Map<int, List<String>> migrations = {};
+const Map<int, List<String>> migrations = {
+  // v2: stable catalogue code on products so built-in items survive renames.
+  2: [
+    'ALTER TABLE products ADD COLUMN code TEXT',
+    'CREATE UNIQUE INDEX IF NOT EXISTS idx_products_code ON products(code) WHERE code IS NOT NULL',
+  ],
+};

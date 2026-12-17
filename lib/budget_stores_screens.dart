@@ -9,6 +9,8 @@ import 'package:tawfeeri/lucide_icons.dart';
 import 'package:tawfeeri/models.dart';
 import 'package:tawfeeri/money.dart';
 import 'package:tawfeeri/providers.dart';
+import 'package:tawfeeri/text_utils.dart';
+import 'package:tawfeeri/tr.dart';
 import 'package:tawfeeri/tokens.dart';
 
 class BudgetScreen extends ConsumerWidget {
@@ -373,6 +375,65 @@ class StoresScreen extends ConsumerWidget {
 
 // ═════════════════════════════ Products ══════════════════════════════════
 
+/// Display order of the built-in product categories. Unknown (future or
+/// user-added) categories follow in database order.
+const List<String> _kCategoryOrder = [
+  'grains', 'flour_baking', 'bakery', 'legumes', 'vegetables', 'herbs', 'fruits',
+  'meat', 'poultry', 'fish', 'deli', 'dairy', 'oils', 'spices', 'nuts', 'sweets',
+  'canned', 'pantry', 'beverages', 'snacks', 'frozen', 'household',
+];
+
+IconData _categoryIcon(String? code) {
+  switch (code) {
+    case 'grains':
+      return Icons.grain;
+    case 'flour_baking':
+      return Icons.cake;
+    case 'bakery':
+      return Icons.bakery_dining;
+    case 'legumes':
+      return Icons.grass;
+    case 'vegetables':
+      return Icons.eco;
+    case 'herbs':
+      return Icons.spa;
+    case 'fruits':
+      return Icons.local_florist;
+    case 'meat':
+      return Icons.restaurant;
+    case 'poultry':
+      return Icons.lunch_dining;
+    case 'fish':
+      return Icons.set_meal;
+    case 'deli':
+      return Icons.fastfood;
+    case 'dairy':
+      return Icons.egg;
+    case 'oils':
+      return Icons.water_drop;
+    case 'spices':
+      return Icons.whatshot;
+    case 'nuts':
+      return Icons.cookie;
+    case 'sweets':
+      return Icons.icecream;
+    case 'canned':
+      return Icons.inventory_2;
+    case 'pantry':
+      return Icons.kitchen;
+    case 'beverages':
+      return Icons.local_cafe;
+    case 'snacks':
+      return Icons.cookie_outlined;
+    case 'frozen':
+      return Icons.ac_unit;
+    case 'household':
+      return Icons.cleaning_services;
+    default:
+      return LucideIcons.tag;
+  }
+}
+
 class ProductsScreen extends ConsumerStatefulWidget {
   const ProductsScreen({super.key});
 
@@ -382,11 +443,25 @@ class ProductsScreen extends ConsumerStatefulWidget {
 
 class _ProductsScreenState extends ConsumerState<ProductsScreen> {
   String _query = '';
+  int? _categoryId; // null = all categories
 
   Future<void> _add() async {
-    final p = await ProductForm.show(context);
+    final r = await ProductForm.show(context, initialCategoryId: _categoryId);
+    final p = r?.product;
     if (p == null) return;
     await ref.read(storeProductRepoProvider).saveProduct(p);
+    refreshAllData(ref);
+  }
+
+  Future<void> _edit(Product p) async {
+    final r = await ProductForm.show(context, existing: p);
+    if (r == null) return;
+    final repo = ref.read(storeProductRepoProvider);
+    if (r.deleted) {
+      if (p.id != null) await repo.deleteProduct(p.id!);
+    } else if (r.product != null) {
+      await repo.saveProduct(r.product!);
+    }
     refreshAllData(ref);
   }
 
@@ -397,15 +472,36 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
     refreshAllData(ref);
   }
 
+  List<CategoryItem> _sortedCategories(List<CategoryItem> cats) {
+    final list = cats.where((c) => c.kind == 'product').toList();
+    int rank(CategoryItem c) {
+      final i = _kCategoryOrder.indexOf(c.code);
+      return i < 0 ? _kCategoryOrder.length + c.id : i;
+    }
+
+    list.sort((a, b) => rank(a).compareTo(rank(b)));
+    return list;
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppL10n.of(context);
     final ds = DS.of(context);
     final lang = Localizations.localeOf(context).languageCode;
     final prodsAsync = ref.watch(productsProvider);
+    final cats = _sortedCategories(ref.watch(categoriesProvider).valueOrNull ?? const <CategoryItem>[]);
+    final catById = {for (final c in cats) c.id: c};
+    final all = prodsAsync.valueOrNull ?? const <Product>[];
+    final counts = <int?, int>{};
+    for (final p in all) {
+      counts[p.categoryId] = (counts[p.categoryId] ?? 0) + 1;
+    }
+    // A category that disappeared (should not happen) must not hide everything.
+    final activeCat = (_categoryId != null && catById.containsKey(_categoryId)) ? _categoryId : null;
 
     return GlassPage(
       title: l10n.productsTitle,
+      subtitle: all.isEmpty ? null : tr(context, '${all.length} منتج', '${all.length} products'),
       fab: GlowFab(label: l10n.add, onPressed: _add),
       header: Padding(
         padding: const EdgeInsets.fromLTRB(Tk.s16, 4, Tk.s16, Tk.s8),
@@ -415,39 +511,143 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
             GlassSearch(hint: l10n.search, onChanged: (v) => setState(() => _query = v)),
             const SizedBox(height: 8),
             const EstimatedPriceBadge(),
+            const SizedBox(height: 8),
+            SizedBox(
+              height: 40,
+              child: ListView(
+                scrollDirection: Axis.horizontal,
+                children: [
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(end: 8),
+                    child: GlassPill(
+                      label: '${tr(context, 'الكل', 'All')} (${all.length})',
+                      filled: activeCat == null,
+                      onTap: () => setState(() => _categoryId = null),
+                    ),
+                  ),
+                  for (final c in cats)
+                    Padding(
+                      padding: const EdgeInsetsDirectional.only(end: 8),
+                      child: GlassPill(
+                        label: '${c.localizedName(lang)} (${counts[c.id] ?? 0})',
+                        icon: _categoryIcon(c.code),
+                        filled: activeCat == c.id,
+                        onTap: () => setState(() => _categoryId = c.id),
+                      ),
+                    ),
+                ],
+              ),
+            ),
           ],
         ),
       ),
       body: prodsAsync.when(
         loading: () => const SkeletonList(count: 7, itemHeight: 70),
         error: (_, __) => GlassEmpty(icon: LucideIcons.alertCircle, message: l10n.errorGeneric),
-        data: (all) {
-          final q = _query.trim().toLowerCase();
-          final items = q.isEmpty
-              ? all
-              : all.where((p) => p.nameAr.toLowerCase().contains(q) || p.nameEn.toLowerCase().contains(q)).toList();
-          if (items.isEmpty) {
+        data: (items) {
+          final filtered = items.where((p) {
+            if (activeCat != null && p.categoryId != activeCat) return false;
+            if (_query.trim().isEmpty) return true;
+            final cat = catById[p.categoryId];
+            return matchesQuery(_query, [p.nameAr, p.nameEn, cat?.nameAr, cat?.nameEn]);
+          }).toList();
+          if (filtered.isEmpty) {
             return GlassEmpty(icon: LucideIcons.tag, message: ds.nothingFound);
           }
-          return ListView.separated(
+
+          // Group by category in display order; uncategorised go last.
+          final groups = <int?, List<Product>>{};
+          for (final p in filtered) {
+            final key = catById.containsKey(p.categoryId) ? p.categoryId : null;
+            groups.putIfAbsent(key, () => []).add(p);
+          }
+          final rows = <Object>[]; // CategoryItem? header marker or Product
+          for (final c in cats) {
+            final list = groups[c.id];
+            if (list == null) continue;
+            list.sort((a, b) => normalizeText(a.localizedName(lang)).compareTo(normalizeText(b.localizedName(lang))));
+            rows.add(c);
+            rows.addAll(list);
+          }
+          final loose = groups[null];
+          if (loose != null) {
+            loose.sort((a, b) => normalizeText(a.localizedName(lang)).compareTo(normalizeText(b.localizedName(lang))));
+            rows.add(_Uncategorised(loose.length));
+            rows.addAll(loose);
+          }
+
+          return ListView.builder(
             padding: const EdgeInsets.fromLTRB(Tk.s16, 4, Tk.s16, 110),
-            itemCount: items.length,
-            separatorBuilder: (_, __) => const SizedBox(height: 8),
+            itemCount: rows.length,
             itemBuilder: (context, idx) {
-              final p = items[idx];
-              return GlassTile(
-                onTap: () => _editPrice(p, lang),
-                leading: const IconOrb(icon: LucideIcons.tag, size: 44),
-                title: p.localizedName(lang),
-                subtitle: localizedUnit(p.unit, l10n),
-                trailing: Text(
-                  p.defaultPrice != null ? formatMoney(p.defaultPrice!, context) : '-',
-                  style: context.tt.titleSmall?.copyWith(fontWeight: FontWeight.w800, color: Tk.mint),
+              final row = rows[idx];
+              if (row is CategoryItem) {
+                return _ProductGroupHeader(
+                  icon: _categoryIcon(row.code),
+                  title: row.localizedName(lang),
+                  count: groups[row.id]?.length ?? 0,
+                );
+              }
+              if (row is _Uncategorised) {
+                return _ProductGroupHeader(
+                  icon: LucideIcons.tag,
+                  title: tr(context, 'بدون تصنيف', 'Uncategorised'),
+                  count: row.count,
+                );
+              }
+              final p = row as Product;
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: GlassTile(
+                  onTap: () => _edit(p),
+                  leading: IconOrb(icon: _categoryIcon(catById[p.categoryId]?.code), size: 44),
+                  title: p.localizedName(lang),
+                  subtitle: localizedUnit(p.unit, l10n),
+                  trailing: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () => _editPrice(p, lang),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+                      child: Text(
+                        p.defaultPrice != null ? formatMoney(p.defaultPrice!, context) : '-',
+                        style: context.tt.titleSmall?.copyWith(fontWeight: FontWeight.w800, color: Tk.mint),
+                      ),
+                    ),
+                  ),
                 ),
               );
             },
           );
         },
+      ),
+    );
+  }
+}
+
+class _Uncategorised {
+  const _Uncategorised(this.count);
+  final int count;
+}
+
+class _ProductGroupHeader extends StatelessWidget {
+  const _ProductGroupHeader({required this.icon, required this.title, required this.count});
+  final IconData icon;
+  final String title;
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(4, 14, 4, 8),
+      child: Row(
+        children: [
+          Icon(icon, size: 20, color: Tk.mint),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(title, style: context.tt.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+          ),
+          Text('$count', style: context.tt.labelLarge?.copyWith(color: context.sem.mutedText, fontWeight: FontWeight.w700)),
+        ],
       ),
     );
   }

@@ -41,6 +41,12 @@ class StoreProductRepository {
     return _db.db.update('products', p.toMap(), where: 'id = ?', whereArgs: [p.id]);
   }
 
+  /// Deletes a user-created product. Built-in products cannot be deleted
+  /// (they would come back with the next catalogue refresh).
+  Future<void> deleteProduct(int id) async {
+    await _db.db.delete('products', where: 'id = ? AND is_seed = 0', whereArgs: [id]);
+  }
+
   Future<void> updateProductDefaultPrice(int productId, Money price) async {
     await _db.db.update('products', {'default_price': price.minor}, where: 'id = ?', whereArgs: [productId]);
   }
