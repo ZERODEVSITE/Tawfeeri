@@ -4,9 +4,16 @@ import 'package:flutter/material.dart';
 import 'package:tawfeeri/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:tawfeeri/add_forms.dart';
+import 'package:tawfeeri/common_widgets.dart';
 import 'package:tawfeeri/lucide_icons.dart';
+import 'package:tawfeeri/models.dart';
+import 'package:tawfeeri/money.dart';
+import 'package:tawfeeri/profile_photo.dart';
 import 'package:tawfeeri/providers.dart';
+import 'package:tawfeeri/storage_service.dart';
 import 'package:tawfeeri/tokens.dart';
+import 'package:tawfeeri/tr.dart';
 import 'package:tawfeeri/design_kit.dart';
 
 class SplashScreen extends ConsumerStatefulWidget {
@@ -374,6 +381,8 @@ class _Spark {
   final bool gold;
 }
 
+/// First-run flow: 1) name + profile photo, 2) budget, 3-5) quick tour.
+/// Every step can be skipped; whatever was entered is saved when it ends.
 class OnboardingScreen extends ConsumerStatefulWidget {
   const OnboardingScreen({super.key});
 
@@ -382,34 +391,293 @@ class OnboardingScreen extends ConsumerStatefulWidget {
 }
 
 class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
+  static const int _pageCount = 5;
+  static const int _budgetPage = 1;
+  static const int _maxBudgetMinor = 10000000000; // 100,000,000 in major units
+
   final _controller = PageController();
   final _nameCtrl = TextEditingController();
+  final _budgetCtrl = TextEditingController();
   int _page = 0;
+  String _period = 'monthly';
+  String? _budgetError;
+  bool _saving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _budgetCtrl.addListener(() {
+      if (mounted) setState(() => _budgetError = null);
+    });
+    _restorePhoto();
+  }
+
+  /// After a reinstall the photo may still be in Tawfeeri APP/Profile.
+  Future<void> _restorePhoto() async {
+    if (ref.read(settingsControllerProvider).avatarPath.isNotEmpty) return;
+    final path = await StorageService.restoreProfilePhoto();
+    if (path == null || !mounted) return;
+    if (ref.read(settingsControllerProvider).avatarPath.isEmpty) {
+      await ref.read(settingsControllerProvider.notifier).setAvatarPath(path);
+    }
+  }
+
+  /// The typed budget, or null when empty / not a usable amount.
+  Money? _validBudget() {
+    final text = _budgetCtrl.text.trim();
+    if (text.isEmpty) return null;
+    final m = Money.tryParse(text);
+    if (m == null || m.minor <= 0 || m.minor > _maxBudgetMinor) return null;
+    return m;
+  }
+
+  bool get _budgetTextInvalid => _budgetCtrl.text.trim().isNotEmpty && _validBudget() == null;
+
+  void _animateTo(int page) => _controller.animateToPage(
+        page,
+        duration: const Duration(milliseconds: 280),
+        curve: Curves.easeOut,
+      );
+
+  void _next() {
+    if (_page == _budgetPage && _budgetTextInvalid) {
+      setState(() => _budgetError = tr(context, 'اكتب مبلغاً صحيحاً أو اترك الخانة فارغة', 'Enter a valid amount or leave it empty'));
+      return;
+    }
+    if (_page < _pageCount - 1) {
+      _animateTo(_page + 1);
+    } else {
+      _finish();
+    }
+  }
+
+  void _back() {
+    if (_page > 0) _animateTo(_page - 1);
+  }
 
   Future<void> _finish() async {
+    if (_saving) return;
+    setState(() => _saving = true);
     final notifier = ref.read(settingsControllerProvider.notifier);
-    if (_nameCtrl.text.trim().isNotEmpty) await notifier.setUserName(_nameCtrl.text);
+    final name = _nameCtrl.text.trim();
+    if (name.isNotEmpty) await notifier.setUserName(name);
+
+    final budget = _validBudget();
+    var budgetFailed = false;
+    if (budget != null) {
+      try {
+        await ref.read(budgetRepoProvider).setBudget(Budget(
+              period: _period,
+              amount: budget,
+              startDate: DateTime.now().toIso8601String().substring(0, 10),
+            ));
+        ref.invalidate(budgetSummaryProvider);
+      } catch (_) {
+        budgetFailed = true;
+      }
+    }
+
     await notifier.completeOnboarding();
-    if (mounted) context.go('/home');
+    if (!mounted) return;
+    if (budgetFailed) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(tr(context, 'تعذّر حفظ الميزانية، يمكنك تحديدها لاحقاً من الشاشة الرئيسية',
+            'Could not save the budget, you can set it later from the home screen')),
+      ));
+    }
+    context.go('/home');
   }
 
   @override
   void dispose() {
     _controller.dispose();
     _nameCtrl.dispose();
+    _budgetCtrl.dispose();
     super.dispose();
   }
+
+  // ───────────────────────────── page building blocks ─────────────────────────────
+
+  Widget _hero(IconData icon) => Container(
+        width: 132,
+        height: 132,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          gradient: RadialGradient(colors: [Tk.mint.withValues(alpha: 0.28), Tk.mint.withValues(alpha: 0.06)]),
+          border: Border.all(color: Tk.mint.withValues(alpha: 0.5), width: 1.4),
+          boxShadow: [BoxShadow(color: Tk.mint.withValues(alpha: 0.30), blurRadius: 40, spreadRadius: -4)],
+        ),
+        child: Icon(icon, size: 58, color: Tk.mint),
+      );
+
+  Widget _pageBody(List<Widget> children) => SingleChildScrollView(
+        padding: const EdgeInsets.symmetric(horizontal: Tk.s32, vertical: Tk.s16),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: MediaQuery.sizeOf(context).height * 0.55),
+          child: Column(mainAxisAlignment: MainAxisAlignment.center, children: children),
+        ),
+      );
+
+  Widget _heading(String title, String desc) => Column(
+        children: [
+          Text(
+            title,
+            textAlign: TextAlign.center,
+            style: context.tt.headlineSmall?.copyWith(fontWeight: FontWeight.w800),
+          ),
+          const SizedBox(height: Tk.s12),
+          Text(
+            desc,
+            textAlign: TextAlign.center,
+            style: context.tt.bodyLarge?.copyWith(color: context.sem.mutedText, height: 1.6),
+          ),
+        ],
+      );
+
+  InputDecoration _fieldDecoration(String label, String hint) => InputDecoration(
+        labelText: label,
+        hintText: hint,
+        counterText: '',
+        prefixIcon: const Icon(LucideIcons.user, color: Tk.mint),
+        filled: true,
+        fillColor: Tk.mint.withValues(alpha: 0.07),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(24),
+          borderSide: BorderSide(color: Tk.mint.withValues(alpha: 0.35)),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(24),
+          borderSide: BorderSide(color: Tk.mint.withValues(alpha: 0.35)),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(24),
+          borderSide: const BorderSide(color: Tk.mint, width: 1.8),
+        ),
+      );
+
+  // Step 1: name + profile photo.
+  Widget _profilePage(DS ds, String avatarPath) {
+    final name = _nameCtrl.text.trim();
+    return _pageBody([
+      ProfileAvatar(
+        path: avatarPath,
+        size: 132,
+        initial: name.isEmpty ? null : name.characters.first.toUpperCase(),
+        fallback: const Icon(LucideIcons.userCheck, size: 58, color: Tk.mint),
+        showBadge: true,
+        onTap: () => changeProfilePhoto(context, ref),
+      ),
+      const SizedBox(height: Tk.s12),
+      TextButton.icon(
+        onPressed: () => changeProfilePhoto(context, ref),
+        icon: const Icon(Icons.add_a_photo_outlined, size: 18),
+        label: Text(avatarPath.isEmpty
+            ? tr(context, 'إضافة صورة شخصية', 'Add a profile photo')
+            : tr(context, 'تغيير الصورة', 'Change photo')),
+      ),
+      const SizedBox(height: Tk.s16),
+      _heading(ds.nameTitle, ds.nameDesc),
+      const SizedBox(height: Tk.s24),
+      TextField(
+        controller: _nameCtrl,
+        textAlign: TextAlign.center,
+        textInputAction: TextInputAction.next,
+        textCapitalization: TextCapitalization.words,
+        maxLength: 24,
+        style: context.tt.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+        onChanged: (_) => setState(() {}),
+        onSubmitted: (_) => _next(),
+        decoration: _fieldDecoration(ds.nameLabel, ds.nameHint),
+      ),
+      const SizedBox(height: 4),
+      Text(
+        '${ds.nameSkipNote} • ${tr(context, 'الصورة محفوظة في مجلد Tawfeeri APP', 'Your photo is kept in the Tawfeeri APP folder')}',
+        textAlign: TextAlign.center,
+        style: context.tt.labelMedium?.copyWith(color: context.sem.mutedText),
+      ),
+    ]);
+  }
+
+  List<int> get _quickAmounts => switch (_period) {
+        'daily' => const [50, 100, 150, 200, 300],
+        'weekly' => const [500, 1000, 1500, 2000, 3000],
+        _ => const [2000, 3000, 5000, 8000, 10000],
+      };
+
+  String? _perDayHint() {
+    final m = _validBudget();
+    if (m == null) return null;
+    switch (_period) {
+      case 'weekly':
+        return tr(context, 'يعني حوالي ${formatMoney(Money((m.minor / 7).round()), context)} في اليوم',
+            'About ${formatMoney(Money((m.minor / 7).round()), context)} per day');
+      case 'monthly':
+        return tr(context, 'يعني حوالي ${formatMoney(Money((m.minor / 30).round()), context)} في اليوم',
+            'About ${formatMoney(Money((m.minor / 30).round()), context)} per day');
+      default:
+        return tr(context, 'يعني حوالي ${formatMoney(Money(m.minor * 30), context)} في الشهر',
+            'About ${formatMoney(Money(m.minor * 30), context)} per month');
+    }
+  }
+
+  // Step 2: budget.
+  Widget _budgetStep(AppL10n l10n) {
+    final name = _nameCtrl.text.trim();
+    final hint = _perDayHint();
+    return _pageBody([
+      _hero(LucideIcons.wallet),
+      const SizedBox(height: Tk.s24),
+      _heading(
+        name.isEmpty
+            ? tr(context, 'حدد ميزانيتك', 'Set your budget')
+            : tr(context, 'حدد ميزانيتك يا $name', 'Set your budget, $name'),
+        tr(context, 'اختر الفترة واكتب المبلغ الذي تريد الالتزام به، وسنتابع مصروفاتك معك أولاً بأول.',
+            'Pick a period and enter the amount you want to stick to, and we will track your spending as you go.'),
+      ),
+      const SizedBox(height: Tk.s24),
+      GlassSegments<String>(
+        value: _period,
+        onChanged: (v) => setState(() => _period = v),
+        items: [
+          (value: 'daily', label: l10n.periodDaily),
+          (value: 'weekly', label: l10n.periodWeekly),
+          (value: 'monthly', label: l10n.periodMonthly),
+        ],
+      ),
+      const SizedBox(height: Tk.s16),
+      AmountField(controller: _budgetCtrl, label: l10n.budgetAmount, quick: _quickAmounts),
+      if (_budgetError != null)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: Text(_budgetError!, textAlign: TextAlign.center, style: context.tt.bodyMedium?.copyWith(color: context.cs.error)),
+        )
+      else if (hint != null)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: Text(hint, textAlign: TextAlign.center, style: context.tt.bodyMedium?.copyWith(color: Tk.gold, fontWeight: FontWeight.w700)),
+        ),
+      Text(
+        tr(context, 'يمكنك تخطي هذه الخطوة وتحديد الميزانية لاحقاً', 'You can skip this step and set the budget later'),
+        textAlign: TextAlign.center,
+        style: context.tt.labelMedium?.copyWith(color: context.sem.mutedText),
+      ),
+    ]);
+  }
+
+  // Steps 3-5: quick tour.
+  Widget _introPage(IconData icon, String title, String desc) => _pageBody([
+        _hero(icon),
+        const SizedBox(height: Tk.s32),
+        _heading(title, desc),
+      ]);
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppL10n.of(context);
     final ds = DS.of(context);
-    final pages = [
-      (icon: LucideIcons.userCheck, title: ds.nameTitle, desc: ds.nameDesc),
-      (icon: LucideIcons.wallet, title: l10n.onboardingTitle1, desc: l10n.onboardingDesc1),
-      (icon: LucideIcons.utensils, title: l10n.onboardingTitle2, desc: l10n.onboardingDesc2),
-      (icon: LucideIcons.shoppingBag, title: l10n.onboardingTitle3, desc: l10n.onboardingDesc3),
-    ];
+    final avatarPath = ref.watch(settingsControllerProvider.select((s) => s.avatarPath));
+    final last = _page == _pageCount - 1;
 
     return Scaffold(
       backgroundColor: Colors.transparent,
@@ -420,94 +688,28 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             children: [
               Align(
                 alignment: AlignmentDirectional.centerEnd,
-                child: TextButton(onPressed: _finish, child: Text(l10n.skip)),
+                child: TextButton(onPressed: _saving ? null : _finish, child: Text(l10n.skip)),
               ),
               Expanded(
-                child: PageView.builder(
+                child: PageView(
                   controller: _controller,
-                  itemCount: pages.length,
                   onPageChanged: (i) {
                     FocusScope.of(context).unfocus();
                     setState(() => _page = i);
                   },
-                  itemBuilder: (context, i) {
-                    final p = pages[i];
-                    return SingleChildScrollView(
-                      padding: const EdgeInsets.symmetric(horizontal: Tk.s32, vertical: Tk.s16),
-                      child: ConstrainedBox(
-                        constraints: BoxConstraints(minHeight: MediaQuery.sizeOf(context).height * 0.55),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Container(
-                              width: 132,
-                              height: 132,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                gradient: RadialGradient(colors: [Tk.mint.withValues(alpha: 0.28), Tk.mint.withValues(alpha: 0.06)]),
-                                border: Border.all(color: Tk.mint.withValues(alpha: 0.5), width: 1.4),
-                                boxShadow: [BoxShadow(color: Tk.mint.withValues(alpha: 0.30), blurRadius: 40, spreadRadius: -4)],
-                              ),
-                              child: Icon(p.icon, size: 58, color: Tk.mint),
-                            ),
-                            const SizedBox(height: Tk.s32),
-                            Text(
-                              p.title,
-                              textAlign: TextAlign.center,
-                              style: context.tt.headlineSmall?.copyWith(fontWeight: FontWeight.w800),
-                            ),
-                            const SizedBox(height: Tk.s12),
-                            Text(
-                              p.desc,
-                              textAlign: TextAlign.center,
-                              style: context.tt.bodyLarge?.copyWith(color: context.sem.mutedText, height: 1.6),
-                            ),
-                            if (i == 0) ...[
-                              const SizedBox(height: Tk.s32),
-                              TextField(
-                                controller: _nameCtrl,
-                                textAlign: TextAlign.center,
-                                textInputAction: TextInputAction.done,
-                                textCapitalization: TextCapitalization.words,
-                                maxLength: 24,
-                                style: context.tt.titleLarge?.copyWith(fontWeight: FontWeight.w700),
-                                onSubmitted: (_) => _controller.nextPage(
-                                    duration: const Duration(milliseconds: 260), curve: Curves.easeOut),
-                                decoration: InputDecoration(
-                                  labelText: ds.nameLabel,
-                                  hintText: ds.nameHint,
-                                  counterText: '',
-                                  prefixIcon: const Icon(LucideIcons.user, color: Tk.mint),
-                                  filled: true,
-                                  fillColor: Tk.mint.withValues(alpha: 0.07),
-                                  contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
-                                  border: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(24),
-                                    borderSide: BorderSide(color: Tk.mint.withValues(alpha: 0.35)),
-                                  ),
-                                  enabledBorder: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(24),
-                                    borderSide: BorderSide(color: Tk.mint.withValues(alpha: 0.35)),
-                                  ),
-                                  focusedBorder: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(24),
-                                    borderSide: const BorderSide(color: Tk.mint, width: 1.8),
-                                  ),
-                                ),
-                              ),
-                              Text(ds.nameSkipNote, style: context.tt.labelMedium?.copyWith(color: context.sem.mutedText)),
-                            ],
-                          ],
-                        ),
-                      ),
-                    );
-                  },
+                  children: [
+                    _profilePage(ds, avatarPath),
+                    _budgetStep(l10n),
+                    _introPage(LucideIcons.wallet, l10n.onboardingTitle1, l10n.onboardingDesc1),
+                    _introPage(LucideIcons.utensils, l10n.onboardingTitle2, l10n.onboardingDesc2),
+                    _introPage(LucideIcons.shoppingBag, l10n.onboardingTitle3, l10n.onboardingDesc3),
+                  ],
                 ),
               ),
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: List.generate(
-                  pages.length,
+                  _pageCount,
                   (i) => AnimatedContainer(
                     duration: const Duration(milliseconds: 220),
                     margin: const EdgeInsets.symmetric(horizontal: 4),
@@ -523,24 +725,34 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               ),
               Padding(
                 padding: const EdgeInsets.all(Tk.s24),
-                child: SizedBox(
-                  width: double.infinity,
-                  child: FilledButton(
-                    style: FilledButton.styleFrom(
-                      backgroundColor: Tk.mint,
-                      foregroundColor: const Color(0xFF03211A),
-                      minimumSize: const Size(64, 58),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+                child: Row(
+                  children: [
+                    if (_page > 0) ...[
+                      OutlinedButton(
+                        onPressed: _saving ? null : _back,
+                        style: OutlinedButton.styleFrom(
+                          minimumSize: const Size(58, 58),
+                          padding: EdgeInsets.zero,
+                          side: BorderSide(color: Tk.mint.withValues(alpha: 0.5)),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+                        ),
+                        child: const Icon(Icons.arrow_back_rounded, color: Tk.mint),
+                      ),
+                      const SizedBox(width: 12),
+                    ],
+                    Expanded(
+                      child: FilledButton(
+                        style: FilledButton.styleFrom(
+                          backgroundColor: Tk.mint,
+                          foregroundColor: const Color(0xFF03211A),
+                          minimumSize: const Size(64, 58),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+                        ),
+                        onPressed: _saving ? null : _next,
+                        child: Text(last ? l10n.getStarted : l10n.next),
+                      ),
                     ),
-                    onPressed: () {
-                      if (_page < pages.length - 1) {
-                        _controller.nextPage(duration: const Duration(milliseconds: 260), curve: Curves.easeOut);
-                      } else {
-                        _finish();
-                      }
-                    },
-                    child: Text(_page == pages.length - 1 ? l10n.getStarted : l10n.next),
-                  ),
+                  ],
                 ),
               ),
             ],

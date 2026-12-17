@@ -12,6 +12,7 @@ import 'package:tawfeeri/lucide_icons.dart';
 import 'package:tawfeeri/models.dart';
 import 'package:tawfeeri/native_bridge.dart';
 import 'package:tawfeeri/providers.dart';
+import 'package:tawfeeri/profile_photo.dart';
 import 'package:tawfeeri/storage_service.dart';
 import 'package:tawfeeri/tokens.dart';
 import 'package:tawfeeri/tr.dart';
@@ -103,23 +104,12 @@ class SettingsScreen extends ConsumerWidget {
               glow: true,
               child: Row(
                 children: [
-                  Container(
-                    width: 72,
-                    height: 72,
-                    padding: const EdgeInsets.all(3),
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      gradient: const LinearGradient(colors: [Tk.mint, Tk.teal], begin: Alignment.topLeft, end: Alignment.bottomRight),
-                      boxShadow: [BoxShadow(color: Tk.mint.withValues(alpha: 0.4), blurRadius: 22, spreadRadius: -2)],
-                    ),
-                    child: Container(
-                      decoration: const BoxDecoration(shape: BoxShape.circle, color: Tk.glassFill),
-                      alignment: Alignment.center,
-                      child: name.isEmpty
-                          ? const Icon(LucideIcons.user, size: 30, color: Tk.mint)
-                          : Text(name.characters.first.toUpperCase(),
-                              style: context.tt.headlineSmall?.copyWith(color: Tk.mint, fontWeight: FontWeight.w800)),
-                    ),
+                  ProfileAvatar(
+                    path: settings.avatarPath,
+                    size: 72,
+                    initial: name.isEmpty ? null : name.characters.first.toUpperCase(),
+                    showBadge: true,
+                    onTap: () => changeProfilePhoto(context, ref),
                   ),
                   const SizedBox(width: 14),
                   Expanded(
@@ -131,17 +121,28 @@ class SettingsScreen extends ConsumerWidget {
                         Text(name.isEmpty ? ds.setName : name,
                             maxLines: 1, overflow: TextOverflow.ellipsis, style: context.tt.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
                         const SizedBox(height: 8),
-                        GlassPill(
-                          label: ds.editName,
-                          icon: LucideIcons.edit,
-                          onTap: () async {
-                            final n = await NameForm.show(context, name);
-                            if (n == null) return;
-                            await notifier.setUserName(n);
-                            if (context.mounted) {
-                              ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(ds.nameSaved)));
-                            }
-                          },
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: [
+                            GlassPill(
+                              label: ds.editName,
+                              icon: LucideIcons.edit,
+                              onTap: () async {
+                                final n = await NameForm.show(context, name);
+                                if (n == null) return;
+                                await notifier.setUserName(n);
+                                if (context.mounted) {
+                                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(ds.nameSaved)));
+                                }
+                              },
+                            ),
+                            GlassPill(
+                              label: tr(context, 'تغيير الصورة', 'Change photo'),
+                              icon: LucideIcons.camera,
+                              onTap: () => changeProfilePhoto(context, ref),
+                            ),
+                          ],
                         ),
                       ],
                     ),

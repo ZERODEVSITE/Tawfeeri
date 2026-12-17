@@ -5,6 +5,7 @@ class AppSettings {
   const AppSettings({
     this.localeCode = 'ar',
     this.userName = '',
+    this.avatarPath = '',
     this.themeMode = ThemeMode.dark,
     this.onboardingDone = false,
     this.currencyCode = 'EGP',
@@ -20,6 +21,9 @@ class AppSettings {
 
   final String localeCode;
   final String userName;
+
+  /// Private copy of the profile photo (empty = no photo).
+  final String avatarPath;
   final ThemeMode themeMode;
   final bool onboardingDone;
   final String currencyCode;
@@ -43,6 +47,7 @@ class AppSettings {
   AppSettings copyWith({
     String? localeCode,
     String? userName,
+    String? avatarPath,
     ThemeMode? themeMode,
     bool? onboardingDone,
     String? currencyCode,
@@ -58,6 +63,7 @@ class AppSettings {
       AppSettings(
         localeCode: localeCode ?? this.localeCode,
         userName: userName ?? this.userName,
+        avatarPath: avatarPath ?? this.avatarPath,
         themeMode: themeMode ?? this.themeMode,
         onboardingDone: onboardingDone ?? this.onboardingDone,
         currencyCode: currencyCode ?? this.currencyCode,
@@ -75,6 +81,7 @@ class AppSettings {
 class SettingsRepository {
   static const _kLocale = 'locale_code';
   static const _kUserName = 'user_name';
+  static const _kAvatar = 'avatar_path';
   static const _kTheme = 'theme_mode';
   static const _kOnboarding = 'onboarding_done';
   static const _kCurrency = 'currency_code';
@@ -98,6 +105,7 @@ class SettingsRepository {
     return AppSettings(
       localeCode: sp.getString(_kLocale) ?? 'ar',
       userName: sp.getString(_kUserName) ?? '',
+      avatarPath: sp.getString(_kAvatar) ?? '',
       themeMode: theme,
       onboardingDone: sp.getBool(_kOnboarding) ?? false,
       currencyCode: sp.getString(_kCurrency) ?? 'EGP',
@@ -116,6 +124,7 @@ class SettingsRepository {
     final sp = await SharedPreferences.getInstance();
     await sp.setString(_kLocale, s.localeCode);
     await sp.setString(_kUserName, s.userName);
+    await sp.setString(_kAvatar, s.avatarPath);
     await sp.setString(
       _kTheme,
       switch (s.themeMode) {

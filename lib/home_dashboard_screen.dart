@@ -4,6 +4,7 @@ import 'package:tawfeeri/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:tawfeeri/lucide_icons.dart';
+import 'package:tawfeeri/profile_photo.dart';
 import 'package:tawfeeri/providers.dart';
 import 'package:tawfeeri/tokens.dart';
 import 'package:tawfeeri/money.dart';
@@ -20,6 +21,7 @@ class HomeDashboardScreen extends ConsumerWidget {
     final ds = DS.of(context);
     final lang = Localizations.localeOf(context).languageCode;
     final userName = ref.watch(settingsControllerProvider).userName.trim();
+    final avatarPath = ref.watch(settingsControllerProvider.select((s) => s.avatarPath));
     final budgetAsync = ref.watch(budgetSummaryProvider);
     final membersAsync = ref.watch(householdMembersProvider);
     final planAsync = ref.watch(activeMealPlanProvider);
@@ -43,6 +45,7 @@ class HomeDashboardScreen extends ConsumerWidget {
                   title: userName.isEmpty ? l10n.homeGreeting : '${ds.hello}، $userName',
                   subtitle: l10n.homeSubtitle,
                   initial: userName.isEmpty ? null : userName.characters.first.toUpperCase(),
+                  avatarPath: avatarPath,
                   onBell: () => context.push('/notifications'),
                   onScan: () => context.push('/invoice-scanner'),
                   bellTip: l10n.notificationsTitle,
@@ -416,6 +419,7 @@ class _Header extends StatelessWidget {
     required this.title,
     required this.subtitle,
     required this.initial,
+    required this.avatarPath,
     required this.onBell,
     required this.onScan,
     required this.bellTip,
@@ -423,28 +427,18 @@ class _Header extends StatelessWidget {
   });
   final String title, subtitle, bellTip, scanTip;
   final String? initial;
+  final String avatarPath;
   final VoidCallback onBell, onScan;
 
   @override
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Container(
-          width: 54,
-          height: 54,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            gradient: const LinearGradient(colors: [Tk.mint, Tk.teal], begin: Alignment.topLeft, end: Alignment.bottomRight),
-            boxShadow: [BoxShadow(color: Tk.mint.withValues(alpha: 0.35), blurRadius: 18, spreadRadius: -2)],
-          ),
-          padding: const EdgeInsets.all(2.5),
-          child: Container(
-            decoration: const BoxDecoration(shape: BoxShape.circle, color: Tk.glassFill),
-            alignment: Alignment.center,
-            child: initial == null
-                ? Padding(padding: const EdgeInsets.all(10), child: Image.asset('assets/logo_mark_gold.png'))
-                : Text(initial!, style: context.tt.titleLarge?.copyWith(color: Tk.mint, fontWeight: FontWeight.w800)),
-          ),
+        ProfileAvatar(
+          path: avatarPath,
+          size: 54,
+          initial: initial,
+          fallback: Padding(padding: const EdgeInsets.all(10), child: Image.asset('assets/logo_mark_gold.png')),
         ),
         const SizedBox(width: 12),
         Expanded(

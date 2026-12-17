@@ -42,6 +42,11 @@ class SettingsController extends StateNotifier<AppSettings> {
     await _repo.save(state);
   }
 
+  Future<void> setAvatarPath(String path) async {
+    state = state.copyWith(avatarPath: path);
+    await _repo.save(state);
+  }
+
   Future<void> completeOnboarding() async {
     state = state.copyWith(onboardingDone: true);
     await _repo.save(state);
