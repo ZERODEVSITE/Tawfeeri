@@ -1,6 +1,8 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:tawfeeri/undo.dart';
+import 'package:tawfeeri/store_prices_sheet.dart';
 import 'package:tawfeeri/add_forms.dart';
 import 'package:tawfeeri/app_localizations.dart';
 import 'package:tawfeeri/common_widgets.dart';
@@ -249,8 +251,7 @@ class BudgetScreen extends ConsumerWidget {
                           color: context.sem.danger,
                           onTap: () async {
                             if (e.id == null) return;
-                            await ref.read(budgetRepoProvider).deleteExpense(e.id!);
-                            refreshAllData(ref);
+                            await deleteWithUndo(context, ref, 'expenses', e.id!);
                           },
                         ),
                       ),
@@ -357,8 +358,7 @@ class StoresScreen extends ConsumerWidget {
                         color: context.sem.danger,
                         onTap: () async {
                           if (s.id == null) return;
-                          await ref.read(storeProductRepoProvider).deleteStore(s.id!);
-                          refreshAllData(ref);
+                          await deleteWithUndo(context, ref, 'stores', s.id!);
                         },
                       ),
                     ],
@@ -458,7 +458,9 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
     if (r == null) return;
     final repo = ref.read(storeProductRepoProvider);
     if (r.deleted) {
-      if (p.id != null) await repo.deleteProduct(p.id!);
+      // Built-in products cannot be deleted (the catalogue would restore them).
+      if (p.id != null && mounted) await deleteWithUndo(context, ref, 'products', p.id!, onlyIf: 'is_seed = 0');
+      return;
     } else if (r.product != null) {
       await repo.saveProduct(r.product!);
     }
@@ -469,6 +471,7 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
     final m = await PriceForm.show(context, name: p.localizedName(lang), current: p.defaultPrice);
     if (m == null || p.id == null) return;
     await ref.read(storeProductRepoProvider).updateProductDefaultPrice(p.id!, m);
+    await ref.read(shoppingRepoProvider).repriceActiveList();
     refreshAllData(ref);
   }
 
@@ -603,16 +606,26 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
                   leading: IconOrb(icon: _categoryIcon(catById[p.categoryId]?.code), size: 44),
                   title: p.localizedName(lang),
                   subtitle: localizedUnit(p.unit, l10n),
-                  trailing: GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTap: () => _editPrice(p, lang),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-                      child: Text(
-                        p.defaultPrice != null ? formatMoney(p.defaultPrice!, context) : '-',
-                        style: context.tt.titleSmall?.copyWith(fontWeight: FontWeight.w800, color: Tk.mint),
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTap: () => _editPrice(p, lang),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+                          child: Text(
+                            p.defaultPrice != null ? formatMoney(p.defaultPrice!, context) : '-',
+                            style: context.tt.titleSmall?.copyWith(fontWeight: FontWeight.w800, color: Tk.mint),
+                          ),
+                        ),
                       ),
-                    ),
+                      MiniAction(
+                        icon: LucideIcons.store,
+                        tooltip: l10n.recordStorePrice,
+                        onTap: () => showStorePrices(context, p),
+                      ),
+                    ],
                   ),
                 ),
               );

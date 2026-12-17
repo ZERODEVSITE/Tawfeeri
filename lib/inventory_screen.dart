@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:tawfeeri/undo.dart';
 import 'package:tawfeeri/add_forms.dart';
 import 'package:tawfeeri/app_localizations.dart';
 import 'package:tawfeeri/common_widgets.dart';
@@ -137,8 +138,7 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
                         color: context.sem.danger,
                         onTap: () async {
                           if (item.id == null) return;
-                          await ref.read(inventoryRepoProvider).delete(item.id!);
-                          refreshAllData(ref);
+                          await deleteWithUndo(context, ref, 'inventory', item.id!);
                         },
                       ),
                     ],

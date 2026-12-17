@@ -116,6 +116,8 @@ Future<void> changeProfilePhoto(BuildContext context, WidgetRef ref) async {
   final current = ref.read(settingsControllerProvider).avatarPath;
   final messenger = ScaffoldMessenger.of(context);
   final failText = tr(context, 'تعذّر حفظ الصورة، حاول مرة أخرى', 'Could not save the photo, please try again');
+  final deletedText = tr(context, 'تم حذف الصورة', 'Photo removed');
+  final undoText = tr(context, 'تراجع', 'Undo');
 
   final choice = await showModalBottomSheet<String>(
     context: context,
@@ -147,8 +149,28 @@ Future<void> changeProfilePhoto(BuildContext context, WidgetRef ref) async {
   if (choice == null) return;
 
   if (choice == 'remove') {
+    List<int>? bytes;
+    try {
+      bytes = await File(current).readAsBytes();
+    } on FileSystemException {
+      bytes = null; // Nothing left to bring back.
+    }
     await StorageService.deleteProfilePhoto(current);
     await notifier.setAvatarPath('');
+    if (bytes == null) return;
+    messenger.showSnackBar(SnackBar(
+      content: Text(deletedText),
+      duration: const Duration(seconds: 6),
+      action: SnackBarAction(
+        label: undoText,
+        onPressed: () async {
+          final temp = await File('${Directory.systemTemp.path}/tawfeeri_undo_photo').writeAsBytes(bytes!);
+          final saved = await StorageService.saveProfilePhoto(temp.path);
+          if (saved != null) await notifier.setAvatarPath(saved);
+          await temp.delete();
+        },
+      ),
+    ));
     return;
   }
 

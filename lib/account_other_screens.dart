@@ -3,6 +3,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:tawfeeri/undo.dart';
 import 'package:tawfeeri/add_forms.dart';
 import 'package:tawfeeri/app_localizations.dart';
 import 'package:tawfeeri/auto_backup.dart';
@@ -397,8 +398,7 @@ class HouseholdScreen extends ConsumerWidget {
                       color: context.sem.danger,
                       onTap: () async {
                         if (m.id == null) return;
-                        await ref.read(householdRepoProvider).deleteMember(m.id!);
-                        refreshAllData(ref);
+                        await deleteWithUndo(context, ref, 'household_members', m.id!);
                       },
                     ),
                   ),

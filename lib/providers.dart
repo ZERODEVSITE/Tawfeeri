@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:tawfeeri/allergy.dart';
 import 'package:tawfeeri/app_database.dart';
 import 'package:tawfeeri/money.dart';
 import 'package:tawfeeri/budget_repository.dart';
@@ -123,6 +124,8 @@ final ramadanSpendProvider = FutureProvider<Money>((ref) async {
 final dailySpendProvider = FutureProvider<List<({String day, Money total})>>((ref) => ref.watch(budgetRepoProvider).getDailySpendLast7Days());
 final expensesProvider = FutureProvider<List<Expense>>((ref) => ref.watch(budgetRepoProvider).getExpenses());
 final householdMembersProvider = FutureProvider<List<HouseholdMember>>((ref) => ref.watch(householdRepoProvider).getMembers());
+final allergyCheckerProvider =
+    FutureProvider<AllergyChecker>((ref) async => AllergyChecker.fromMembers(await ref.watch(householdMembersProvider.future)));
 final inventoryListProvider = FutureProvider<List<InventoryItem>>((ref) => ref.watch(inventoryRepoProvider).getAll());
 final storesProvider = FutureProvider<List<Store>>((ref) => ref.watch(storeProductRepoProvider).getStores());
 final productsProvider = FutureProvider<List<Product>>((ref) => ref.watch(storeProductRepoProvider).getProducts());
@@ -158,4 +161,19 @@ void refreshAllData(WidgetRef ref) {
   ref.invalidate(activeMealPlanProvider);
   ref.invalidate(activeShoppingListProvider);
   ref.invalidate(notificationsProvider);
+}
+
+/// Same refresh for code that may outlive its widget (undo).
+void refreshContainer(ProviderContainer container) {
+  container.invalidate(budgetSummaryProvider);
+  container.invalidate(dailySpendProvider);
+  container.invalidate(expensesProvider);
+  container.invalidate(householdMembersProvider);
+  container.invalidate(inventoryListProvider);
+  container.invalidate(storesProvider);
+  container.invalidate(productsProvider);
+  container.invalidate(recipesProvider);
+  container.invalidate(activeMealPlanProvider);
+  container.invalidate(activeShoppingListProvider);
+  container.invalidate(notificationsProvider);
 }

@@ -1,3 +1,4 @@
+import 'package:tawfeeri/allergy.dart';
 import 'package:tawfeeri/money.dart';
 import 'package:tawfeeri/units.dart';
 import 'package:tawfeeri/models.dart';
@@ -199,7 +200,11 @@ class RecommendationEngine {
     List<FoodPreference> preferences = const [],
     bool ramadanMode = false,
   }) {
-    if (allRecipes.isEmpty) return const [];
+    // Allergies are a hard filter, not a score: an unsafe recipe is never
+    // planned, and a slot with no safe option stays empty.
+    final checker = AllergyChecker.fromPreferences(preferences);
+    final safe = allRecipes.where(checker.isSafe).toList();
+    if (safe.isEmpty) return const [];
     // In Ramadan the day is iftar (stored as dinner), a sweet/snack slot and
     // suhoor (stored as breakfast) instead of breakfast / lunch / dinner.
     final mealTypes = ramadanMode ? ['dinner', 'snack', 'breakfast'] : ['breakfast', 'lunch', 'dinner'];
@@ -215,8 +220,8 @@ class RecommendationEngine {
     for (var d = 0; d < daysCount; d++) {
       final dayStr = start.add(Duration(days: d)).toIso8601String().substring(0, 10);
       for (final mType in mealTypes) {
-        final candidates = _candidatesFor(allRecipes, mType, ramadanMode);
-        final pool = candidates.isNotEmpty ? candidates : allRecipes;
+        final candidates = _candidatesFor(safe, mType, ramadanMode);
+        final pool = candidates.isNotEmpty ? candidates : safe;
 
         final scored = pool
             .map((r) => scoreRecipe(

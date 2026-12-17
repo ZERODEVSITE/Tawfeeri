@@ -1,5 +1,6 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
+import 'package:tawfeeri/allergy_widgets.dart';
 import 'package:tawfeeri/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -216,7 +217,7 @@ class HomeDashboardScreen extends ConsumerWidget {
                                     children: todayMeals
                                         .take(2)
                                         .map((m) => _MealTile(
-                                              title: m.displayTitle(lang),
+                                              title: '${unsafeMeal(ref, m) ? '⚠️ ' : ''}${m.displayTitle(lang)}',
                                               subtitle: '${_mealTypeLabel(m.mealType, l10n)} • ${formatMoney(m.estCost, context)}',
                                               cooked: m.cooked,
                                               onTap: m.recipeId != null ? () => context.push('/recipes/${m.recipeId}') : () => context.go('/meals'),

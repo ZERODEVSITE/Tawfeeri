@@ -84,12 +84,9 @@ class ShoppingListGenerator {
       int? suggestedStoreId;
 
       if (need.productId != null) {
-        final bestUnitPrice = await _storeProductRepo.resolveBestUnitPrice(need.productId!);
-        estPrice = Money((bestUnitPrice.minor * h.qty).round());
-        final comparisons = await _storeProductRepo.comparePricesForProduct(need.productId!);
-        if (comparisons.isNotEmpty) {
-          suggestedStoreId = comparisons.first.storeId;
-        }
+        final estimate = await _storeProductRepo.estimate(need.productId!, h.qty, h.unit);
+        estPrice = estimate.price;
+        suggestedStoreId = estimate.storeId;
       }
 
       result.add((

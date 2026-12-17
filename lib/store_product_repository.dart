@@ -1,5 +1,6 @@
 import 'package:tawfeeri/app_database.dart';
 import 'package:tawfeeri/money.dart';
+import 'package:tawfeeri/text_utils.dart';
 import 'package:tawfeeri/units.dart';
 import 'package:tawfeeri/models.dart';
 
@@ -100,25 +101,45 @@ class StoreProductRepository {
     return rows.map(StoreProductPrice.fromMap).toList();
   }
 
-  /// Returns latest price per store for a product, sorted cheapest first.
+  /// Returns latest price per store for a product, cheapest first. Prices
+  /// recorded per different units (kg / g) are compared on the same basis.
   Future<List<StoreProductPrice>> comparePricesForProduct(int productId) async {
     final all = await getPricesForProduct(productId);
     final latestByStore = <int, StoreProductPrice>{};
     for (final p in all) {
       latestByStore.putIfAbsent(p.storeId, () => p);
     }
-    final list = latestByStore.values.toList();
-    list.sort((a, b) => a.price.minor.compareTo(b.price.minor));
-    return list;
+    double perBase(StoreProductPrice p) => p.price.minor / p.unit.toBase;
+    return latestByStore.values.toList()..sort((a, b) => perBase(a).compareTo(perBase(b)));
   }
 
-  Future<Money> resolveBestUnitPrice(int productId) async {
+  Future<Product?> getProduct(int productId) async {
     final rows = await _db.db.query('products', where: 'id = ?', whereArgs: [productId], limit: 1);
-    final defaultPrice = rows.isNotEmpty && rows.first['default_price'] != null
-        ? Money(rows.first['default_price'] as int)
-        : Money.zero;
-    final storePrices = await comparePricesForProduct(productId);
-    if (storePrices.isEmpty) return defaultPrice;
-    return storePrices.first.price;
+    return rows.isEmpty ? null : Product.fromMap(rows.first);
+  }
+
+  /// The product a typed name refers to (Arabic or English, ignoring spelling
+  /// variants), or null.
+  Future<Product?> findProductByName(String name) async {
+    final wanted = normalizeText(name);
+    for (final p in await getProducts()) {
+      if (normalizeText(p.nameAr) == wanted || normalizeText(p.nameEn) == wanted) return p;
+    }
+    return null;
+  }
+
+  /// Estimated cost of [qty] [unit] of a product, using the cheapest store
+  /// price or else the default price. The quantity is converted to the unit the
+  /// price is quoted per; incompatible units give zero rather than a wrong sum.
+  Future<({Money price, int? storeId})> estimate(int productId, double qty, Unit unit) async {
+    for (final p in await comparePricesForProduct(productId)) {
+      final converted = Unit.convert(qty, unit, p.unit);
+      if (converted != null) return (price: p.price.times(converted), storeId: p.storeId);
+    }
+    final product = await getProduct(productId);
+    final price = product?.defaultPrice;
+    final converted = product == null ? null : Unit.convert(qty, unit, product.unit);
+    if (price == null || converted == null) return (price: Money.zero, storeId: null);
+    return (price: price.times(converted), storeId: null);
   }
 }

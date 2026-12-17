@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:tawfeeri/undo.dart';
+import 'package:tawfeeri/allergy_widgets.dart';
 import 'package:tawfeeri/add_forms.dart';
 import 'package:tawfeeri/app_localizations.dart';
 import 'package:tawfeeri/common_widgets.dart';
@@ -176,7 +178,8 @@ class _RecipesLibraryScreenState extends ConsumerState<RecipesLibraryScreen> {
                   onTap: r.id != null ? () => context.push('/recipes/${r.id}') : null,
                   leading: const IconOrb(icon: LucideIcons.chefHat, size: 50),
                   title: r.localizedName(lang),
-                  subtitle: '${recipeCategoryLabel(r.category, lang)} • ${r.totalMinutes} ${l10n.minutesShort} • ${l10n.servingsCount(r.servings)} • ${formatMoney(r.estimatedCost, context)}',
+                  subtitle: '${recipeCategoryLabel(r.category, lang)} • ${r.totalMinutes} ${l10n.minutesShort} • ${l10n.servingsCount(r.servings)} • ${formatMoney(r.estimatedCost, context)}'
+                      '${(ref.watch(allergyCheckerProvider).valueOrNull?.isSafe(r) ?? true) ? '' : ' • ⚠️ ${tr(context, 'حساسية', 'Allergy')}'}',
                   trailing: MiniAction(
                     icon: r.isFavorite ? Icons.favorite_rounded : Icons.favorite_border_rounded,
                     color: r.isFavorite ? context.sem.danger : null,
@@ -329,9 +332,9 @@ class _RecipeDetailScreenState extends ConsumerState<RecipeDetailScreen> {
                 icon: LucideIcons.trash2,
                 color: context.sem.danger,
                 onTap: () async {
-                  await ref.read(recipeRepoProvider).deleteRecipe(widget.recipeId);
-                  ref.invalidate(recipesProvider);
-                  if (context.mounted) context.pop();
+                  final router = GoRouter.of(context);
+                  await deleteWithUndo(context, ref, 'recipes', widget.recipeId);
+                  router.pop();
                 },
               ),
           ],
@@ -369,6 +372,7 @@ class _RecipeDetailScreenState extends ConsumerState<RecipeDetailScreen> {
                   ),
                 ),
               ),
+              AllergyWarning(recipe: r),
               const SizedBox(height: Tk.s20),
               GlassSection(l10n.ingredients),
               GlassCard(
@@ -457,6 +461,7 @@ class _SmartCookScreenState extends ConsumerState<SmartCookScreen> {
     final productsAsync = ref.watch(productsProvider);
     final invAsync = ref.watch(inventoryListProvider);
     final recipesAsync = ref.watch(recipesProvider);
+    final checker = ref.watch(allergyCheckerProvider).valueOrNull;
 
     return GlassPage(
       title: l10n.smartCookTitle,
@@ -546,8 +551,10 @@ class _SmartCookScreenState extends ConsumerState<SmartCookScreen> {
                   return InventoryItem(productId: pid, name: p.localizedName(lang), quantity: 100, unit: p.unit);
                 }),
               ];
+              // Nothing is suggested until the allergies are known.
+              if (checker == null) return const SizedBox.shrink();
               final matches = ref.read(recommendationEngineProvider).suggestFromAvailable(
-                    recipes: recipes,
+                    recipes: recipes.where(checker.isSafe).toList(),
                     availableItems: virtualItems,
                     householdServings: 4,
                   );

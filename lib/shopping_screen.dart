@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:tawfeeri/tr.dart';
+import 'package:tawfeeri/undo.dart';
+import 'package:tawfeeri/store_prices_sheet.dart';
 import 'package:tawfeeri/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -45,6 +48,8 @@ class ShoppingScreen extends ConsumerWidget {
           title: l10n.shoppingTitle,
           items: needs,
         );
+    // Also corrects the estimates of items carried over from the old list.
+    await ref.read(shoppingRepoProvider).repriceActiveList();
     refreshAllData(ref);
   }
 
@@ -53,20 +58,19 @@ class ShoppingScreen extends ConsumerWidget {
     final bought = items.where((i) => i.isBought).toList();
     if (bought.isEmpty) return;
     final total = bought.fold<Money>(Money.zero, (s, i) => s + i.estPrice);
-    if (total.minor <= 0) return;
+    final messenger = ScaffoldMessenger.of(context);
+    final container = ProviderScope.containerOf(context, listen: false);
+    final repo = ref.read(shoppingRepoProvider);
+    final done = tr(context, 'تم تسجيل المشتريات وإضافتها للمخزون', 'Purchase recorded and added to inventory');
 
-    await ref.read(budgetRepoProvider).saveExpense(
-          Expense(
-            amount: total,
-            categoryCode: 'groceries',
-            spentAt: DateTime.now().toUtc().toIso8601String(),
-            note: '${l10n.shoppingTitle} (${bought.length})',
-          ),
-        );
-    refreshAllData(ref);
-    if (context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.savedSuccess)));
-    }
+    final paid = await showDialog<Money>(
+      context: context,
+      builder: (_) => _PaidDialog(count: bought.length, estimate: total),
+    );
+    if (paid == null) return;
+    await repo.checkout(listId: bought.first.listId, paid: paid, note: l10n.shoppingTitle);
+    refreshContainer(container);
+    messenger.showSnackBar(SnackBar(content: Text(done)));
   }
 
   @override
@@ -185,14 +189,27 @@ class ShoppingScreen extends ConsumerWidget {
                       title: item.name,
                       subtitle: '${fmtNum(item.quantity)} ${localizedUnit(item.unit, l10n)} • ${formatMoney(item.estPrice, context)}'
                           '${item.suggestedStoreName != null ? ' • ${item.suggestedStoreName}' : ''}',
-                      trailing: MiniAction(
-                        icon: LucideIcons.trash2,
-                        color: context.sem.danger,
-                        onTap: () async {
-                          if (item.id == null) return;
-                          await ref.read(shoppingRepoProvider).deleteItem(item.id!);
-                          refreshAllData(ref);
-                        },
+                      trailing: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (item.productId != null)
+                            MiniAction(
+                              icon: LucideIcons.store,
+                              tooltip: l10n.recordStorePrice,
+                              onTap: () async {
+                                final product = await ref.read(storeProductRepoProvider).getProduct(item.productId!);
+                                if (product != null && context.mounted) await showStorePrices(context, product);
+                              },
+                            ),
+                          MiniAction(
+                            icon: LucideIcons.trash2,
+                            color: context.sem.danger,
+                            onTap: () async {
+                              if (item.id == null) return;
+                              await deleteWithUndo(context, ref, 'shopping_list_items', item.id!);
+                            },
+                          ),
+                        ],
                       ),
                     ),
                   ),
@@ -209,30 +226,76 @@ class ShoppingScreen extends ConsumerWidget {
     final l10n = AppL10n.of(context);
     final d = await ShoppingItemForm.show(context);
     if (d == null) return;
-    if (active?.id != null) {
-      await ref.read(shoppingRepoProvider).addManualItem(
-            listId: active!.id!,
-            name: d.name,
-            quantity: d.quantity,
-            unit: d.unit,
-            estPrice: d.price,
-          );
-    } else {
-      await ref.read(shoppingRepoProvider).createListWithItems(
-        title: l10n.shoppingTitle,
-        items: [
-          (
-            productId: null,
-            name: d.name,
-            quantity: d.quantity,
-            unit: d.unit,
-            estPrice: d.price,
-            suggestedStoreId: null,
-            isManual: true,
+    final repo = ref.read(shoppingRepoProvider);
+    final listId = active?.id ?? await repo.createListWithItems(title: l10n.shoppingTitle, items: const []);
+    await repo.addManualItem(
+      listId: listId,
+      name: d.name,
+      quantity: d.quantity,
+      unit: d.unit,
+      estPrice: d.price,
+    );
+    refreshAllData(ref);
+  }
+}
+
+/// Asks what was actually paid before the purchase is recorded.
+class _PaidDialog extends StatefulWidget {
+  const _PaidDialog({required this.count, required this.estimate});
+  final int count;
+  final Money estimate;
+
+  @override
+  State<_PaidDialog> createState() => _PaidDialogState();
+}
+
+class _PaidDialogState extends State<_PaidDialog> {
+  late final _paid = TextEditingController(
+    text: widget.estimate.minor == 0 ? '' : widget.estimate.major.toStringAsFixed(2),
+  );
+  bool _invalid = false;
+
+  @override
+  void dispose() {
+    _paid.dispose();
+    super.dispose();
+  }
+
+  void _confirm() {
+    final text = _paid.text.trim();
+    final money = text.isEmpty ? Money.zero : Money.tryParse(text);
+    if (money == null) {
+      setState(() => _invalid = true);
+      return;
+    }
+    Navigator.of(context).pop(money);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppL10n.of(context);
+    return AlertDialog(
+      title: Text(l10n.confirmPurchase),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(tr(context, '${widget.count} صنف هيتضافوا للمخزون ويتشالوا من القائمة.',
+              '${widget.count} items will move to your inventory.')),
+          const SizedBox(height: 12),
+          TextField(
+            controller: _paid,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            decoration: InputDecoration(
+              labelText: tr(context, 'المبلغ المدفوع (فارغ = بدون مصروف)', 'Amount paid (empty = no expense)'),
+              errorText: _invalid ? l10n.invalidNumber : null,
+            ),
           ),
         ],
-      );
-    }
-    refreshAllData(ref);
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l10n.cancel)),
+        FilledButton(onPressed: _confirm, child: Text(l10n.confirm)),
+      ],
+    );
   }
 }

@@ -184,13 +184,28 @@ class InvoiceStore {
     await _write(Invoice(path: path, category: clean, date: date, total: total, note: note, spentAt: spentAt));
   }
 
-  static Future<void> delete(BudgetRepository repo, Invoice i, {required bool withExpense}) async {
+  /// Deletes an invoice and returns a function that brings it back.
+  static Future<Future<void> Function()> delete(BudgetRepository repo, Invoice i, {required bool withExpense}) async {
+    final photo = File(i.path);
+    final sidecar = File(_sidecar(i.path));
+    final bytes = await photo.readAsBytes();
+    final details = await sidecar.exists() ? await sidecar.readAsString() : null;
+    Expense? removed;
     if (withExpense) {
       final expense = await _linkedExpense(repo, i);
-      if (expense?.id != null) await repo.deleteExpense(expense!.id!);
+      if (expense?.id != null) {
+        await repo.deleteExpense(expense!.id!);
+        removed = expense;
+      }
     }
-    await File(i.path).delete();
-    final sidecar = File(_sidecar(i.path));
+    await photo.delete();
     if (await sidecar.exists()) await sidecar.delete();
+
+    final expenseToRestore = removed;
+    return () async {
+      await photo.writeAsBytes(bytes);
+      if (details != null) await sidecar.writeAsString(details);
+      if (expenseToRestore != null) await repo.restoreExpense(expenseToRestore);
+    };
   }
 }

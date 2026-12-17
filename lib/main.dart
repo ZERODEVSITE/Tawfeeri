@@ -29,6 +29,8 @@ Future<void> main() async {
   await NotificationService.instance.init();
   await NotificationService.instance.requestPermissionIfNeeded();
   await NotificationService.instance.runDailyChecks(db);
+  unawaited(NotificationService.instance.reschedule(db));
+  WidgetsBinding.instance.addObserver(ReminderScheduler(db));
 
   runApp(
     ProviderScope(

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:tawfeeri/undo.dart';
 import 'package:tawfeeri/add_forms.dart';
 import 'package:tawfeeri/design_kit.dart';
 import 'package:tawfeeri/invoice_store.dart';
@@ -130,8 +131,12 @@ class _InvoiceEditScreenState extends ConsumerState<InvoiceEditScreen> {
     if (choice == null || !mounted) return;
     setState(() => _busy = true);
     try {
-      await InvoiceStore.delete(ref.read(budgetRepoProvider), widget.invoice, withExpense: choice == 'all');
+      final messenger = ScaffoldMessenger.of(context);
+      final container = ProviderScope.containerOf(context, listen: false);
+      final restore =
+          await InvoiceStore.delete(ref.read(budgetRepoProvider), widget.invoice, withExpense: choice == 'all');
       if (!mounted) return;
+      showUndo(messenger, container, restore);
       refreshAllData(ref);
       Navigator.of(context).pop();
     } catch (_) {

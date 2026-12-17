@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:tawfeeri/undo.dart';
+import 'package:tawfeeri/allergy_widgets.dart';
+import 'package:tawfeeri/allergy.dart';
 import 'package:tawfeeri/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -73,7 +76,13 @@ class _MealPlannerScreenState extends ConsumerState<MealPlannerScreen> {
           );
       refreshAllData(ref);
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppL10n.of(context).savedSuccess)));
+        final daysWithGaps = items.length < daysCount * 3;
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(daysWithGaps
+              ? tr(context, 'بعض الوجبات تُركت فارغة: لا توجد وصفة آمنة من الحساسية',
+                  'Some meals were left empty: no allergy-safe recipe')
+              : AppL10n.of(context).savedSuccess),
+        ));
       }
     } finally {
       if (mounted) setState(() => _generating = false);
@@ -101,6 +110,13 @@ class _MealPlannerScreenState extends ConsumerState<MealPlannerScreen> {
     final planAsync = ref.watch(activeMealPlanProvider);
     final ramadan = ref.watch(settingsControllerProvider).ramadanMode;
     final todayStr = DateTime.now().toIso8601String().substring(0, 10);
+    final checker = ref.watch(allergyCheckerProvider).valueOrNull;
+    final recipeById = {for (final r in ref.watch(recipesProvider).valueOrNull ?? const <Recipe>[]) r.id: r};
+    List<AllergyHit> hitsFor(MealPlanItem m) {
+      final recipe = recipeById[m.recipeId];
+      if (checker == null) return const [];
+      return recipe != null ? checker.checkRecipe(recipe) : checker.check([m.customTitle]);
+    }
 
     return GlassPage(
       title: l10n.mealPlannerTitle,
@@ -234,6 +250,11 @@ class _MealPlannerScreenState extends ConsumerState<MealPlannerScreen> {
                                     '${_mealTypeLabel(item.mealType, l10n, ramadan)} • ${l10n.servingsCount(item.servings)} • ${formatMoney(item.estCost, context)}',
                                     style: context.tt.bodySmall?.copyWith(color: context.sem.mutedText),
                                   ),
+                                  if (hitsFor(item).isNotEmpty)
+                                    Text(
+                                      '⚠️ ${tr(context, 'حساسية', 'Allergy')}: ${hitsFor(item).map((h) => h.label).join(' • ')}',
+                                      style: context.tt.labelMedium?.copyWith(color: context.sem.danger, fontWeight: FontWeight.w800),
+                                    ),
                                   if (item.reason != null && item.reason!.isNotEmpty)
                                     Text(item.reason!, style: context.tt.labelSmall?.copyWith(color: Tk.mint.withValues(alpha: 0.85))),
                                 ],
@@ -245,8 +266,7 @@ class _MealPlannerScreenState extends ConsumerState<MealPlannerScreen> {
                                   if (v == 'cook') {
                                     await _markCooked(item);
                                   } else if (v == 'delete' && item.id != null) {
-                                    await ref.read(mealPlanRepoProvider).deleteItem(item.id!);
-                                    refreshAllData(ref);
+                                    await deleteWithUndo(context, ref, 'meal_plan_items', item.id!);
                                   }
                                 },
                                 itemBuilder: (_) => [
@@ -290,7 +310,11 @@ class _MealPlannerScreenState extends ConsumerState<MealPlannerScreen> {
 
   Future<void> _addMeal(MealPlan? activePlan) async {
     final d = await MealForm.show(context, defaultServings: activePlan?.servings ?? 4);
-    if (d == null) return;
+    if (d == null || !mounted) return;
+    final checker = await ref.read(allergyCheckerProvider.future);
+    final recipe = d.recipeId == null ? null : await ref.read(recipeRepoProvider).getRecipeDetail(d.recipeId!);
+    final hits = recipe != null ? checker.checkRecipe(recipe) : checker.check([d.title]);
+    if (!mounted || (hits.isNotEmpty && !await confirmAllergy(context, hits))) return;
     if (activePlan?.id != null) {
       await ref.read(mealPlanRepoProvider).addManualItem(
             planId: activePlan!.id!,

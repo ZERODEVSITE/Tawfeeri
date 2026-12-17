@@ -80,6 +80,11 @@ class BudgetRepository {
     return _db.db.update('expenses', e.toMap(), where: 'id = ?', whereArgs: [e.id]);
   }
 
+  /// Puts a deleted expense back with its original id.
+  Future<void> restoreExpense(Expense e) async {
+    await _db.db.insert('expenses', e.toMap());
+  }
+
   Future<void> deleteExpense(int id) async {
     await _db.db.delete('expenses', where: 'id = ?', whereArgs: [id]);
   }
