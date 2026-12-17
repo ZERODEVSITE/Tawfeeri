@@ -185,7 +185,6 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with TickerProvider
                 final titleP = _t(0.62, 0.86);
                 final tagP = _t(0.76, 0.96);
                 final footP = _t(0.86, 1.0);
-                final glow = _t(0.30, 0.85, Curves.easeOut);
                 final ex = Curves.easeIn.transform(_exit.value);
                 return Opacity(
                   opacity: (1 - ex).clamp(0.0, 1.0),
@@ -205,18 +204,6 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with TickerProvider
                               alignment: Alignment.center,
                               clipBehavior: Clip.none,
                               children: [
-                                // Mint halo that blooms as the mark forms.
-                                Container(
-                                  width: 300,
-                                  height: 300,
-                                  decoration: BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    gradient: RadialGradient(colors: [
-                                      Tk.mint.withValues(alpha: 0.22 * glow),
-                                      Tk.mint.withValues(alpha: 0),
-                                    ]),
-                                  ),
-                                ),
                                 // Converging sparks + shockwave ring.
                                 Positioned.fill(
                                   child: CustomPaint(painter: _FormPainter(_ctrl.value)),
@@ -245,7 +232,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with TickerProvider
                             opacity: tagP,
                             child: Transform.translate(
                               offset: Offset(0, (1 - tagP) * 12),
-                              child: Text(l10n.appTagline, style: context.tt.bodyMedium?.copyWith(color: Tk.gold)),
+                              child: Text(l10n.appTagline, style: context.tt.bodyMedium?.copyWith(color: Tk.accent)),
                             ),
                           ),
                         ],
@@ -262,7 +249,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with TickerProvider
                             children: [
                               Text(l10n.poweredBy, style: context.tt.labelMedium?.copyWith(color: Colors.white70)),
                               const SizedBox(height: 4),
-                              Text(l10n.offlineBadge, style: context.tt.labelSmall?.copyWith(color: Tk.mint)),
+                              Text(l10n.offlineBadge, style: context.tt.labelSmall?.copyWith(color: Tk.accent)),
                             ],
                           ),
                         ),
@@ -295,10 +282,9 @@ class _PortalPainter extends CustomPainter {
       c,
       r,
       Paint()
-        ..color = Tk.mint.withValues(alpha: 0.5 * (1 - t))
+        ..color = Tk.accent.withValues(alpha: 0.5 * (1 - t))
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 10
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 14),
+        ..strokeWidth = 10,
     );
     canvas.drawCircle(c, r, Paint()..color = Tk.bgDark);
   }
@@ -351,9 +337,8 @@ class _FormPainter extends CustomPainter {
       final r = s.dist * (1 - e);
       final pos = c + Offset(math.cos(s.angle), math.sin(s.angle)) * r;
       final alpha = (math.sin(p * math.pi)).clamp(0.0, 1.0);
-      final col = (s.gold ? Tk.gold : Tk.mint).withValues(alpha: alpha);
-      canvas.drawCircle(pos, s.size * 2.4, Paint()..color = col.withValues(alpha: alpha * 0.25));
-      canvas.drawCircle(pos, s.size, Paint()..color = col);
+      final col = (s.gold ? Tk.accent : Tk.accent).withValues(alpha: alpha);
+            canvas.drawCircle(pos, s.size, Paint()..color = col);
     }
 
     // Shockwave ring when the leaves land.
@@ -366,7 +351,7 @@ class _FormPainter extends CustomPainter {
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = 3 * (1 - e) + 0.5
-          ..color = Tk.mint.withValues(alpha: 0.65 * (1 - e)),
+          ..color = Tk.accent.withValues(alpha: 0.65 * (1 - e)),
       );
     }
   }
@@ -602,11 +587,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         height: 132,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          gradient: RadialGradient(colors: [Tk.mint.withValues(alpha: 0.28), Tk.mint.withValues(alpha: 0.06)]),
-          border: Border.all(color: Tk.mint.withValues(alpha: 0.5), width: 1.4),
-          boxShadow: [BoxShadow(color: Tk.mint.withValues(alpha: 0.30), blurRadius: 40, spreadRadius: -4)],
+          color: Tk.accent.withValues(alpha: 0.14),
         ),
-        child: Icon(icon, size: 58, color: Tk.mint),
+        child: Icon(icon, size: 58, color: Tk.accent),
       );
 
   Widget _pageBody(List<Widget> children) => SingleChildScrollView(
@@ -637,21 +620,21 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         labelText: label,
         hintText: hint,
         counterText: '',
-        prefixIcon: Icon(icon, color: Tk.mint),
+        prefixIcon: Icon(icon, color: Tk.accent),
         filled: true,
-        fillColor: Tk.mint.withValues(alpha: 0.07),
+        fillColor: Tk.accent.withValues(alpha: 0.07),
         contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(24),
-          borderSide: BorderSide(color: Tk.mint.withValues(alpha: 0.35)),
+          borderSide: BorderSide(color: Tk.accent.withValues(alpha: 0.35)),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(24),
-          borderSide: BorderSide(color: Tk.mint.withValues(alpha: 0.35)),
+          borderSide: BorderSide(color: Tk.accent.withValues(alpha: 0.35)),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(24),
-          borderSide: const BorderSide(color: Tk.mint, width: 1.8),
+          borderSide: const BorderSide(color: Tk.accent, width: 1.8),
         ),
       );
 
@@ -663,7 +646,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         path: avatarPath,
         size: 132,
         initial: name.isEmpty ? null : name.characters.first.toUpperCase(),
-        fallback: const Icon(LucideIcons.userCheck, size: 58, color: Tk.mint),
+        fallback: const Icon(LucideIcons.userCheck, size: 58, color: Tk.accent),
         showBadge: true,
         onTap: () => changeProfilePhoto(context, ref),
       ),
@@ -754,7 +737,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       else if (hint != null)
         Padding(
           padding: const EdgeInsets.only(bottom: 8),
-          child: Text(hint, textAlign: TextAlign.center, style: context.tt.bodyMedium?.copyWith(color: Tk.gold, fontWeight: FontWeight.w700)),
+          child: Text(hint, textAlign: TextAlign.center, style: context.tt.bodyMedium?.copyWith(color: Tk.accent, fontWeight: FontWeight.w700)),
         ),
       Text(
         tr(context, 'يمكنك تخطي هذه الخطوة وتحديد الميزانية لاحقاً', 'You can skip this step and set the budget later'),
@@ -779,9 +762,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           style: OutlinedButton.styleFrom(
             padding: EdgeInsets.zero,
             shape: const CircleBorder(),
-            side: BorderSide(color: Tk.mint.withValues(alpha: onTap == null ? 0.2 : 0.6)),
+            side: BorderSide(color: Tk.accent.withValues(alpha: onTap == null ? 0.2 : 0.6)),
           ),
-          child: Icon(icon, size: 20, color: onTap == null ? context.sem.mutedText : Tk.mint),
+          child: Icon(icon, size: 20, color: onTap == null ? context.sem.mutedText : Tk.accent),
         ),
       );
 
@@ -792,17 +775,17 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
-        color: Tk.mint.withValues(alpha: count > 0 ? 0.10 : 0.05),
+        color: Tk.accent.withValues(alpha: count > 0 ? 0.10 : 0.05),
         borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: Tk.mint.withValues(alpha: count > 0 ? 0.45 : 0.2)),
+        border: Border.all(color: Tk.accent.withValues(alpha: count > 0 ? 0.45 : 0.2)),
       ),
       child: Row(
         children: [
           Container(
             width: 44,
             height: 44,
-            decoration: BoxDecoration(shape: BoxShape.circle, color: Tk.mint.withValues(alpha: 0.14)),
-            child: Icon(_groupIcons[group], color: Tk.mint),
+            decoration: BoxDecoration(shape: BoxShape.circle, color: Tk.accent.withValues(alpha: 0.14)),
+            child: Icon(_groupIcons[group], color: Tk.accent),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -848,7 +831,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               ? tr(context, 'لم تحدد أحداً، سنستخدم 4 حصص افتراضياً', 'Nobody selected, we will use 4 portions by default')
               : tr(context, 'الإجمالي: $total أفراد • حوالي $_servings حصة', 'Total: $total people • about $_servings portions'),
           textAlign: TextAlign.center,
-          style: context.tt.bodyMedium?.copyWith(color: Tk.gold, fontWeight: FontWeight.w700),
+          style: context.tt.bodyMedium?.copyWith(color: Tk.accent, fontWeight: FontWeight.w700),
         ),
       ),
       const SizedBox(height: Tk.s8),
@@ -936,9 +919,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                     width: _page == i ? 28 : 8,
                     height: 8,
                     decoration: BoxDecoration(
-                      color: _page == i ? Tk.mint : context.sem.softBorder,
+                      color: _page == i ? Tk.accent : context.sem.softBorder,
                       borderRadius: BorderRadius.circular(8),
-                      boxShadow: [if (_page == i) BoxShadow(color: Tk.mint.withValues(alpha: 0.6), blurRadius: 8)],
                     ),
                   ),
                 ),
@@ -953,18 +935,18 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                         style: OutlinedButton.styleFrom(
                           minimumSize: const Size(58, 58),
                           padding: EdgeInsets.zero,
-                          side: BorderSide(color: Tk.mint.withValues(alpha: 0.5)),
+                          side: BorderSide(color: Tk.accent.withValues(alpha: 0.5)),
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
                         ),
-                        child: const Icon(Icons.arrow_back_rounded, color: Tk.mint),
+                        child: const Icon(Icons.arrow_back_rounded, color: Tk.accent),
                       ),
                       const SizedBox(width: 12),
                     ],
                     Expanded(
                       child: FilledButton(
                         style: FilledButton.styleFrom(
-                          backgroundColor: Tk.mint,
-                          foregroundColor: const Color(0xFF03211A),
+                          backgroundColor: Tk.accent,
+                          foregroundColor: Colors.white,
                           minimumSize: const Size(64, 58),
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
                         ),

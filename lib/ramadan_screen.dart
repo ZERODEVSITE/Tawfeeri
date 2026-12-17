@@ -160,14 +160,14 @@ class RamadanScreen extends ConsumerWidget {
                     style: context.tt.bodyMedium?.copyWith(height: 1.5),
                   )
                 else ...[
-                  GlowBar(value: ratio, height: 10, color: overBudget ? context.sem.danger : Tk.mint),
+                  GlowBar(value: ratio, height: 10, color: overBudget ? context.sem.danger : Tk.accent),
                   const SizedBox(height: Tk.s12),
                   stat(tr(context, 'الميزانية', 'Budget'), formatMoney(budget, context)),
                   stat(tr(context, 'المصروف منذ بداية رمضان', 'Spent since Ramadan began'), formatMoney(spent, context)),
                   stat(
                     tr(context, 'المتبقي', 'Remaining'),
                     formatMoney(remaining, context),
-                    color: overBudget ? context.sem.danger : Tk.mint,
+                    color: overBudget ? context.sem.danger : Tk.accent,
                   ),
                   if (daysLeft > 0)
                     stat(tr(context, 'المتاح يوميا ($daysLeft يوم متبقي)', 'Daily allowance ($daysLeft days left)'),

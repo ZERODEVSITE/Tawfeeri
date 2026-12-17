@@ -144,8 +144,8 @@ class _MealPlannerScreenState extends ConsumerState<MealPlannerScreen> {
               child: FilledButton.icon(
                 onPressed: _generating ? null : _generatePlan,
                 style: FilledButton.styleFrom(
-                  backgroundColor: Tk.mint,
-                  foregroundColor: const Color(0xFF03211A),
+                  backgroundColor: Tk.accent,
+                  foregroundColor: Colors.white,
                   minimumSize: const Size(64, 54),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
                 ),
@@ -222,8 +222,8 @@ class _MealPlannerScreenState extends ConsumerState<MealPlannerScreen> {
                         padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
                         child: Row(
                           children: [
-                            Text(day, style: context.tt.titleSmall?.copyWith(fontWeight: FontWeight.w800, color: isToday ? Tk.mint : null)),
-                            if (isToday) ...[const SizedBox(width: 8), StatusTag(label: ds.today, color: Tk.mint)],
+                            Text(day, style: context.tt.titleSmall?.copyWith(fontWeight: FontWeight.w800, color: isToday ? Tk.accent : null)),
+                            if (isToday) ...[const SizedBox(width: 8), StatusTag(label: ds.today, color: Tk.accent)],
                             const Spacer(),
                             Text(formatMoney(dayCost, context), style: context.tt.labelMedium?.copyWith(color: context.sem.mutedText)),
                           ],
@@ -240,7 +240,7 @@ class _MealPlannerScreenState extends ConsumerState<MealPlannerScreen> {
                               leading: IconOrb(
                                 icon: item.cooked ? LucideIcons.checkCircle2 : LucideIcons.utensils,
                                 size: 44,
-                                color: item.cooked ? context.sem.success : Tk.mint,
+                                color: item.cooked ? context.sem.success : Tk.accent,
                               ),
                               title: Text(item.displayTitle(lang), style: context.tt.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
                               subtitle: Column(
@@ -256,7 +256,7 @@ class _MealPlannerScreenState extends ConsumerState<MealPlannerScreen> {
                                       style: context.tt.labelMedium?.copyWith(color: context.sem.danger, fontWeight: FontWeight.w800),
                                     ),
                                   if (item.reason != null && item.reason!.isNotEmpty)
-                                    Text(item.reason!, style: context.tt.labelSmall?.copyWith(color: Tk.mint.withValues(alpha: 0.85))),
+                                    Text(item.reason!, style: context.tt.labelSmall?.copyWith(color: Tk.accent.withValues(alpha: 0.85))),
                                 ],
                               ),
                               onTap: item.recipeId != null ? () => context.push('/recipes/${item.recipeId}') : null,

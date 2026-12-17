@@ -129,7 +129,7 @@ class ShoppingScreen extends ConsumerWidget {
                       const SizedBox(height: 4),
                       Text(
                         formatMoney(totalEst, context),
-                        style: context.tt.headlineMedium?.copyWith(fontWeight: FontWeight.w800, color: Tk.mint),
+                        style: context.tt.headlineMedium?.copyWith(fontWeight: FontWeight.w800, color: Tk.accent),
                       ),
                       const SizedBox(height: Tk.s12),
                       GlowBar(value: progress),
@@ -181,10 +181,10 @@ class ShoppingScreen extends ConsumerWidget {
                         height: 34,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          color: item.isBought ? Tk.mint : Colors.transparent,
-                          border: Border.all(color: item.isBought ? Tk.mint : context.sem.softBorder, width: 2),
+                          color: item.isBought ? Tk.accent : Colors.transparent,
+                          border: Border.all(color: item.isBought ? Tk.accent : context.sem.softBorder, width: 2),
                         ),
-                        child: item.isBought ? const Icon(LucideIcons.check, size: 18, color: Color(0xFF03211A)) : null,
+                        child: item.isBought ? const Icon(LucideIcons.check, size: 18, color: Colors.white) : null,
                       ),
                       title: item.name,
                       subtitle: '${fmtNum(item.quantity)} ${localizedUnit(item.unit, l10n)} • ${formatMoney(item.estPrice, context)}'

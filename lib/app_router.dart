@@ -101,21 +101,106 @@ class _AppShell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppL10n.of(context);
+    final items = <({IconData icon, String label})>[
+      (icon: LucideIcons.home, label: l10n.navHome),
+      (icon: LucideIcons.utensils, label: l10n.navMeals),
+      (icon: LucideIcons.shoppingCart, label: l10n.navShopping),
+      (icon: LucideIcons.package, label: l10n.navInventory),
+      (icon: LucideIcons.settings, label: DS.of(context).navSettings),
+    ];
+    final cs = Theme.of(context).colorScheme;
+    final sem = Theme.of(context).extension<SemanticColors>()!;
+    final tt = Theme.of(context).textTheme;
     return Scaffold(
       body: shell,
-      bottomNavigationBar: DecoratedBox(
-        decoration: BoxDecoration(border: Border(top: BorderSide(color: Theme.of(context).extension<SemanticColors>()!.softBorder))),
-        child: NavigationBar(
-        selectedIndex: shell.currentIndex,
-        onDestinationSelected: (i) => shell.goBranch(i, initialLocation: i == shell.currentIndex),
-        destinations: [
-          NavigationDestination(icon: const Icon(LucideIcons.home), label: l10n.navHome),
-          NavigationDestination(icon: const Icon(LucideIcons.utensils), label: l10n.navMeals),
-          NavigationDestination(icon: const Icon(LucideIcons.shoppingCart), label: l10n.navShopping),
-          NavigationDestination(icon: const Icon(LucideIcons.package), label: l10n.navInventory),
-          NavigationDestination(icon: const Icon(LucideIcons.settings), label: DS.of(context).navSettings),
-        ],
+      // Same five destinations and same behavior as before; only the look changed:
+      // a flat rounded bar with a solid pill behind the selected item.
+      bottomNavigationBar: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(Tk.s16, 4, Tk.s16, Tk.s12),
+          child: Container(
+            height: 68,
+            padding: const EdgeInsets.symmetric(horizontal: 6),
+            decoration: BoxDecoration(
+              color: cs.surface,
+              borderRadius: BorderRadius.circular(28),
+              border: Border.all(color: sem.softBorder),
+            ),
+            child: Row(
+              children: [
+                for (var i = 0; i < items.length; i++)
+                  Expanded(
+                    child: _NavItem(
+                      icon: items[i].icon,
+                      label: items[i].label,
+                      selected: shell.currentIndex == i,
+                      activeColor: Tk.accent,
+                      mutedColor: sem.mutedText,
+                      textStyle: tt.labelSmall,
+                      onTap: () => shell.goBranch(i, initialLocation: i == shell.currentIndex),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
       ),
+    );
+  }
+}
+
+class _NavItem extends StatelessWidget {
+  const _NavItem({
+    required this.icon,
+    required this.label,
+    required this.selected,
+    required this.activeColor,
+    required this.mutedColor,
+    required this.textStyle,
+    required this.onTap,
+  });
+  final IconData icon;
+  final String label;
+  final bool selected;
+  final Color activeColor, mutedColor;
+  final TextStyle? textStyle;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final fg = selected ? Colors.white : mutedColor;
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: label,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(22),
+        onTap: onTap,
+        child: Center(
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 180),
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 7),
+            constraints: const BoxConstraints(minWidth: 56),
+            decoration: BoxDecoration(
+              color: selected ? activeColor : Colors.transparent,
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(icon, size: 22, color: fg),
+                const SizedBox(height: 3),
+                Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: textStyle?.copyWith(color: fg, fontWeight: selected ? FontWeight.w700 : FontWeight.w500, fontSize: 10.5),
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }

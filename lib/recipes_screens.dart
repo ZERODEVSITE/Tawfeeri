@@ -235,7 +235,7 @@ class _RecipeDetailScreenState extends ConsumerState<RecipeDetailScreen> {
       decoration: done ? TextDecoration.lineThrough : null,
     );
     final qtyStyle = context.tt.labelLarge?.copyWith(
-      color: done ? muted : Tk.mint,
+      color: done ? muted : Tk.accent,
       fontWeight: FontWeight.w800,
       decoration: done ? TextDecoration.lineThrough : null,
     );
@@ -249,7 +249,7 @@ class _RecipeDetailScreenState extends ConsumerState<RecipeDetailScreen> {
             Icon(
               done ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
               size: 22,
-              color: done ? Tk.mint : muted,
+              color: done ? Tk.accent : muted,
             ),
             const SizedBox(width: 10),
             Expanded(child: Text(i.localizedName(lang), style: nameStyle)),
@@ -280,12 +280,11 @@ class _RecipeDetailScreenState extends ConsumerState<RecipeDetailScreen> {
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: Tk.mint,
-                    boxShadow: [BoxShadow(color: Tk.mint.withValues(alpha: 0.4), blurRadius: 12, spreadRadius: -2)],
+                    color: Tk.accent,
                   ),
                   child: done
-                      ? const Icon(Icons.check_rounded, size: 20, color: Color(0xFF03211A))
-                      : Text('${s.stepNo}', style: const TextStyle(color: Color(0xFF03211A), fontWeight: FontWeight.w800)),
+                      ? const Icon(Icons.check_rounded, size: 20, color: Colors.white)
+                      : Text('${s.stepNo}', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800)),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -521,15 +520,14 @@ class _SmartCookScreenState extends ConsumerState<SmartCookScreen> {
                     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(20),
-                      color: selected ? Tk.mint : Tk.mint.withValues(alpha: 0.07),
-                      border: Border.all(color: selected ? Tk.mint : context.sem.softBorder),
-                      boxShadow: selected ? [BoxShadow(color: Tk.mint.withValues(alpha: 0.35), blurRadius: 12, spreadRadius: -3)] : null,
+                      color: selected ? Tk.accent : Tk.accent.withValues(alpha: 0.07),
+                      border: Border.all(color: selected ? Tk.accent : context.sem.softBorder),
                     ),
                     child: Text(
                       p.localizedName(lang),
                       style: context.tt.labelLarge?.copyWith(
                         fontWeight: FontWeight.w700,
-                        color: selected ? const Color(0xFF03211A) : null,
+                        color: selected ? Colors.white : null,
                       ),
                     ),
                   ),
@@ -572,7 +570,7 @@ class _SmartCookScreenState extends ConsumerState<SmartCookScreen> {
                       title: m.recipe.localizedName(lang),
                       subtitle:
                           '${l10n.availableIngredients}: ${m.availableCount}/${m.totalIngredients} • ${l10n.missingIngredients}: ${m.missingIngredients.length}',
-                      extra: GlowBar(value: share, height: 7, color: share >= 0.8 ? Tk.mint : context.sem.warning),
+                      extra: GlowBar(value: share, height: 7, color: share >= 0.8 ? Tk.accent : context.sem.warning),
                       trailing: const Icon(LucideIcons.chevronRight, size: 18),
                     ),
                   );

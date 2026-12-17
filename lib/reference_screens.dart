@@ -160,7 +160,7 @@ class _ReferenceScreenState extends State<ReferenceScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(_txt(rows[i], 'item', lang), style: context.tt.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
-                    _line(context, Icons.timer_outlined, _txt(rows[i], 'time', lang), color: Tk.mint),
+                    _line(context, Icons.timer_outlined, _txt(rows[i], 'time', lang), color: Tk.accent),
                     _line(context, Icons.local_fire_department_outlined, _txt(rows[i], 'method', lang)),
                     _line(context, Icons.info_outline_rounded, _txt(rows[i], 'note', lang)),
                   ],
@@ -197,7 +197,7 @@ class _ReferenceScreenState extends State<ReferenceScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(_txt(rows[i], 'item', lang), style: context.tt.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
-                    _line(context, Icons.kitchen_rounded, '${tr(context, 'الثلاجة', 'Fridge')}: ${_txt(rows[i], 'fridge', lang)}', color: Tk.mint),
+                    _line(context, Icons.kitchen_rounded, '${tr(context, 'الثلاجة', 'Fridge')}: ${_txt(rows[i], 'fridge', lang)}', color: Tk.accent),
                     _line(context, Icons.ac_unit_rounded, '${tr(context, 'الفريزر', 'Freezer')}: ${_txt(rows[i], 'freezer', lang)}'),
                     _line(context, Icons.info_outline_rounded, _txt(rows[i], 'note', lang)),
                   ],
@@ -285,7 +285,7 @@ class _ReferenceScreenState extends State<ReferenceScreen> {
                       ),
                     ),
                     const SizedBox(width: 8),
-                    StatusTag(label: '${lv['temp_c']}°C / ${lv['temp_f']}°F', color: Tk.mint),
+                    StatusTag(label: '${lv['temp_c']}°C / ${lv['temp_f']}°F', color: Tk.accent),
                   ],
                 ),
               ),
@@ -352,7 +352,7 @@ class _ReferenceScreenState extends State<ReferenceScreen> {
             children: [
               Row(
                 children: [
-                  Expanded(child: Text(_txt(t, 'term', lang), style: context.tt.titleSmall?.copyWith(fontWeight: FontWeight.w800, color: Tk.mint))),
+                  Expanded(child: Text(_txt(t, 'term', lang), style: context.tt.titleSmall?.copyWith(fontWeight: FontWeight.w800, color: Tk.accent))),
                   Text(_txt(t, 'term', other), style: context.tt.labelMedium?.copyWith(color: context.sem.mutedText)),
                 ],
               ),
@@ -391,7 +391,7 @@ class _ReferenceScreenState extends State<ReferenceScreen> {
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Icon(Icons.check_circle_rounded, size: 18, color: Tk.mint),
+                        const Icon(Icons.check_circle_rounded, size: 18, color: Tk.accent),
                         const SizedBox(width: 10),
                         Expanded(
                           child: Column(
@@ -581,7 +581,7 @@ class _ConverterScreenState extends State<ConverterScreen> {
                   children: [
                     Text(tr(context, 'النتيجة', 'Result'), style: context.tt.labelMedium?.copyWith(color: context.sem.mutedText)),
                     const SizedBox(height: 6),
-                    Text(result, style: context.tt.titleMedium?.copyWith(fontWeight: FontWeight.w800, color: Tk.mint, height: 1.5)),
+                    Text(result, style: context.tt.titleMedium?.copyWith(fontWeight: FontWeight.w800, color: Tk.accent, height: 1.5)),
                     const SizedBox(height: 8),
                     Text(
                       tr(context, 'الكوب = 240 مل. الأوزان تقريبية وتختلف حسب الكبس والنوع.',
@@ -645,7 +645,7 @@ class _ConverterScreenState extends State<ConverterScreen> {
                         padding: const EdgeInsets.symmetric(vertical: 4),
                         child: Row(
                           children: [
-                            SizedBox(width: 130, child: Text(row.$1, style: context.tt.labelLarge?.copyWith(fontWeight: FontWeight.w800, color: Tk.mint))),
+                            SizedBox(width: 130, child: Text(row.$1, style: context.tt.labelLarge?.copyWith(fontWeight: FontWeight.w800, color: Tk.accent))),
                             Expanded(child: Text(row.$2, style: context.tt.bodySmall)),
                           ],
                         ),

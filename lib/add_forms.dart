@@ -81,7 +81,6 @@ class FormSheetFrame extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final mq = MediaQuery.of(context);
     final inset = mq.viewInsets.bottom;
     final sheetH = (mq.size.height - mq.padding.top - inset) * 0.96;
@@ -96,12 +95,8 @@ class FormSheetFrame extends StatelessWidget {
           height: sheetH,
           decoration: BoxDecoration(
             borderRadius: const BorderRadius.vertical(top: Radius.circular(34)),
-            gradient: isDark
-                ? const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF123428), Color(0xFF07140F)])
-                : null,
-            color: isDark ? null : Theme.of(context).colorScheme.surface,
-            border: Border(top: BorderSide(color: Tk.mint.withValues(alpha: 0.5), width: 1.3)),
-            boxShadow: [BoxShadow(color: Tk.mint.withValues(alpha: 0.16), blurRadius: 40, spreadRadius: -6)],
+            color: Theme.of(context).colorScheme.surface,
+            border: Border(top: BorderSide(color: sem.softBorder, width: 1)),
           ),
           child: Column(
             children: [
@@ -137,8 +132,8 @@ class FormSheetFrame extends StatelessWidget {
                   child: FilledButton.icon(
                     onPressed: onSave,
                     style: FilledButton.styleFrom(
-                      backgroundColor: Tk.mint,
-                      foregroundColor: const Color(0xFF03211A),
+                      backgroundColor: Tk.accent,
+                      foregroundColor: Colors.white,
                       minimumSize: const Size(64, 58),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
                       textStyle: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
@@ -201,7 +196,7 @@ class GField extends StatelessWidget {
         decoration: InputDecoration(
           labelText: label,
           hintText: hint,
-          prefixIcon: icon == null ? null : Icon(icon, color: Tk.mint, size: 20),
+          prefixIcon: icon == null ? null : Icon(icon, color: Tk.accent, size: 20),
           suffixIcon: suffix,
         ),
       ),
@@ -238,19 +233,18 @@ class ChoiceWrap<T> extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(18),
-                    color: sel ? Tk.mint : Tk.mint.withValues(alpha: 0.07),
-                    border: Border.all(color: sel ? Tk.mint : sem.softBorder),
-                    boxShadow: sel ? [BoxShadow(color: Tk.mint.withValues(alpha: 0.35), blurRadius: 12, spreadRadius: -3)] : null,
+                    color: sel ? Tk.accent : Tk.accent.withValues(alpha: 0.07),
+                    border: Border.all(color: sel ? Tk.accent : sem.softBorder),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      if (it.icon != null) ...[Icon(it.icon, size: 17, color: sel ? const Color(0xFF03211A) : Tk.mint), const SizedBox(width: 6)],
+                      if (it.icon != null) ...[Icon(it.icon, size: 17, color: sel ? Colors.white : Tk.accent), const SizedBox(width: 6)],
                       Text(
                         it.label,
                         style: tt.labelLarge?.copyWith(
                           fontWeight: FontWeight.w700,
-                          color: sel ? const Color(0xFF03211A) : Theme.of(context).colorScheme.onSurface,
+                          color: sel ? Colors.white : Theme.of(context).colorScheme.onSurface,
                         ),
                       ),
                     ],
@@ -320,15 +314,15 @@ class _RoundBtn extends StatelessWidget {
   final bool filled;
   @override
   Widget build(BuildContext context) => Material(
-        color: filled ? Tk.mint : Tk.mint.withValues(alpha: 0.10),
-        shape: CircleBorder(side: BorderSide(color: Tk.mint.withValues(alpha: filled ? 0 : 0.4))),
+        color: filled ? Tk.accent : Tk.accent.withValues(alpha: 0.10),
+        shape: CircleBorder(side: BorderSide(color: Tk.accent.withValues(alpha: filled ? 0 : 0.4))),
         child: InkWell(
           customBorder: const CircleBorder(),
           onTap: () {
             HapticFeedback.selectionClick();
             onTap();
           },
-          child: SizedBox(width: 50, height: 50, child: Icon(icon, color: filled ? const Color(0xFF03211A) : Tk.mint)),
+          child: SizedBox(width: 50, height: 50, child: Icon(icon, color: filled ? Colors.white : Tk.accent)),
         ),
       );
 }
@@ -353,8 +347,8 @@ class AmountField extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 6),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(26),
-              color: Tk.mint.withValues(alpha: 0.07),
-              border: Border.all(color: Tk.mint.withValues(alpha: 0.4)),
+              color: Tk.accent.withValues(alpha: 0.07),
+              border: Border.all(color: Tk.accent.withValues(alpha: 0.4)),
             ),
             child: Column(
               children: [
@@ -363,7 +357,7 @@ class AmountField extends StatelessWidget {
                   controller: controller,
                   textAlign: TextAlign.center,
                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                  style: Theme.of(context).textTheme.displaySmall?.copyWith(fontWeight: FontWeight.w800, color: Tk.mint),
+                  style: Theme.of(context).textTheme.displaySmall?.copyWith(fontWeight: FontWeight.w800, color: Tk.accent),
                   validator: (v) => Money.tryParse(v ?? '') == null ? l10n.invalidNumber : null,
                   decoration: InputDecoration(
                     filled: false,
@@ -1215,7 +1209,7 @@ class _StoreFormState extends State<StoreForm> {
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(20),
-            color: Tk.mint.withValues(alpha: 0.06),
+            color: Tk.accent.withValues(alpha: 0.06),
             border: Border.all(color: sem.softBorder),
           ),
           child: SwitchListTile(
@@ -1584,7 +1578,7 @@ class _RecipeFormState extends State<RecipeForm> {
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(22),
-              color: Tk.mint.withValues(alpha: 0.05),
+              color: Tk.accent.withValues(alpha: 0.05),
               border: Border.all(color: sem.softBorder),
             ),
             child: Column(
@@ -1637,12 +1631,12 @@ class _RecipeFormState extends State<RecipeForm> {
                                 padding: const EdgeInsets.symmetric(horizontal: 12),
                                 decoration: BoxDecoration(
                                   borderRadius: BorderRadius.circular(16),
-                                  color: sel ? Tk.mint : Tk.mint.withValues(alpha: 0.07),
-                                  border: Border.all(color: sel ? Tk.mint : sem.softBorder),
+                                  color: sel ? Tk.accent : Tk.accent.withValues(alpha: 0.07),
+                                  border: Border.all(color: sel ? Tk.accent : sem.softBorder),
                                 ),
                                 child: Text(
                                   localizedUnit(u, l10n),
-                                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5, color: sel ? const Color(0xFF03211A) : null),
+                                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5, color: sel ? Colors.white : null),
                                 ),
                               ),
                             );
@@ -1675,8 +1669,8 @@ class _RecipeFormState extends State<RecipeForm> {
                   height: 34,
                   margin: const EdgeInsets.only(top: 10, left: 2, right: 2),
                   alignment: Alignment.center,
-                  decoration: const BoxDecoration(shape: BoxShape.circle, color: Tk.mint),
-                  child: Text('${i + 1}', style: const TextStyle(color: Color(0xFF03211A), fontWeight: FontWeight.w800)),
+                  decoration: const BoxDecoration(shape: BoxShape.circle, color: Tk.accent),
+                  child: Text('${i + 1}', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800)),
                 ),
                 const SizedBox(width: 8),
                 Expanded(
@@ -1752,16 +1746,15 @@ class _NameFormState extends State<NameForm> {
                 height: 96,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  gradient: const LinearGradient(colors: [Tk.mint, Tk.teal], begin: Alignment.topLeft, end: Alignment.bottomRight),
-                  boxShadow: [BoxShadow(color: Tk.mint.withValues(alpha: 0.4), blurRadius: 26, spreadRadius: -2)],
+                  color: Tk.accent,
                 ),
                 padding: const EdgeInsets.all(3),
                 child: Container(
-                  decoration: const BoxDecoration(shape: BoxShape.circle, color: Tk.glassFill),
+                  decoration: BoxDecoration(shape: BoxShape.circle, color: Theme.of(context).colorScheme.surface),
                   alignment: Alignment.center,
                   child: Text(
                     t.isEmpty ? '؟' : t.characters.first.toUpperCase(),
-                    style: Theme.of(context).textTheme.displaySmall?.copyWith(color: Tk.mint, fontWeight: FontWeight.w800),
+                    style: Theme.of(context).textTheme.displaySmall?.copyWith(color: Tk.accent, fontWeight: FontWeight.w800),
                   ),
                 ),
               );

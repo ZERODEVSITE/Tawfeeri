@@ -63,7 +63,7 @@ class BudgetScreen extends ConsumerWidget {
               final ratio = (active != null && active.amount.minor > 0)
                   ? (sum.spentInPeriod.minor / active.amount.minor).clamp(0.0, 1.0)
                   : 0.0;
-              final barColor = sum.isExceeded ? context.sem.danger : (sum.isNearLimit ? context.sem.warning : Tk.mint);
+              final barColor = sum.isExceeded ? context.sem.danger : (sum.isNearLimit ? context.sem.warning : Tk.accent);
               return Reveal(
                 child: GlassCard(
                   glow: true,
@@ -162,14 +162,10 @@ class BudgetScreen extends ConsumerWidget {
                           barRods: [
                             BarChartRodData(
                               toY: points[i].total.major.toDouble(),
-                              gradient: LinearGradient(
-                                begin: Alignment.bottomCenter,
-                                end: Alignment.topCenter,
-                                colors: [Tk.teal.withValues(alpha: 0.75), Tk.mint],
-                              ),
+                              color: Tk.accent,
                               width: 16,
                               borderRadius: BorderRadius.circular(8),
-                              backDrawRodData: BackgroundBarChartRodData(show: true, toY: maxY, color: Colors.white.withValues(alpha: 0.05)),
+                              backDrawRodData: BackgroundBarChartRodData(show: true, toY: maxY, color: context.sem.softBorder),
                             ),
                           ],
                         ),
@@ -337,10 +333,10 @@ class StoresScreen extends ConsumerWidget {
                 delayMs: (idx.clamp(0, 8)) * 40,
                 child: GlassTile(
                   onTap: () => _open(context, ref, existing: s),
-                  leading: IconOrb(icon: LucideIcons.store, size: 48, color: s.isFavorite ? context.sem.gold : Tk.mint),
+                  leading: IconOrb(icon: LucideIcons.store, size: 48, color: s.isFavorite ? context.sem.gold : Tk.accent),
                   title: s.name,
                   subtitle: '${_typeLabel(s.type, l10n)}${s.area != null ? ' • ${s.area}' : ''}',
-                  extra: s.delivers ? StatusTag(label: l10n.delivers, color: Tk.mint) : null,
+                  extra: s.delivers ? StatusTag(label: l10n.delivers, color: Tk.accent) : null,
                   trailing: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -616,7 +612,7 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
                           padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
                           child: Text(
                             p.defaultPrice != null ? formatMoney(p.defaultPrice!, context) : '-',
-                            style: context.tt.titleSmall?.copyWith(fontWeight: FontWeight.w800, color: Tk.mint),
+                            style: context.tt.titleSmall?.copyWith(fontWeight: FontWeight.w800, color: Tk.accent),
                           ),
                         ),
                       ),
@@ -654,7 +650,7 @@ class _ProductGroupHeader extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(4, 14, 4, 8),
       child: Row(
         children: [
-          Icon(icon, size: 20, color: Tk.mint),
+          Icon(icon, size: 20, color: Tk.accent),
           const SizedBox(width: 8),
           Expanded(
             child: Text(title, style: context.tt.titleMedium?.copyWith(fontWeight: FontWeight.w800)),

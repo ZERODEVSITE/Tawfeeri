@@ -4,42 +4,14 @@ import 'package:tawfeeri/tokens.dart';
 /// Visual building blocks for the glass-dark TAWFEERI design.
 /// Design only: no data or business logic lives here.
 
-/// Deep green backdrop with soft mint glows (dark) or a plain surface (light).
+/// Flat page background: solid dark or solid light, nothing else.
 class AppBackdrop extends StatelessWidget {
   const AppBackdrop({super.key, required this.child});
   final Widget child;
 
   @override
-  Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    if (!isDark) return ColoredBox(color: Theme.of(context).scaffoldBackgroundColor, child: child);
-    return Stack(
-      children: [
-        const Positioned.fill(
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [Color(0xFF0A2A21), Tk.bgDark, Tk.bgDeep],
-              ),
-            ),
-          ),
-        ),
-        Positioned(
-          top: -140,
-          right: -120,
-          child: _Glow(size: 380, color: Tk.mint.withValues(alpha: 0.13)),
-        ),
-        Positioned(
-          bottom: 120,
-          left: -160,
-          child: _Glow(size: 380, color: Tk.teal.withValues(alpha: 0.10)),
-        ),
-        Positioned.fill(child: child),
-      ],
-    );
-  }
+  Widget build(BuildContext context) =>
+      ColoredBox(color: Theme.of(context).scaffoldBackgroundColor, child: child);
 }
 
 /// Same backdrop but always dark (splash screen).
@@ -48,28 +20,11 @@ class AppBackdropAlways extends StatelessWidget {
   final Widget child;
   @override
   Widget build(BuildContext context) =>
-      Theme(data: Theme.of(context).copyWith(brightness: Brightness.dark), child: AppBackdrop(child: child));
+      Theme(data: Theme.of(context).copyWith(brightness: Brightness.dark), child: ColoredBox(color: Tk.bgDark, child: child));
 }
 
-class _Glow extends StatelessWidget {
-  const _Glow({required this.size, required this.color});
-  final double size;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) => IgnorePointer(
-        child: Container(
-          width: size,
-          height: size,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            gradient: RadialGradient(colors: [color, color.withValues(alpha: 0)]),
-          ),
-        ),
-      );
-}
-
-/// Frosted glass card. [glow] gives the hero treatment (mint edge + halo).
+/// Flat card: solid surface + 1px border. [glow] only strengthens the border
+/// with the accent color (no halo, no gradient).
 class GlassCard extends StatelessWidget {
   const GlassCard({
     super.key,
@@ -77,7 +32,7 @@ class GlassCard extends StatelessWidget {
     this.onTap,
     this.glow = false,
     this.padding = const EdgeInsets.all(Tk.s20),
-    this.radius = 28,
+    this.radius = 24,
   });
   final Widget child;
   final VoidCallback? onTap;
@@ -87,39 +42,19 @@ class GlassCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final cs = Theme.of(context).colorScheme;
+    final sem = Theme.of(context).extension<SemanticColors>()!;
     final br = BorderRadius.circular(radius);
-    final edge = glow ? Tk.mint.withValues(alpha: 0.55) : (isDark ? Tk.glassEdge.withValues(alpha: 0.75) : const Color(0xFFE3E7DF));
-
-    return Container(
-      decoration: BoxDecoration(
+    return Material(
+      color: cs.surface,
+      shape: RoundedRectangleBorder(
         borderRadius: br,
-        gradient: isDark
-            ? LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  glow ? const Color(0xFF14463A) : const Color(0xFF123227),
-                  glow ? const Color(0xFF0B2A22) : const Color(0xFF0A1D16),
-                ],
-              )
-            : null,
-        color: isDark ? null : cs.surface,
-        border: Border.all(color: edge, width: glow ? 1.3 : 1),
-        boxShadow: [
-          if (glow && isDark) BoxShadow(color: Tk.mint.withValues(alpha: 0.22), blurRadius: 30, spreadRadius: -4),
-          BoxShadow(color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.05), blurRadius: 18, offset: const Offset(0, 8)),
-        ],
+        side: BorderSide(color: glow ? Tk.accent : sem.softBorder, width: glow ? 1.4 : 1),
       ),
-      child: Material(
-        color: Colors.transparent,
-        borderRadius: br,
-        child: InkWell(
-          borderRadius: br,
-          onTap: onTap,
-          child: Padding(padding: padding, child: child),
-        ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(padding: padding, child: child),
       ),
     );
   }
@@ -139,7 +74,7 @@ class CardEyebrow extends StatelessWidget {
       );
 }
 
-/// Glowing mint progress bar with a hatched "remaining" tail.
+/// Flat progress bar: neutral track + one solid fill color.
 class GlowBar extends StatelessWidget {
   const GlowBar({super.key, required this.value, this.color, this.height = 14});
   final double value; // 0..1 filled
@@ -148,32 +83,23 @@ class GlowBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = color ?? Tk.mint;
+    final c = color ?? Tk.accent;
     final v = value.clamp(0.0, 1.0);
-    final onSurface = Theme.of(context).colorScheme.onSurface;
-    return Container(
-      height: height,
-      decoration: BoxDecoration(
-        color: onSurface.withValues(alpha: 0.07),
-        borderRadius: BorderRadius.circular(height),
-        border: Border.all(color: onSurface.withValues(alpha: 0.08)),
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(height),
+    final sem = Theme.of(context).extension<SemanticColors>()!;
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(height),
+      child: SizedBox(
+        height: height,
         child: Stack(
           children: [
-            Positioned.fill(child: CustomPaint(painter: _HatchPainter(onSurface.withValues(alpha: 0.10)))),
+            Positioned.fill(child: ColoredBox(color: sem.softBorder)),
             Align(
               alignment: AlignmentDirectional.centerStart,
               child: FractionallySizedBox(
                 widthFactor: v,
                 heightFactor: 1,
                 child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(height),
-                    gradient: LinearGradient(colors: [Tk.teal, c]),
-                    boxShadow: [BoxShadow(color: c.withValues(alpha: 0.6), blurRadius: 10)],
-                  ),
+                  decoration: BoxDecoration(color: c, borderRadius: BorderRadius.circular(height)),
                 ),
               ),
             ),
@@ -184,24 +110,7 @@ class GlowBar extends StatelessWidget {
   }
 }
 
-class _HatchPainter extends CustomPainter {
-  _HatchPainter(this.color);
-  final Color color;
-  @override
-  void paint(Canvas canvas, Size size) {
-    final p = Paint()
-      ..color = color
-      ..strokeWidth = 2;
-    for (double x = -size.height; x < size.width; x += 7) {
-      canvas.drawLine(Offset(x, size.height), Offset(x + size.height, 0), p);
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _HatchPainter old) => old.color != color;
-}
-
-/// Rounded icon tile with a soft mint glow, used for feature icons.
+/// Rounded icon tile: solid tint of the color, no border, no glow.
 class IconOrb extends StatelessWidget {
   const IconOrb({super.key, required this.icon, this.size = 48, this.color});
   final IconData icon;
@@ -209,22 +118,20 @@ class IconOrb extends StatelessWidget {
   final Color? color;
   @override
   Widget build(BuildContext context) {
-    final c = color ?? Tk.mint;
+    final c = color ?? Tk.accent;
     return Container(
       width: size,
       height: size,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(size * 0.36),
+        borderRadius: BorderRadius.circular(size * 0.34),
         color: c.withValues(alpha: 0.14),
-        border: Border.all(color: c.withValues(alpha: 0.35)),
-        boxShadow: [BoxShadow(color: c.withValues(alpha: 0.25), blurRadius: 16, spreadRadius: -4)],
       ),
       child: Icon(icon, size: size * 0.5, color: c),
     );
   }
 }
 
-/// Pill-shaped chip used for actions and tags.
+/// Pill-shaped chip used for actions and tags (solid accent when [filled]).
 class GlassPill extends StatelessWidget {
   const GlassPill({super.key, required this.label, this.icon, this.onTap, this.filled = false});
   final String label;
@@ -234,24 +141,20 @@ class GlassPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tt = Theme.of(context).textTheme;
-    final fg = filled ? const Color(0xFF03211A) : Tk.mint;
+    final fg = filled ? Colors.white : Tk.accent;
     return Material(
-      color: filled ? Tk.mint : Tk.mint.withValues(alpha: 0.10),
+      color: filled ? Tk.accent : Tk.accent.withValues(alpha: 0.12),
       borderRadius: BorderRadius.circular(40),
       child: InkWell(
         borderRadius: BorderRadius.circular(40),
         onTap: onTap,
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(40),
-            border: Border.all(color: Tk.mint.withValues(alpha: filled ? 0 : 0.35)),
-          ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               if (icon != null) ...[Icon(icon, size: 16, color: fg), const SizedBox(width: 6)],
-              Text(label, style: tt.labelLarge?.copyWith(color: fg, fontWeight: FontWeight.w700)),
+              Flexible(child: Text(label, overflow: TextOverflow.ellipsis, style: tt.labelLarge?.copyWith(color: fg, fontWeight: FontWeight.w700))),
             ],
           ),
         ),
@@ -292,6 +195,7 @@ class DS {
   String get chipFamily => ar ? 'تناسب أسرتك' : 'Family-sized';
   String get weekEyebrow => ar ? 'آخر ٧ أيام' : 'Last 7 days';
   String get weekTitle => ar ? 'حركة المصروفات' : 'Spending trend';
+  String get planTitle => ar ? 'التخطيط والوجبات' : 'Planning & meals';
   String get shortcuts => ar ? 'اختصارات سريعة' : 'Quick shortcuts';
 
   // Onboarding
@@ -410,14 +314,7 @@ class _RevealState extends State<Reveal> with SingleTickerProviderStateMixin {
       );
 }
 
-class _SlideGradient extends GradientTransform {
-  const _SlideGradient(this.p);
-  final double p;
-  @override
-  Matrix4? transform(Rect bounds, {TextDirection? textDirection}) => Matrix4.translationValues(bounds.width * p, 0, 0);
-}
-
-/// Wraps skeleton boxes and sweeps a light band across them.
+/// Wraps skeleton boxes and gently pulses their opacity (flat, no gradient).
 class Shimmer extends StatefulWidget {
   const Shimmer({super.key, required this.child});
   final Widget child;
@@ -426,7 +323,7 @@ class Shimmer extends StatefulWidget {
 }
 
 class _ShimmerState extends State<Shimmer> with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 1500))..repeat();
+  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 1100))..repeat(reverse: true);
 
   @override
   void dispose() {
@@ -435,25 +332,10 @@ class _ShimmerState extends State<Shimmer> with SingleTickerProviderStateMixin {
   }
 
   @override
-  Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final hi = isDark ? Tk.mint.withValues(alpha: 0.20) : Colors.white.withValues(alpha: 0.85);
-    return AnimatedBuilder(
-      animation: _c,
-      child: widget.child,
-      builder: (context, child) => ShaderMask(
-        blendMode: BlendMode.srcATop,
-        shaderCallback: (rect) => LinearGradient(
-          begin: Alignment.centerLeft,
-          end: Alignment.centerRight,
-          colors: [hi.withValues(alpha: 0), hi, hi.withValues(alpha: 0)],
-          stops: const [0.30, 0.50, 0.70],
-          transform: _SlideGradient(_c.value * 2 - 1),
-        ).createShader(rect),
-        child: child,
-      ),
-    );
-  }
+  Widget build(BuildContext context) => FadeTransition(
+        opacity: Tween<double>(begin: 0.45, end: 1).animate(CurvedAnimation(parent: _c, curve: Curves.easeInOut)),
+        child: widget.child,
+      );
 }
 
 class SkeletonBox extends StatelessWidget {
@@ -556,7 +438,7 @@ class SkeletonBlock extends StatelessWidget {
   }
 }
 
-/// Standard page with the glass backdrop and a custom top bar.
+/// Standard page with the flat backdrop and a custom top bar.
 class GlassPage extends StatelessWidget {
   const GlassPage({
     super.key,
@@ -580,7 +462,7 @@ class GlassPage extends StatelessWidget {
     final sem = Theme.of(context).extension<SemanticColors>()!;
     final canBack = Navigator.of(context).canPop();
     return Scaffold(
-      backgroundColor: Colors.transparent,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       floatingActionButton: fab,
       body: AppBackdrop(
         child: SafeArea(
@@ -627,7 +509,7 @@ class _BarButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final sem = Theme.of(context).extension<SemanticColors>()!;
     return Material(
-      color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.06),
+      color: Theme.of(context).colorScheme.surface,
       shape: CircleBorder(side: BorderSide(color: sem.softBorder)),
       child: InkWell(
         customBorder: const CircleBorder(),
@@ -651,7 +533,7 @@ class BarAction extends StatelessWidget {
     return Tooltip(
       message: tooltip ?? '',
       child: Material(
-        color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.06),
+        color: Theme.of(context).colorScheme.surface,
         shape: CircleBorder(side: BorderSide(color: sem.softBorder)),
         child: InkWell(
           customBorder: const CircleBorder(),
@@ -663,7 +545,7 @@ class BarAction extends StatelessWidget {
   }
 }
 
-/// Big glowing "add" button used on every list screen.
+/// Flat "add" button used on every list screen.
 class GlowFab extends StatelessWidget {
   const GlowFab({super.key, required this.label, required this.onPressed, this.icon = Icons.add_rounded});
   final String label;
@@ -671,23 +553,17 @@ class GlowFab extends StatelessWidget {
   final IconData icon;
   @override
   Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(22),
-        boxShadow: [BoxShadow(color: Tk.mint.withValues(alpha: 0.45), blurRadius: 26, spreadRadius: -4, offset: const Offset(0, 8))],
-      ),
-      child: FloatingActionButton.extended(
-        onPressed: onPressed,
-        elevation: 0,
-        focusElevation: 0,
-        hoverElevation: 0,
-        highlightElevation: 0,
-        backgroundColor: Tk.mint,
-        foregroundColor: const Color(0xFF03211A),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
-        icon: Icon(icon, size: 26),
-        label: Text(label, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
-      ),
+    return FloatingActionButton.extended(
+      onPressed: onPressed,
+      elevation: 0,
+      focusElevation: 0,
+      hoverElevation: 0,
+      highlightElevation: 0,
+      backgroundColor: Tk.accent,
+      foregroundColor: Colors.white,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      icon: Icon(icon, size: 24),
+      label: Text(label, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
     );
   }
 }
@@ -775,7 +651,6 @@ class StatusTag extends StatelessWidget {
         decoration: BoxDecoration(
           color: color.withValues(alpha: 0.14),
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: color.withValues(alpha: 0.4)),
         ),
         child: Text(label, style: Theme.of(context).textTheme.labelSmall?.copyWith(color: color, fontWeight: FontWeight.w800)),
       );
@@ -795,7 +670,7 @@ class GlassSegments<T> extends StatelessWidget {
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(22),
-        color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.05),
+        color: Theme.of(context).colorScheme.surface,
         border: Border.all(color: sem.softBorder),
       ),
       child: Row(
@@ -811,8 +686,7 @@ class GlassSegments<T> extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(vertical: 11),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(18),
-                  color: sel ? Tk.mint : Colors.transparent,
-                  boxShadow: sel ? [BoxShadow(color: Tk.mint.withValues(alpha: 0.35), blurRadius: 14, spreadRadius: -3)] : null,
+                  color: sel ? Tk.accent : Colors.transparent,
                 ),
                 alignment: Alignment.center,
                 child: Text(
@@ -821,7 +695,7 @@ class GlassSegments<T> extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: tt.labelLarge?.copyWith(
                     fontWeight: FontWeight.w800,
-                    color: sel ? const Color(0xFF03211A) : sem.mutedText,
+                    color: sel ? Colors.white : sem.mutedText,
                   ),
                 ),
               ),
@@ -844,7 +718,7 @@ class GlassSearch extends StatelessWidget {
       onChanged: onChanged,
       decoration: InputDecoration(
         hintText: hint,
-        prefixIcon: const Icon(Icons.search_rounded, color: Tk.mint),
+        prefixIcon: const Icon(Icons.search_rounded, color: Tk.accent),
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       ),
     );
@@ -871,13 +745,8 @@ class GlassEmpty extends StatelessWidget {
             Container(
               width: 96,
               height: 96,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: RadialGradient(colors: [Tk.mint.withValues(alpha: 0.24), Tk.mint.withValues(alpha: 0.04)]),
-                border: Border.all(color: Tk.mint.withValues(alpha: 0.4)),
-                boxShadow: [BoxShadow(color: Tk.mint.withValues(alpha: 0.2), blurRadius: 30, spreadRadius: -4)],
-              ),
-              child: Icon(icon, size: 42, color: Tk.mint),
+              decoration: BoxDecoration(shape: BoxShape.circle, color: Tk.accent.withValues(alpha: 0.12)),
+              child: Icon(icon, size: 42, color: Tk.accent),
             ),
             const SizedBox(height: Tk.s20),
             Text(message, textAlign: TextAlign.center, style: tt.bodyLarge?.copyWith(color: sem.mutedText, height: 1.5)),
@@ -903,7 +772,7 @@ class GlassSection extends StatelessWidget {
         child: Text(
           title,
           style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                color: Tk.mint,
+                color: Tk.accent,
                 fontWeight: FontWeight.w800,
                 letterSpacing: 0.3,
               ),

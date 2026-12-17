@@ -87,7 +87,7 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
               final expired = item.isExpired();
               final expiring = item.isExpiringSoon();
               final low = item.isLowStock;
-              final tagColor = expired ? context.sem.danger : (expiring || low ? context.sem.warning : Tk.mint);
+              final tagColor = expired ? context.sem.danger : (expiring || low ? context.sem.warning : Tk.accent);
               final th = item.lowThreshold;
               return Reveal(
                 delayMs: (idx.clamp(0, 8)) * 40,
@@ -124,7 +124,7 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
                           ),
                           MiniAction(
                             icon: LucideIcons.plusCircle,
-                            color: Tk.mint,
+                            color: Tk.accent,
                             onTap: () async {
                               if (item.id == null) return;
                               await ref.read(inventoryRepoProvider).adjustQuantity(item.id!, 1);

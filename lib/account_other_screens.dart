@@ -70,15 +70,14 @@ class SettingsScreen extends ConsumerWidget {
             padding: const EdgeInsets.symmetric(vertical: 16),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(22),
-              color: sel ? Tk.mint.withValues(alpha: 0.16) : Colors.transparent,
-              border: Border.all(color: sel ? Tk.mint : context.sem.softBorder, width: sel ? 1.6 : 1),
-              boxShadow: sel ? [BoxShadow(color: Tk.mint.withValues(alpha: 0.3), blurRadius: 16, spreadRadius: -4)] : null,
+              color: sel ? Tk.accent.withValues(alpha: 0.16) : Colors.transparent,
+              border: Border.all(color: sel ? Tk.accent : context.sem.softBorder, width: sel ? 1.6 : 1),
             ),
             child: Column(
               children: [
-                Icon(icon, size: 26, color: sel ? Tk.mint : context.sem.mutedText),
+                Icon(icon, size: 26, color: sel ? Tk.accent : context.sem.mutedText),
                 const SizedBox(height: 8),
-                Text(label, style: context.tt.labelMedium?.copyWith(fontWeight: FontWeight.w800, color: sel ? Tk.mint : null)),
+                Text(label, style: context.tt.labelMedium?.copyWith(fontWeight: FontWeight.w800, color: sel ? Tk.accent : null)),
               ],
             ),
           ),
@@ -359,7 +358,7 @@ class HouseholdScreen extends ConsumerWidget {
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
                           CardEyebrow(l10n.portionFactor),
-                          Text(fmtNum(portions), style: context.tt.titleLarge?.copyWith(fontWeight: FontWeight.w800, color: Tk.mint)),
+                          Text(fmtNum(portions), style: context.tt.titleLarge?.copyWith(fontWeight: FontWeight.w800, color: Tk.accent)),
                         ],
                       ),
                     ],
@@ -384,11 +383,10 @@ class HouseholdScreen extends ConsumerWidget {
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        gradient: const LinearGradient(colors: [Tk.mint, Tk.teal]),
-                        boxShadow: [BoxShadow(color: Tk.mint.withValues(alpha: 0.3), blurRadius: 12, spreadRadius: -2)],
+                        color: Tk.accent,
                       ),
                       child: Text(m.name.isNotEmpty ? m.name.characters.first.toUpperCase() : '?',
-                          style: const TextStyle(color: Color(0xFF03211A), fontWeight: FontWeight.w800, fontSize: 18)),
+                          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 18)),
                     ),
                     title: m.name,
                     subtitle: '$age • ${l10n.portionFactor}: ${fmtNum(m.portionFactor)}',
@@ -472,7 +470,7 @@ class NotificationsScreen extends ConsumerWidget {
                     .map((n) => Padding(
                           padding: const EdgeInsets.only(bottom: 10),
                           child: GlassTile(
-                            leading: IconOrb(icon: LucideIcons.bell, size: 44, color: n.isRead ? context.sem.mutedText : Tk.mint),
+                            leading: IconOrb(icon: LucideIcons.bell, size: 44, color: n.isRead ? context.sem.mutedText : Tk.accent),
                             title: n.title,
                             subtitle: n.body,
                           ),
@@ -680,16 +678,15 @@ class AboutScreen extends StatelessWidget {
                   Container(
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      boxShadow: [BoxShadow(color: Tk.mint.withValues(alpha: 0.28), blurRadius: 44, spreadRadius: 2)],
                     ),
                     child: Image.asset('assets/logo_mark_gold.png', width: 120, fit: BoxFit.contain),
                   ),
                   const SizedBox(height: 16),
                   Text(l10n.appTitle, style: context.tt.headlineMedium?.copyWith(fontWeight: FontWeight.w800)),
                   const SizedBox(height: 4),
-                  Text(l10n.appTagline, style: context.tt.bodyMedium?.copyWith(color: Tk.gold)),
+                  Text(l10n.appTagline, style: context.tt.bodyMedium?.copyWith(color: Tk.accent)),
                   const SizedBox(height: 12),
-                  StatusTag(label: l10n.offlineBadge, color: Tk.mint),
+                  StatusTag(label: l10n.offlineBadge, color: Tk.accent),
                 ],
               ),
             ),

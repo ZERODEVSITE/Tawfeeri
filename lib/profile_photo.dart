@@ -40,10 +40,10 @@ class ProfileAvatar extends StatelessWidget {
     if (initial != null && initial!.isNotEmpty) {
       return Text(
         initial!,
-        style: TextStyle(color: Tk.mint, fontWeight: FontWeight.w800, fontSize: size * 0.4),
+        style: TextStyle(color: Tk.accent, fontWeight: FontWeight.w800, fontSize: size * 0.4),
       );
     }
-    return fallback ?? Icon(LucideIcons.user, size: size * 0.45, color: Tk.mint);
+    return fallback ?? Icon(LucideIcons.user, size: size * 0.45, color: Tk.accent);
   }
 
   @override
@@ -71,11 +71,10 @@ class ProfileAvatar extends StatelessWidget {
       padding: EdgeInsets.all(ring),
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        gradient: const LinearGradient(colors: [Tk.mint, Tk.teal], begin: Alignment.topLeft, end: Alignment.bottomRight),
-        boxShadow: [BoxShadow(color: Tk.mint.withValues(alpha: 0.4), blurRadius: size * 0.3, spreadRadius: -2)],
+        color: Tk.accent,
       ),
       child: Container(
-        decoration: const BoxDecoration(shape: BoxShape.circle, color: Tk.glassFill),
+        decoration: BoxDecoration(shape: BoxShape.circle, color: Theme.of(context).colorScheme.surface),
         alignment: Alignment.center,
         child: content,
       ),
@@ -95,10 +94,10 @@ class ProfileAvatar extends StatelessWidget {
               height: badgeSize,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: Tk.mint,
-                border: Border.all(color: Tk.bgDeep, width: 2),
+                color: Tk.accent,
+                border: Border.all(color: Theme.of(context).scaffoldBackgroundColor, width: 2),
               ),
-              child: Icon(Icons.photo_camera_rounded, size: badgeSize * 0.55, color: const Color(0xFF03211A)),
+              child: Icon(Icons.photo_camera_rounded, size: badgeSize * 0.55, color: Colors.white),
             ),
           ),
       ],

@@ -1,28 +1,35 @@
 import 'package:flutter/material.dart';
 
-/// Design tokens for TAWFEERI. Colors follow the master spec
-/// (Forest Green / Fresh Green / Warm Gold) and the provided logo.
+/// Design tokens for TAWFEERI: flat, solid colors, one accent, no gradients.
 class Tk {
   Tk._();
-  static const forest = Color(0xFF0B5D3B);
-  static const forestDeep = Color(0xFF063B2B); // logo background
-  static const fresh = Color(0xFF2FA866);
-  static const gold = Color(0xFFD6B062); // logo gold
-  static const bgLight = Color(0xFFF7F8F5);
-  static const bgDark = Color(0xFF07140F);
+  // One solid accent for the whole app (same value in light and dark).
+  static const accent = Color(0xFF12874F);
+  static const forest = accent;
+  static const forestDeep = Color(0xFF0B0F0D); // logo background
+  static const fresh = accent;
+  static const gold = Color(0xFFB8913F); // logo gold (logo only)
+  static const bgLight = Color(0xFFF3F5F4);
+  static const bgDark = Color(0xFF0B0F0D);
   static const surfaceLight = Color(0xFFFFFFFF);
-  static const surfaceDark = Color(0xFF0F211A);
+  static const surfaceDark = Color(0xFF141A17);
+  static const borderLight = Color(0xFFE1E6E3);
+  static const borderDark = Color(0xFF242C28);
+  static const textLight = Color(0xFF121815);
+  static const textDark = Color(0xFFEEF3F0);
+  static const mutedLight = Color(0xFF5B6862);
+  static const mutedDark = Color(0xFF9BA7A1);
 
-  // Glass-dark dashboard palette (mint / teal glow).
-  static const mint = Color(0xFF2EE6B6);
-  static const mintSoft = Color(0xFF1FB892);
-  static const teal = Color(0xFF14B8C4);
-  static const bgDeep = Color(0xFF020B08);
-  static const bgGlow = Color(0xFF0C3A2D);
-  static const glassFill = Color(0xFF10261E);
-  static const glassEdge = Color(0xFF1F5C4A);
+  // Legacy names kept so every screen keeps compiling; all are flat now.
+  static const mint = accent;
+  static const mintSoft = accent;
+  static const teal = accent;
+  static const bgDeep = bgDark;
+  static const bgGlow = surfaceDark;
+  static const glassFill = surfaceDark;
+  static const glassEdge = borderDark;
   static const success = Color(0xFF2E9E5B);
-  static const warning = Color(0xFFE0A21B);
+  static const warning = Color(0xFFD99A12);
   static const error = Color(0xFFD8473F);
   static const info = Color(0xFF2F7BC4);
 
@@ -46,11 +53,11 @@ class SemanticColors extends ThemeExtension<SemanticColors> {
 
   static const light = SemanticColors(
     success: Tk.success, warning: Tk.warning, danger: Tk.error, info: Tk.info,
-    gold: Color(0xFFB8913F), softBorder: Color(0xFFE3E7DF), mutedText: Color(0xFF68736B),
+    gold: Color(0xFFB8913F), softBorder: Tk.borderLight, mutedText: Tk.mutedLight,
   );
   static const dark = SemanticColors(
     success: Color(0xFF58C98A), warning: Color(0xFFF0BE4A), danger: Color(0xFFF07A72),
-    info: Color(0xFF6FA8E0), gold: Tk.gold, softBorder: Color(0xFF2A3731), mutedText: Color(0xFF9DAAA2),
+    info: Color(0xFF6FA8E0), gold: Color(0xFFD6B062), softBorder: Tk.borderDark, mutedText: Tk.mutedDark,
   );
 
   @override
