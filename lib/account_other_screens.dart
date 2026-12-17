@@ -19,7 +19,8 @@ import 'package:tawfeeri/tokens.dart';
 import 'package:tawfeeri/tr.dart';
 
 // ═════════════════════════════════════════════════════════════════════════
-// Settings hub: profile, management, customization, notifications, data
+// Settings hub: profile, quick tools, customization, notifications,
+// Ramadan mode, management, kitchen guides, data, about
 // ═════════════════════════════════════════════════════════════════════════
 
 class SettingsScreen extends ConsumerWidget {
@@ -166,61 +167,6 @@ class SettingsScreen extends ConsumerWidget {
           ),
           const SizedBox(height: Tk.s16),
 
-          // ── Ramadan mode ──
-          GlassSection(tr(context, 'وضع رمضان', 'Ramadan mode')),
-          GlassCard(
-            radius: 26,
-            glow: settings.ramadanMode,
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-            child: Column(
-              children: [
-                SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
-                  secondary: const IconOrb(icon: Icons.nights_stay_rounded, size: 44),
-                  title: Text(tr(context, 'وضع رمضان', 'Ramadan mode'), style: const TextStyle(fontWeight: FontWeight.w800)),
-                  subtitle: Text(tr(context, 'خطة إفطار وسحور، وصفات رمضان وميزانية الشهر',
-                      'Iftar and suhoor plan, Ramadan recipes and monthly budget')),
-                  value: settings.ramadanMode,
-                  onChanged: (v) => notifier.setRamadanMode(v),
-                ),
-                Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: TextButton.icon(
-                    onPressed: () => context.push('/ramadan'),
-                    icon: const Icon(Icons.tune_rounded, size: 18),
-                    label: Text(tr(context, 'ميزانية رمضان والتفاصيل', 'Ramadan budget and details')),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: Tk.s16),
-
-          // ── Kitchen guides ──
-          GlassSection(tr(context, 'أدلة المطبخ', 'Kitchen guides')),
-          tile(Icons.timer_rounded, tr(context, 'أزمنة السلق والشوي', 'Boiling and grilling times'),
-              tr(context, 'بيض ولحوم ودجاج وأسماك وخضار وحبوب', 'Eggs, meat, poultry, fish, vegetables, grains'), '/reference/cooking'),
-          tile(Icons.kitchen_rounded, tr(context, 'جدول حفظ الطعام', 'Food storage guide'),
-              tr(context, 'كم يوما في الثلاجة والفريزر', 'How long in the fridge and freezer'), '/reference/storage'),
-          tile(Icons.restaurant_rounded, tr(context, 'السكاكين ودرجات الاستواء', 'Knives and doneness'),
-              tr(context, 'أنواع السكاكين والتقطيع ودرجات حرارة اللحوم', 'Knife types, cuts and meat temperatures'), '/reference/knives'),
-          tile(Icons.menu_book_rounded, tr(context, 'قاموس مصطلحات الطبخ', 'Cooking glossary'),
-              tr(context, 'معاني المصطلحات والتقنيات', 'Meaning of cooking terms and techniques'), '/reference/glossary'),
-          tile(Icons.calendar_month_rounded, tr(context, 'مواسم الخضار والفاكهة', 'Seasonal produce'),
-              tr(context, 'ماذا يُزرع ويُحصد في كل شهر', 'What is in season each month'), '/reference/seasons'),
-          tile(Icons.scale_rounded, tr(context, 'محوّل المقادير والحرارة', 'Measure and temperature converter'),
-              tr(context, 'كوب وملعقة إلى جرام، وسيليزيوس وفهرنهايت', 'Cups and spoons to grams, °C and °F'), '/converter'),
-          const SizedBox(height: Tk.s8),
-
-          // ── Management ──
-          GlassSection(ds.management),
-          tile(LucideIcons.users, l10n.householdTitle, ds.householdSub, '/household'),
-          tile(LucideIcons.wallet, l10n.budgetTitle, ds.budgetSub, '/budget'),
-          tile(LucideIcons.store, l10n.storesTitle, ds.storesSub, '/stores'),
-          tile(LucideIcons.tag, l10n.productsTitle, ds.productsSub, '/products'),
-          tile(LucideIcons.bookOpen, l10n.recipesTitle, ds.recipesSub, '/recipes'),
-          const SizedBox(height: Tk.s8),
-
           // ── Customization ──
           GlassSection(ds.customization),
           GlassCard(
@@ -287,6 +233,61 @@ class SettingsScreen extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: Tk.s16),
+
+          // ── Ramadan mode ──
+          GlassSection(tr(context, 'وضع رمضان', 'Ramadan mode')),
+          GlassCard(
+            radius: 26,
+            glow: settings.ramadanMode,
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+            child: Column(
+              children: [
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  secondary: const IconOrb(icon: Icons.nights_stay_rounded, size: 44),
+                  title: Text(tr(context, 'وضع رمضان', 'Ramadan mode'), style: const TextStyle(fontWeight: FontWeight.w800)),
+                  subtitle: Text(tr(context, 'خطة إفطار وسحور، وصفات رمضان وميزانية الشهر',
+                      'Iftar and suhoor plan, Ramadan recipes and monthly budget')),
+                  value: settings.ramadanMode,
+                  onChanged: (v) => notifier.setRamadanMode(v),
+                ),
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: TextButton.icon(
+                    onPressed: () => context.push('/ramadan'),
+                    icon: const Icon(Icons.tune_rounded, size: 18),
+                    label: Text(tr(context, 'ميزانية رمضان والتفاصيل', 'Ramadan budget and details')),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: Tk.s16),
+
+          // ── Management ──
+          GlassSection(ds.management),
+          tile(LucideIcons.users, l10n.householdTitle, ds.householdSub, '/household'),
+          tile(LucideIcons.wallet, l10n.budgetTitle, ds.budgetSub, '/budget'),
+          tile(LucideIcons.store, l10n.storesTitle, ds.storesSub, '/stores'),
+          tile(LucideIcons.tag, l10n.productsTitle, ds.productsSub, '/products'),
+          tile(LucideIcons.bookOpen, l10n.recipesTitle, ds.recipesSub, '/recipes'),
+          const SizedBox(height: Tk.s8),
+
+          // ── Kitchen guides ──
+          GlassSection(tr(context, 'أدلة المطبخ', 'Kitchen guides')),
+          tile(Icons.timer_rounded, tr(context, 'أزمنة السلق والشوي', 'Boiling and grilling times'),
+              tr(context, 'بيض ولحوم ودجاج وأسماك وخضار وحبوب', 'Eggs, meat, poultry, fish, vegetables, grains'), '/reference/cooking'),
+          tile(Icons.kitchen_rounded, tr(context, 'جدول حفظ الطعام', 'Food storage guide'),
+              tr(context, 'كم يوما في الثلاجة والفريزر', 'How long in the fridge and freezer'), '/reference/storage'),
+          tile(Icons.restaurant_rounded, tr(context, 'السكاكين ودرجات الاستواء', 'Knives and doneness'),
+              tr(context, 'أنواع السكاكين والتقطيع ودرجات حرارة اللحوم', 'Knife types, cuts and meat temperatures'), '/reference/knives'),
+          tile(Icons.menu_book_rounded, tr(context, 'قاموس مصطلحات الطبخ', 'Cooking glossary'),
+              tr(context, 'معاني المصطلحات والتقنيات', 'Meaning of cooking terms and techniques'), '/reference/glossary'),
+          tile(Icons.calendar_month_rounded, tr(context, 'مواسم الخضار والفاكهة', 'Seasonal produce'),
+              tr(context, 'ماذا يُزرع ويُحصد في كل شهر', 'What is in season each month'), '/reference/seasons'),
+          tile(Icons.scale_rounded, tr(context, 'محوّل المقادير والحرارة', 'Measure and temperature converter'),
+              tr(context, 'كوب وملعقة إلى جرام، وسيليزيوس وفهرنهايت', 'Cups and spoons to grams, °C and °F'), '/converter'),
+          const SizedBox(height: Tk.s8),
 
           // ── Data ──
           GlassSection(ds.dataSection),
