@@ -56,10 +56,9 @@ jobs:
               gradlePluginPortal()
               mavenCentral()
             }
-          }
-          allprojects {
-            buildscript.repositories { maven { url mirror } }
-            repositories { maven { url mirror } }
+            settings.dependencyResolutionManagement.repositories {
+              maven { url mirror }
+            }
           }
           EOF
 
