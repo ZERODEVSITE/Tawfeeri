@@ -68,7 +68,7 @@ class BudgetScreen extends ConsumerWidget {
               return Reveal(
                 child: GlassCard(
                   glow: true,
-                  padding: const EdgeInsets.all(Tk.s20),
+                  padding: const EdgeInsets.all(Tk.s16),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -101,7 +101,7 @@ class BudgetScreen extends ConsumerWidget {
                         const SizedBox(height: 8),
                         Text(l10n.noBudgetSet, style: context.tt.bodyMedium?.copyWith(color: context.sem.mutedText)),
                       ],
-                      const SizedBox(height: Tk.s20),
+                      const SizedBox(height: Tk.s12),
                       Row(
                         children: [
                           Expanded(child: _Stat(label: l10n.budgetAmount, value: active != null ? formatMoney(active.amount, context) : '-')),
@@ -121,7 +121,7 @@ class BudgetScreen extends ConsumerWidget {
               );
             },
           ),
-          const SizedBox(height: Tk.s20),
+          const SizedBox(height: Tk.s12),
           GlassSection(ds.weekTitle),
           chartAsync.when(
             loading: () => const SkeletonBlock(height: 150),
@@ -129,7 +129,7 @@ class BudgetScreen extends ConsumerWidget {
             data: (points) {
               final maxY = points.fold<double>(10, (m, p) => p.total.major > m ? p.total.major.toDouble() : m) * 1.2;
               return GlassCard(
-                padding: const EdgeInsets.fromLTRB(Tk.s16, Tk.s20, Tk.s16, Tk.s12),
+                padding: const EdgeInsets.fromLTRB(Tk.s16, Tk.s12, Tk.s16, Tk.s12),
                 child: SizedBox(
                   height: 160,
                   child: BarChart(
@@ -177,7 +177,7 @@ class BudgetScreen extends ConsumerWidget {
               );
             },
           ),
-          const SizedBox(height: Tk.s20),
+          const SizedBox(height: Tk.s12),
           GlassSection(l10n.analyticsTitle),
           expAsync.when(
             loading: () => const SkeletonList(count: 4, padding: EdgeInsets.zero),

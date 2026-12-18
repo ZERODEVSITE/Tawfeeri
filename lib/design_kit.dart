@@ -35,7 +35,7 @@ class GlassCard extends StatelessWidget {
     required this.child,
     this.onTap,
     this.glow = false,
-    this.padding = const EdgeInsets.all(Tk.s20),
+    this.padding = const EdgeInsets.all(Tk.s16),
     this.radius = 24,
   });
   final Widget child;
@@ -51,7 +51,7 @@ class GlassCard extends StatelessWidget {
     final edge = glow ? Tk.accent : context.sem.softBorder;
     return Material(
       color: cs.surface,
-      shape: RoundedRectangleBorder(borderRadius: br, side: BorderSide(color: edge, width: glow ? 1.6 : 1)),
+      shape: RoundedRectangleBorder(borderRadius: br, side: BorderSide(color: edge, width: glow ? 2 : 1.5)),
       clipBehavior: Clip.antiAlias,
       child: InkWell(onTap: onTap, child: Padding(padding: padding, child: child)),
     );
@@ -67,6 +67,7 @@ class CardEyebrow extends StatelessWidget {
         text,
         style: Theme.of(context).textTheme.labelMedium?.copyWith(
               color: Theme.of(context).extension<SemanticColors>()!.mutedText,
+              fontWeight: FontWeight.w700,
               letterSpacing: 0.2,
             ),
       );
@@ -121,7 +122,7 @@ class IconOrb extends StatelessWidget {
       width: size,
       height: size,
       decoration: BoxDecoration(shape: BoxShape.circle, color: context.sem.raised),
-      child: Icon(icon, size: size * 0.48, color: c),
+      child: Icon(icon, size: size * 0.54, color: c),
     );
   }
 }
@@ -151,7 +152,7 @@ class GlassPill extends StatelessWidget {
           borderRadius: r,
           onTap: onTap,
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -473,7 +474,7 @@ class GlassPage extends StatelessWidget {
           child: Column(
             children: [
               Padding(
-                padding: const EdgeInsets.fromLTRB(Tk.s16, Tk.s8, Tk.s16, Tk.s8),
+                padding: const EdgeInsets.fromLTRB(Tk.s16, Tk.s12, Tk.s16, Tk.s12),
                 child: Row(
                   children: [
                     if (canBack) ...[
@@ -484,7 +485,10 @@ class GlassPage extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: tt.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+                          Semantics(
+                            header: true,
+                            child: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: tt.titleLarge?.copyWith(fontWeight: FontWeight.w800, fontSize: 22, height: 1.3)),
+                          ),
                           if (subtitle != null)
                             Text(subtitle!, maxLines: 1, overflow: TextOverflow.ellipsis, style: tt.bodySmall?.copyWith(color: sem.mutedText)),
                         ],
@@ -517,7 +521,7 @@ class _BarButton extends StatelessWidget {
       child: InkWell(
         customBorder: const CircleBorder(),
         onTap: onTap,
-        child: SizedBox(width: 42, height: 42, child: Icon(icon, size: 18)),
+        child: SizedBox(width: 48, height: 48, child: Icon(icon, size: 20)),
       ),
     );
   }
@@ -541,7 +545,7 @@ class BarAction extends StatelessWidget {
         child: InkWell(
           customBorder: const CircleBorder(),
           onTap: onTap,
-          child: SizedBox(width: 42, height: 42, child: Icon(icon, size: 20, color: color)),
+          child: SizedBox(width: 48, height: 48, child: Icon(icon, size: 22, color: color)),
         ),
       ),
     );
@@ -566,7 +570,7 @@ class GlowFab extends StatelessWidget {
       foregroundColor: Colors.white,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
       icon: Icon(icon, size: 24),
-      label: Text(label, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
+      label: Text(label, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16)),
     );
   }
 }
@@ -598,7 +602,7 @@ class GlassTile extends StatelessWidget {
     return GlassCard(
       radius: 22,
       onTap: onTap,
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(16),
       child: Row(
         children: [
           if (leading != null) ...[leading!, const SizedBox(width: 12)],
@@ -606,10 +610,10 @@ class GlassTile extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, maxLines: 2, overflow: TextOverflow.ellipsis, style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
+                Text(title, maxLines: 2, overflow: TextOverflow.ellipsis, style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w800, fontSize: 15.5, height: 1.35)),
                 if (subtitle != null) ...[
-                  const SizedBox(height: 3),
-                  Text(subtitle!, maxLines: 2, overflow: TextOverflow.ellipsis, style: tt.bodySmall?.copyWith(color: sem.mutedText)),
+                  const SizedBox(height: 4),
+                  Text(subtitle!, maxLines: 2, overflow: TextOverflow.ellipsis, style: tt.bodySmall?.copyWith(color: sem.mutedText, fontSize: 13, height: 1.4)),
                 ],
                 if (extra != null) ...[const SizedBox(height: 6), extra!],
               ],
@@ -636,8 +640,11 @@ class MiniAction extends StatelessWidget {
       message: tooltip ?? '',
       child: InkResponse(
         onTap: onTap,
-        radius: 24,
-        child: Padding(padding: const EdgeInsets.all(7), child: Icon(icon, size: 21, color: c)),
+        radius: 26,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+          child: Center(child: Icon(icon, size: 22, color: c)),
+        ),
       ),
     );
   }
@@ -655,9 +662,9 @@ class StatusTag extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: c, width: 1.2),
+        border: Border.all(color: c, width: 1.5),
       ),
-      child: Text(label, style: Theme.of(context).textTheme.labelSmall?.copyWith(color: c, fontWeight: FontWeight.w800)),
+      child: Text(label, style: Theme.of(context).textTheme.labelMedium?.copyWith(color: c, fontWeight: FontWeight.w800)),
     );
   }
 }
@@ -677,7 +684,7 @@ class GlassSegments<T> extends StatelessWidget {
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(22),
         color: Theme.of(context).colorScheme.surface,
-        border: Border.all(color: sem.softBorder),
+        border: Border.all(color: sem.softBorder, width: 1.5),
       ),
       child: Row(
         children: items.map((it) {
@@ -689,7 +696,7 @@ class GlassSegments<T> extends StatelessWidget {
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 220),
                 curve: Curves.easeOut,
-                padding: const EdgeInsets.symmetric(vertical: 11),
+                padding: const EdgeInsets.symmetric(vertical: 13),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(18),
                   color: sel ? Tk.accent : Colors.transparent,
@@ -744,20 +751,20 @@ class GlassEmpty extends StatelessWidget {
     final sem = Theme.of(context).extension<SemanticColors>()!;
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(Tk.s32),
+        padding: const EdgeInsets.all(Tk.s24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              width: 96,
-              height: 96,
+              width: 88,
+              height: 88,
               decoration: BoxDecoration(shape: BoxShape.circle, color: sem.raised),
               child: Icon(icon, size: 42, color: sem.accentText),
             ),
-            const SizedBox(height: Tk.s20),
-            Text(message, textAlign: TextAlign.center, style: tt.bodyLarge?.copyWith(color: sem.mutedText, height: 1.5)),
+            const SizedBox(height: Tk.s12),
+            Text(message, textAlign: TextAlign.center, style: tt.bodyLarge?.copyWith(color: sem.mutedText, height: 1.5, fontWeight: FontWeight.w600)),
             if (actionLabel != null && onAction != null) ...[
-              const SizedBox(height: Tk.s20),
+              const SizedBox(height: Tk.s12),
               GlassPill(label: actionLabel!, icon: Icons.add_rounded, filled: true, onTap: onAction),
             ],
           ],
@@ -775,7 +782,7 @@ class GlassSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
         padding: padding,
-        child: Text(title, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+        child: Text(title, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w900, fontSize: 18)),
       );
 }
 
@@ -839,12 +846,18 @@ class BentoTile extends StatelessWidget with BentoCell {
 }
 
 /// Packs consecutive [BentoTile]s two per row; any other widget keeps the full width.
-List<Widget> bentoRows(List<Widget> kids, {double gap = 10}) {
+List<Widget> bentoRows(List<Widget> kids, {double gap = 10, int columns = 2}) {
   final out = <Widget>[];
   final buf = <Widget>[];
   void flush() {
     for (var i = 0; i < buf.length; i += 2) {
-      if (i + 1 >= buf.length) {
+      if (columns < 2 || i + 1 >= buf.length) {
+        if (columns < 2 && i + 1 < buf.length) {
+          // Very narrow screen: every tile gets its own row.
+          out.add(Padding(padding: EdgeInsets.only(bottom: gap), child: buf[i]));
+          out.add(Padding(padding: EdgeInsets.only(bottom: gap), child: buf[i + 1]));
+          continue;
+        }
         // An odd last tile takes the full width instead of leaving a hole.
         out.add(Padding(padding: EdgeInsets.only(bottom: gap), child: buf[i]));
         continue;
@@ -877,11 +890,15 @@ List<Widget> bentoRows(List<Widget> kids, {double gap = 10}) {
 
 /// Scrolling page body that lays [BentoTile]s out as a two-column bento grid.
 Widget bentoList({required EdgeInsetsGeometry padding, required List<Widget> children}) {
-  final cells = bentoRows(children);
   // Extra room at the end so the floating add button never covers the last row.
-  return ListView.builder(
-    padding: padding.add(const EdgeInsets.only(bottom: 48)),
-    itemCount: cells.length,
-    itemBuilder: (_, i) => cells[i],
+  return LayoutBuilder(
+    builder: (context, c) {
+      final cells = bentoRows(children, columns: c.maxWidth < 340 ? 1 : 2);
+      return ListView.builder(
+        padding: padding.add(const EdgeInsets.only(bottom: 96)),
+        itemCount: cells.length,
+        itemBuilder: (_, i) => cells[i],
+      );
+    },
   );
 }

@@ -109,7 +109,7 @@ class _ReferenceScreenState extends State<ReferenceScreen> {
       GlassEmpty(icon: Icons.search_off_rounded, message: tr(context, 'لا نتائج مطابقة', 'Nothing found'));
 
   Widget _title2(BuildContext context, String title, int count, [Color color = Tk.accent]) => Padding(
-        padding: const EdgeInsets.only(top: Tk.s20, bottom: 10),
+        padding: const EdgeInsets.only(top: Tk.s12, bottom: 8),
         child: Row(children: [
           Container(width: 5, height: 20, decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(4))),
           const SizedBox(width: 10),
@@ -339,7 +339,7 @@ class _ReferenceScreenState extends State<ReferenceScreen> {
       if (first != letter) {
         letter = first;
         children.add(Padding(
-          padding: const EdgeInsets.only(top: Tk.s20, bottom: 10),
+          padding: const EdgeInsets.only(top: Tk.s12, bottom: 8),
           child: Align(alignment: AlignmentDirectional.centerStart, child: _badge(context, letter, Tk.accent)),
         ));
       }
@@ -401,7 +401,7 @@ class _ReferenceScreenState extends State<ReferenceScreen> {
 
 /// Solid brand banner that opens each kitchen guide.
 Widget _hero(BuildContext context, IconData icon, String title, String sub) => Container(
-      padding: const EdgeInsets.all(Tk.s20),
+      padding: const EdgeInsets.all(Tk.s16),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(Tk.r28),
         color: Tk.accent,
@@ -571,7 +571,7 @@ class _ConverterScreenState extends State<ConverterScreen> {
                   ],
                 ),
               ),
-              const SizedBox(height: Tk.s20),
+              const SizedBox(height: Tk.s12),
               GlassSection(tr(context, 'تحويل درجة الحرارة', 'Temperature')),
               GlassCard(
                 child: Row(

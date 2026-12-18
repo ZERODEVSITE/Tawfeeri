@@ -53,14 +53,28 @@ class AppTheme {
     );
     final sem = isDark ? SemanticColors.dark : SemanticColors.light;
     final font = fontFor(l);
-    final base = ThemeData(brightness: b, useMaterial3: true, colorScheme: scheme, fontFamily: font);
+    final base = ThemeData(
+      brightness: b,
+      useMaterial3: true,
+      colorScheme: scheme,
+      fontFamily: font,
+      visualDensity: VisualDensity.standard,
+      materialTapTargetSize: MaterialTapTargetSize.padded,
+    );
     final bg = isDark ? Tk.bgDark : Tk.bgLight;
     final radius = BorderRadius.circular(Tk.r16);
 
     return base.copyWith(
       scaffoldBackgroundColor: bg,
       extensions: [sem],
-      textTheme: base.textTheme.apply(bodyColor: scheme.onSurface, displayColor: scheme.onSurface, fontFamily: font),
+      textTheme: base.textTheme
+          .apply(bodyColor: scheme.onSurface, displayColor: scheme.onSurface, fontFamily: font)
+          .copyWith(
+            bodyLarge: base.textTheme.bodyLarge?.copyWith(fontSize: 16, height: 1.5),
+            bodyMedium: base.textTheme.bodyMedium?.copyWith(fontSize: 14.5, height: 1.5),
+            bodySmall: base.textTheme.bodySmall?.copyWith(fontSize: 13, height: 1.45),
+            labelLarge: base.textTheme.labelLarge?.copyWith(fontSize: 14, height: 1.3),
+          ),
       appBarTheme: AppBarTheme(
         backgroundColor: bg, foregroundColor: scheme.onSurface, elevation: 0, scrolledUnderElevation: 0,
         centerTitle: false,
@@ -73,7 +87,11 @@ class AppTheme {
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true, fillColor: scheme.surface,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+        hintStyle: TextStyle(fontFamily: font, color: sem.mutedText),
+        labelStyle: TextStyle(fontFamily: font, color: sem.mutedText),
+        floatingLabelStyle: TextStyle(fontFamily: font, color: sem.accentText, fontWeight: FontWeight.w600),
+        errorStyle: TextStyle(fontFamily: font, color: scheme.error, fontSize: 12.5),
         border: OutlineInputBorder(borderRadius: radius, borderSide: BorderSide(color: sem.softBorder)),
         enabledBorder: OutlineInputBorder(borderRadius: radius, borderSide: BorderSide(color: sem.softBorder)),
         focusedBorder: OutlineInputBorder(borderRadius: radius, borderSide: BorderSide(color: scheme.primary, width: 1.6)),
@@ -82,14 +100,15 @@ class AppTheme {
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           backgroundColor: Tk.accent, foregroundColor: Colors.white,
-          minimumSize: const Size(64, 52),
+          disabledBackgroundColor: sem.raised, disabledForegroundColor: sem.mutedText,
+          minimumSize: const Size(64, 56),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Tk.r28)),
-          textStyle: TextStyle(fontFamily: font, fontWeight: FontWeight.w600, fontSize: 15),
+          textStyle: TextStyle(fontFamily: font, fontWeight: FontWeight.w800, fontSize: 16),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          minimumSize: const Size(64, 52), shape: RoundedRectangleBorder(borderRadius: radius),
+          minimumSize: const Size(64, 56), shape: RoundedRectangleBorder(borderRadius: radius),
           foregroundColor: scheme.onSurface,
           side: BorderSide(color: isDark ? Tk.mutedDark : Tk.mutedLight, width: 1.2),
           textStyle: TextStyle(fontFamily: font, fontWeight: FontWeight.w600, fontSize: 15),

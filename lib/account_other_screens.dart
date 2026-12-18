@@ -184,7 +184,7 @@ class SettingsScreen extends ConsumerWidget {
                     (value: 'en', label: l10n.english),
                   ],
                 ),
-                const SizedBox(height: Tk.s20),
+                const SizedBox(height: Tk.s12),
                 Text(ds.appearance, style: context.tt.labelLarge?.copyWith(color: context.sem.mutedText, fontWeight: FontWeight.w700)),
                 const SizedBox(height: 10),
                 Row(

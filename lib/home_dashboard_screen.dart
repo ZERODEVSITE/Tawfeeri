@@ -27,7 +27,7 @@ import 'package:tawfeeri/tr.dart';
 class HomeDashboardScreen extends ConsumerWidget {
   const HomeDashboardScreen({super.key});
 
-  static const double _gap = Tk.s24;
+  static const double _gap = Tk.s16;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -68,7 +68,7 @@ class HomeDashboardScreen extends ConsumerWidget {
                   bellTip: l10n.notificationsTitle,
                   scanTip: l10n.invoiceScannerTitle,
                 ),
-                const SizedBox(height: Tk.s20),
+                const SizedBox(height: Tk.s12),
 
                 // 2. Money
                 budgetAsync.when(
@@ -85,7 +85,7 @@ class HomeDashboardScreen extends ConsumerWidget {
                       glow: true,
                       radius: 28,
                       onTap: () => context.push('/budget'),
-                      padding: const EdgeInsets.all(Tk.s20),
+                      padding: const EdgeInsets.all(Tk.s16),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -107,7 +107,8 @@ class HomeDashboardScreen extends ConsumerWidget {
                                         child: Text(
                                           formatMoney(sum.remaining, context),
                                           style: context.tt.displaySmall?.copyWith(
-                                            fontWeight: FontWeight.w800,
+                                            fontSize: 40,
+                                            fontWeight: FontWeight.w900,
                                             color: sum.isExceeded ? context.sem.danger : context.cs.onSurface,
                                             height: 1.05,
                                           ),
@@ -760,7 +761,7 @@ class _ChefHero extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.all(Tk.s20),
+          padding: const EdgeInsets.all(Tk.s16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [

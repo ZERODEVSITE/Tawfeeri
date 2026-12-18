@@ -386,7 +386,7 @@ class _RecipeDetailScreenState extends ConsumerState<RecipeDetailScreen> {
                 ),
               ),
               AllergyWarning(recipe: r),
-              const SizedBox(height: Tk.s20),
+              const SizedBox(height: Tk.s12),
               GlassSection(l10n.ingredients),
               GlassCard(
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -419,7 +419,7 @@ class _RecipeDetailScreenState extends ConsumerState<RecipeDetailScreen> {
                   ],
                 ),
               ),
-              const SizedBox(height: Tk.s20),
+              const SizedBox(height: Tk.s12),
               GlassSection(l10n.steps),
               for (var idx = 0; idx < r.steps.length; idx++) _stepCard(context, idx, r.steps[idx], lang),
             ],
@@ -549,7 +549,7 @@ class _SmartCookScreenState extends ConsumerState<SmartCookScreen> {
               }).toList(),
             ),
           ),
-          const SizedBox(height: Tk.s20),
+          const SizedBox(height: Tk.s12),
           recipesAsync.when(
             loading: () => const SkeletonList(count: 3, itemHeight: 90, padding: EdgeInsets.zero),
             error: (_, __) => Text(l10n.errorGeneric),

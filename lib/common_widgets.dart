@@ -36,7 +36,7 @@ class SectionHeader extends StatelessWidget {
         Expanded(
           child: Text(
             title,
-            style: context.tt.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+            style: context.tt.titleMedium?.copyWith(fontWeight: FontWeight.w900, fontSize: 18),
           ),
         ),
         if (actionLabel != null && onAction != null)
@@ -74,7 +74,7 @@ class EmptyStateCard extends StatelessWidget {
               Text(
                 message,
                 textAlign: TextAlign.center,
-                style: context.tt.bodyMedium?.copyWith(color: context.sem.mutedText),
+                style: context.tt.bodyMedium?.copyWith(color: context.sem.mutedText, fontWeight: FontWeight.w600),
               ),
               if (actionLabel != null && onAction != null) ...[
                 const SizedBox(height: Tk.s16),

@@ -612,7 +612,7 @@ class _SupportScreenState extends ConsumerState<SupportScreen> {
               MaterialPageRoute<void>(builder: (_) => const PrivacyPolicyScreen()),
             ),
           ),
-          const SizedBox(height: Tk.s24),
+          const SizedBox(height: Tk.s16),
           Center(
             child: Text(
               tr(context, 'شكراً لثقتك في توفيري', 'Thank you for trusting Tawfeeri'),

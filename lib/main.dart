@@ -75,8 +75,18 @@ class TawfeeriApp extends ConsumerWidget {
           value: AppTheme.overlayFor(Theme.of(context).brightness),
           // Very large system font sizes break fixed-height cards; cap them.
           child: MediaQuery(
-            data: mq.copyWith(textScaler: mq.textScaler.clamp(minScaleFactor: 0.9, maxScaleFactor: 1.25)),
-            child: child ?? const SizedBox.shrink(),
+            data: mq.copyWith(textScaler: mq.textScaler.clamp(minScaleFactor: 0.9, maxScaleFactor: 1.3)),
+            // Tablets, foldables and landscape: keep the content in one
+            // comfortable reading column instead of stretching edge to edge.
+            child: ColoredBox(
+              color: Theme.of(context).scaffoldBackgroundColor,
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 720),
+                  child: child ?? const SizedBox.shrink(),
+                ),
+              ),
+            ),
           ),
         );
       },

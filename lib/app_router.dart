@@ -122,12 +122,12 @@ class _AppShell extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.fromLTRB(Tk.s16, 4, Tk.s16, Tk.s12),
           child: Container(
-            height: 68,
+            height: 72,
             padding: const EdgeInsets.symmetric(horizontal: 6),
             decoration: BoxDecoration(
               color: cs.surface,
               borderRadius: BorderRadius.circular(28),
-              border: Border.all(color: sem.softBorder),
+              border: Border.all(color: sem.softBorder, width: 1.5),
             ),
             child: Row(
               children: [
@@ -183,7 +183,7 @@ class _NavItem extends StatelessWidget {
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 180),
             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 7),
-            constraints: const BoxConstraints(minWidth: 56),
+            constraints: const BoxConstraints(minWidth: 60, minHeight: 48),
             decoration: BoxDecoration(
               color: selected ? Tk.accent : Colors.transparent,
               borderRadius: BorderRadius.circular(20),
@@ -197,7 +197,7 @@ class _NavItem extends StatelessWidget {
                   label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: textStyle?.copyWith(color: fg, fontWeight: selected ? FontWeight.w700 : FontWeight.w500, fontSize: 10.5),
+                  style: textStyle?.copyWith(color: fg, fontWeight: selected ? FontWeight.w700 : FontWeight.w500, fontSize: 11.5),
                 ),
               ],
             ),

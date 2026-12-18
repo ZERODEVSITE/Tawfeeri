@@ -14,8 +14,8 @@ class ManageHero extends StatelessWidget {
   Widget build(BuildContext context) {
     final tt = context.tt;
     return Container(
-      margin: const EdgeInsets.only(bottom: Tk.s16),
-      padding: const EdgeInsets.all(Tk.s20),
+      margin: const EdgeInsets.only(bottom: Tk.s12),
+      padding: const EdgeInsets.all(Tk.s16),
       decoration: BoxDecoration(color: Tk.accent, borderRadius: BorderRadius.circular(Tk.r28)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

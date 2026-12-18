@@ -144,7 +144,7 @@ class RamadanScreen extends ConsumerWidget {
             trailing: const Icon(Icons.edit_rounded, size: 20),
             onTap: () => _pickStart(context, ref, parsed),
           ),
-          const SizedBox(height: Tk.s20),
+          const SizedBox(height: Tk.s12),
           GlassSection(tr(context, 'ميزانية رمضان', 'Ramadan budget')),
           GlassCard(
             glow: hasBudget,
@@ -196,7 +196,7 @@ class RamadanScreen extends ConsumerWidget {
               ],
             ),
           ),
-          const SizedBox(height: Tk.s20),
+          const SizedBox(height: Tk.s12),
           GlassSection(tr(context, 'اختصارات رمضان', 'Ramadan shortcuts')),
           shortcut(Icons.auto_awesome_rounded, tr(context, 'خطة الإفطار والسحور', 'Iftar and suhoor plan'),
               tr(context, 'ولّد خطة تلقائية للأسبوع أو الشهر', 'Generate a weekly or monthly plan'), '/meals'),
