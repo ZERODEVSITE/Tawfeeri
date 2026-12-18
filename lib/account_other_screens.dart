@@ -11,6 +11,7 @@ import 'package:tawfeeri/auto_backup.dart';
 import 'package:tawfeeri/design_kit.dart';
 import 'package:tawfeeri/invoices_screen.dart';
 import 'package:tawfeeri/lucide_icons.dart';
+import 'package:tawfeeri/manage_widgets.dart';
 import 'package:tawfeeri/models.dart';
 import 'package:tawfeeri/native_bridge.dart';
 import 'package:tawfeeri/providers.dart';
@@ -347,34 +348,12 @@ class HouseholdScreen extends ConsumerWidget {
           return ListView(
             padding: const EdgeInsets.fromLTRB(Tk.s16, 4, Tk.s16, 110),
             children: [
-              Reveal(
-                child: GlassCard(
-                  glow: true,
-                  child: Row(
-                    children: [
-                      const IconOrb(icon: LucideIcons.users, size: 54),
-                      const SizedBox(width: 14),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            CardEyebrow(l10n.householdCount),
-                            Text(l10n.membersCount(members.length), style: context.tt.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
-                          ],
-                        ),
-                      ),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: [
-                          CardEyebrow(l10n.portionFactor),
-                          Text(fmtNum(portions), style: context.tt.titleLarge?.copyWith(fontWeight: FontWeight.w800, color: Tk.accent)),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
+              ManageHero(
+                icon: LucideIcons.users,
+                label: l10n.householdCount,
+                value: l10n.membersCount(members.length),
+                stats: [(label: l10n.portionFactor, value: fmtNum(portions))],
               ),
-              const SizedBox(height: Tk.s16),
               ...members.map((m) {
                 final age = switch (m.ageGroup) {
                   'child' => l10n.ageChild,

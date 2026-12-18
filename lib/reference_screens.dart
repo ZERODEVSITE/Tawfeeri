@@ -217,7 +217,7 @@ class _ReferenceScreenState extends State<ReferenceScreen> {
           _badge(context, _txt(r, 'time', lang), Tk.accent, Icons.timer_outlined),
           if (_txt(r, 'method', lang).isNotEmpty) ...[
             const SizedBox(height: 8),
-            _badge(context, _txt(r, 'method', lang), Tk.warning, Icons.local_fire_department_rounded),
+            _badge(context, _txt(r, 'method', lang), Tk.accent, Icons.local_fire_department_rounded),
           ],
           _muted(context, _txt(r, 'note', lang)),
         ])),
@@ -254,7 +254,7 @@ class _ReferenceScreenState extends State<ReferenceScreen> {
           child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             cell(Icons.kitchen_rounded, tr(context, 'الثلاجة', 'Fridge'), _txt(r, 'fridge', lang), Tk.accent),
             const SizedBox(width: 8),
-            cell(Icons.ac_unit_rounded, tr(context, 'الفريزر', 'Freezer'), _txt(r, 'freezer', lang), Tk.info),
+            cell(Icons.ac_unit_rounded, tr(context, 'الفريزر', 'Freezer'), _txt(r, 'freezer', lang), Tk.accent),
           ]),
         ),
         _muted(context, _txt(r, 'note', lang)),
@@ -297,8 +297,6 @@ class _ReferenceScreenState extends State<ReferenceScreen> {
           ),
         ]));
 
-    // Meat colours, from rare (red) to well done (brown).
-    const meat = [Color(0xFFB3263A), Color(0xFFC4495A), Color(0xFFB96A68), Color(0xFF99705F), Color(0xFF6E4C3B)];
     final levels = _list(doneness['levels']);
     final safe = _list(doneness['safe']);
     return ListView(padding: _pad, children: [
@@ -320,9 +318,9 @@ class _ReferenceScreenState extends State<ReferenceScreen> {
       ] else ...[
         _title2(context, tr(context, 'درجات استواء اللحم', 'Meat doneness'), levels.length),
         for (var i = 0; i < levels.length; i++)
-          temp(levels[i], _txt(levels[i], 'level', lang), _txt(levels[i], 'cue', lang), meat[i.clamp(0, meat.length - 1)]),
-        _title2(context, tr(context, 'درجات الأمان الدنيا', 'Minimum safe temperatures'), safe.length, Tk.warning),
-        for (final s in safe) temp(s, _txt(s, 'item', lang), _txt(s, 'note', lang), const Color(0xFF9A6B00)),
+          temp(levels[i], _txt(levels[i], 'level', lang), _txt(levels[i], 'cue', lang), Tk.accent),
+        _title2(context, tr(context, 'درجات الأمان الدنيا', 'Minimum safe temperatures'), safe.length, Tk.accent),
+        for (final s in safe) temp(s, _txt(s, 'item', lang), _txt(s, 'note', lang), Tk.accent),
         _noteCard(context, tr(context, 'نصائح', 'Tips'), tips(doneness)),
       ],
     ]);
@@ -404,7 +402,7 @@ class _ReferenceScreenState extends State<ReferenceScreen> {
         for (var m = 1; m <= 12; m++) GlassPill(label: names[m - 1], filled: _month == m, onTap: () => setState(() => _month = m)),
       ]),
       ...section(tr(context, 'خضار في موسمها', 'Vegetables in season'), 'veg', Icons.eco_rounded, Tk.accent),
-      ...section(tr(context, 'فاكهة في موسمها', 'Fruit in season'), 'fruit', Icons.spa_rounded, Tk.warning),
+      ...section(tr(context, 'فاكهة في موسمها', 'Fruit in season'), 'fruit', Icons.spa_rounded, Tk.accent),
     ]);
   }
 }
@@ -414,11 +412,7 @@ Widget _hero(BuildContext context, IconData icon, String title, String sub) => C
       padding: const EdgeInsets.all(Tk.s20),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(Tk.r28),
-        gradient: const LinearGradient(
-          begin: AlignmentDirectional.topStart,
-          end: AlignmentDirectional.bottomEnd,
-          colors: [Color(0xFF12874F), Color(0xFF07432A)],
-        ),
+        color: Tk.accent,
       ),
       child: Row(children: [
         Expanded(

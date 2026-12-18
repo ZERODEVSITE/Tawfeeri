@@ -8,6 +8,7 @@ import 'package:tawfeeri/app_localizations.dart';
 import 'package:tawfeeri/common_widgets.dart';
 import 'package:tawfeeri/design_kit.dart';
 import 'package:tawfeeri/lucide_icons.dart';
+import 'package:tawfeeri/manage_widgets.dart';
 import 'package:tawfeeri/models.dart';
 import 'package:tawfeeri/providers.dart';
 import 'package:tawfeeri/recipe_categories.dart';
@@ -168,18 +169,39 @@ class _RecipesLibraryScreenState extends ConsumerState<RecipesLibraryScreen> {
 
           return ListView.separated(
             padding: const EdgeInsets.fromLTRB(Tk.s16, 4, Tk.s16, 110),
-            itemCount: filtered.length,
+            itemCount: filtered.length + 1,
             separatorBuilder: (_, __) => const SizedBox(height: 10),
             itemBuilder: (context, idx) {
-              final r = filtered[idx];
+              if (idx == 0) {
+                return ManageHero(
+                  icon: LucideIcons.chefHat,
+                  label: l10n.recipesTitle,
+                  value: '${filtered.length}',
+                  stats: [
+                    (label: tr(context, 'الكل', 'All'), value: '${all.length}'),
+                    (label: l10n.favorites, value: '${all.where((x) => x.isFavorite).length}'),
+                  ],
+                );
+              }
+              final r = filtered[idx - 1];
               return Reveal(
                 delayMs: (idx.clamp(0, 8)) * 35,
                 child: GlassTile(
                   onTap: r.id != null ? () => context.push('/recipes/${r.id}') : null,
                   leading: const IconOrb(icon: LucideIcons.chefHat, size: 50),
                   title: r.localizedName(lang),
-                  subtitle: '${recipeCategoryLabel(r.category, lang)} • ${r.totalMinutes} ${l10n.minutesShort} • ${l10n.servingsCount(r.servings)} • ${formatMoney(r.estimatedCost, context)}'
-                      '${(ref.watch(allergyCheckerProvider).valueOrNull?.isSafe(r) ?? true) ? '' : ' • ⚠️ ${tr(context, 'حساسية', 'Allergy')}'}',
+                  subtitle: recipeCategoryLabel(r.category, lang),
+                  extra: Wrap(
+                    spacing: 6,
+                    runSpacing: 6,
+                    children: [
+                      StatusTag(label: '${r.totalMinutes} ${l10n.minutesShort}', color: Tk.accent),
+                      StatusTag(label: l10n.servingsCount(r.servings), color: Tk.accent),
+                      StatusTag(label: formatMoney(r.estimatedCost, context), color: Tk.accent),
+                      if (!(ref.watch(allergyCheckerProvider).valueOrNull?.isSafe(r) ?? true))
+                        StatusTag(label: '⚠️ ${tr(context, 'حساسية', 'Allergy')}', color: context.sem.danger),
+                    ],
+                  ),
                   trailing: MiniAction(
                     icon: r.isFavorite ? Icons.favorite_rounded : Icons.favorite_border_rounded,
                     color: r.isFavorite ? context.sem.danger : null,

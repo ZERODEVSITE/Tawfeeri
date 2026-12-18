@@ -8,6 +8,7 @@ import 'package:tawfeeri/app_localizations.dart';
 import 'package:tawfeeri/common_widgets.dart';
 import 'package:tawfeeri/design_kit.dart';
 import 'package:tawfeeri/lucide_icons.dart';
+import 'package:tawfeeri/manage_widgets.dart';
 import 'package:tawfeeri/models.dart';
 import 'package:tawfeeri/money.dart';
 import 'package:tawfeeri/providers.dart';
@@ -325,10 +326,21 @@ class StoresScreen extends ConsumerWidget {
           }
           return ListView.separated(
             padding: const EdgeInsets.fromLTRB(Tk.s16, 4, Tk.s16, 110),
-            itemCount: stores.length,
+            itemCount: stores.length + 1,
             separatorBuilder: (_, __) => const SizedBox(height: 10),
             itemBuilder: (context, idx) {
-              final s = stores[idx];
+              if (idx == 0) {
+                return ManageHero(
+                  icon: LucideIcons.store,
+                  label: l10n.storesTitle,
+                  value: '${stores.length}',
+                  stats: [
+                    (label: tr(context, 'المفضلة', 'Favorites'), value: '${stores.where((x) => x.isFavorite).length}'),
+                    (label: l10n.delivers, value: '${stores.where((x) => x.delivers).length}'),
+                  ],
+                );
+              }
+              final s = stores[idx - 1];
               return Reveal(
                 delayMs: (idx.clamp(0, 8)) * 40,
                 child: GlassTile(
@@ -574,12 +586,25 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
             rows.add(_Uncategorised(loose.length));
             rows.addAll(loose);
           }
+          rows.insert(
+            0,
+            ManageHero(
+              icon: LucideIcons.tag,
+              label: l10n.productsTitle,
+              value: '${all.length}',
+              stats: [
+                (label: tr(context, 'التصنيفات', 'Categories'), value: '${cats.length}'),
+                (label: tr(context, 'بسعر محدد', 'Priced'), value: '${all.where((x) => x.defaultPrice != null).length}'),
+              ],
+            ),
+          );
 
           return ListView.builder(
             padding: const EdgeInsets.fromLTRB(Tk.s16, 4, Tk.s16, 110),
             itemCount: rows.length,
             itemBuilder: (context, idx) {
               final row = rows[idx];
+              if (row is Widget) return row;
               if (row is CategoryItem) {
                 return _ProductGroupHeader(
                   icon: _categoryIcon(row.code),
@@ -608,8 +633,10 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
                       GestureDetector(
                         behavior: HitTestBehavior.opaque,
                         onTap: () => _editPrice(p, lang),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+                        child: Container(
+                          margin: const EdgeInsets.symmetric(horizontal: 4),
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+                          decoration: BoxDecoration(color: Tk.accent.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(12)),
                           child: Text(
                             p.defaultPrice != null ? formatMoney(p.defaultPrice!, context) : '-',
                             style: context.tt.titleSmall?.copyWith(fontWeight: FontWeight.w800, color: Tk.accent),
@@ -650,12 +677,16 @@ class _ProductGroupHeader extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(4, 14, 4, 8),
       child: Row(
         children: [
-          Icon(icon, size: 20, color: Tk.accent),
-          const SizedBox(width: 8),
+          IconOrb(icon: icon, size: 36),
+          const SizedBox(width: 10),
           Expanded(
             child: Text(title, style: context.tt.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
           ),
-          Text('$count', style: context.tt.labelLarge?.copyWith(color: context.sem.mutedText, fontWeight: FontWeight.w700)),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+            decoration: BoxDecoration(color: Tk.accent.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(12)),
+            child: Text('$count', style: context.tt.labelLarge?.copyWith(color: Tk.accent, fontWeight: FontWeight.w800)),
+          ),
         ],
       ),
     );
