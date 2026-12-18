@@ -101,7 +101,7 @@ class _RecipesLibraryScreenState extends ConsumerState<RecipesLibraryScreen> {
             ),
             const SizedBox(height: 10),
             SizedBox(
-              height: 38,
+              height: 52,
               child: ListView(
                 scrollDirection: Axis.horizontal,
                 children: [
@@ -125,7 +125,7 @@ class _RecipesLibraryScreenState extends ConsumerState<RecipesLibraryScreen> {
             ),
             const SizedBox(height: 8),
             SizedBox(
-              height: 38,
+              height: 52,
               child: ListView(
                 scrollDirection: Axis.horizontal,
                 children: [

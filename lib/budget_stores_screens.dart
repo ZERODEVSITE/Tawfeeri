@@ -515,7 +515,7 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
             const EstimatedPriceBadge(),
             const SizedBox(height: 8),
             SizedBox(
-              height: 40,
+              height: 52,
               child: ListView(
                 scrollDirection: Axis.horizontal,
                 children: [

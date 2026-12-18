@@ -157,7 +157,7 @@ class _MealPlannerScreenState extends ConsumerState<MealPlannerScreen> {
             ),
             const SizedBox(height: 10),
             SizedBox(
-              height: 38,
+              height: 52,
               child: ListView(
                 scrollDirection: Axis.horizontal,
                 children: [

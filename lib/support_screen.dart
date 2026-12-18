@@ -474,7 +474,7 @@ class _SupportScreenState extends ConsumerState<SupportScreen> {
           ),
           const SizedBox(height: 10),
           SizedBox(
-            height: 42,
+            height: 52,
             child: ListView(
               scrollDirection: Axis.horizontal,
               children: [

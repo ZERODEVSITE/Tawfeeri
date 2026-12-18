@@ -143,7 +143,7 @@ class _ReferenceScreenState extends State<ReferenceScreen> {
       Text(text, style: context.tt.titleSmall?.copyWith(fontWeight: FontWeight.w800, height: 1.4));
 
   Widget _chips(BuildContext context, List<Map<String, dynamic>> groups, String lang) => SizedBox(
-        height: 40,
+        height: 52,
         child: ListView(scrollDirection: Axis.horizontal, children: [
           for (var i = -1; i < groups.length; i++)
             Padding(

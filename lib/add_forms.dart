@@ -510,7 +510,7 @@ class _InventoryFormState extends ConsumerState<InventoryForm> {
         if (widget.existing == null && prods.isNotEmpty) ...[
           GlassSection(ds.quickPick),
           SizedBox(
-            height: 44,
+            height: 52,
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               itemCount: prods.length.clamp(0, 24),
@@ -850,7 +850,7 @@ class _ShoppingItemFormState extends ConsumerState<ShoppingItemForm> {
         if (prods.isNotEmpty) ...[
           GlassSection(ds.quickPick),
           SizedBox(
-            height: 44,
+            height: 52,
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               itemCount: prods.length.clamp(0, 24),
@@ -953,7 +953,7 @@ class _MealFormState extends ConsumerState<MealForm> {
         if (recipes.isNotEmpty) ...[
           GlassSection(ds.fromRecipes),
           SizedBox(
-            height: 44,
+            height: 52,
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               itemCount: recipes.length.clamp(0, 30),
