@@ -172,6 +172,7 @@ class _VoiceMicButtonState extends State<VoiceMicButton> {
     }
     if (!_ready) {
       _ready = await _speech.initialize(onError: _onError, onStatus: _onStatus);
+      if (!mounted) return;
       if (!_ready) {
         _toast(tr(context, 'التعرف على الصوت غير متاح أو لم يُسمح باستخدام الميكروفون',
             'Speech recognition is unavailable or microphone permission was denied'));
@@ -208,12 +209,14 @@ class _VoiceMicButtonState extends State<VoiceMicButton> {
     });
     await _speech.listen(
       onResult: _onResult,
-      localeId: localeId,
-      listenFor: const Duration(seconds: 25),
-      pauseFor: const Duration(seconds: 3),
-      partialResults: true,
-      onDevice: _onDevice,
-      cancelOnError: true,
+      listenOptions: SpeechListenOptions(
+        localeId: localeId,
+        listenFor: const Duration(seconds: 25),
+        pauseFor: const Duration(seconds: 3),
+        partialResults: true,
+        onDevice: _onDevice,
+        cancelOnError: true,
+      ),
     );
   }
 

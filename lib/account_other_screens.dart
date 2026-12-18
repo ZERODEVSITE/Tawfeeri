@@ -536,6 +536,7 @@ class BackupScreen extends ConsumerWidget {
               if (!await ensureStorageAccess(context)) return;
               final json = await ref.read(backupServiceProvider).exportFullBackupJson();
               final saved = await StorageService.saveBackup(json);
+              if (!context.mounted) return;
               _snack(
                 context,
                 saved == null
@@ -582,12 +583,14 @@ class BackupScreen extends ConsumerWidget {
               if (chosen == null || !context.mounted) return;
               if (!await _confirmRestore(context, l10n)) return;
               final content = await StorageService.readBackup(chosen);
+              if (!context.mounted) return;
               if (content == null) {
                 _snack(context, tr(context, 'تعذّرت قراءة الملف', 'Could not read the file'));
                 return;
               }
               await ref.read(backupServiceProvider).importFullBackupJson(content);
               refreshAllData(ref);
+              if (!context.mounted) return;
               _snack(context, l10n.restoreSuccess);
             },
           ),
@@ -600,6 +603,7 @@ class BackupScreen extends ConsumerWidget {
               final json = await ref.read(backupServiceProvider).exportFullBackupJson();
               await StorageService.saveBackup(json);
               await ref.read(backupServiceProvider).writeAndShare(json, 'tawfeeri_backup.json');
+              if (!context.mounted) return;
               _snack(context, l10n.backupSuccess);
             },
           ),
@@ -615,6 +619,7 @@ class BackupScreen extends ConsumerWidget {
               final content = await File(picked.files.single.path!).readAsString();
               await ref.read(backupServiceProvider).importFullBackupJson(content);
               refreshAllData(ref);
+              if (!context.mounted) return;
               _snack(context, l10n.restoreSuccess);
             },
           ),

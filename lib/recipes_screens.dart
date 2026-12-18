@@ -292,7 +292,7 @@ class _RecipeDetailScreenState extends ConsumerState<RecipeDetailScreen> {
                   width: 34,
                   height: 34,
                   alignment: Alignment.center,
-                  decoration: BoxDecoration(
+                  decoration: const BoxDecoration(
                     shape: BoxShape.circle,
                     color: Tk.accent,
                   ),

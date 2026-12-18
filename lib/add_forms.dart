@@ -1742,7 +1742,7 @@ class _NameFormState extends State<NameForm> {
               return Container(
                 width: 96,
                 height: 96,
-                decoration: BoxDecoration(
+                decoration: const BoxDecoration(
                   shape: BoxShape.circle,
                   color: Tk.accent,
                 ),

@@ -69,7 +69,7 @@ class ProfileAvatar extends StatelessWidget {
       width: size,
       height: size,
       padding: EdgeInsets.all(ring),
-      decoration: BoxDecoration(
+      decoration: const BoxDecoration(
         shape: BoxShape.circle,
         color: Tk.accent,
       ),

@@ -149,7 +149,7 @@ class _StorePricesSheetState extends ConsumerState<_StorePricesSheet> {
               )
             else ...[
               DropdownButtonFormField<int>(
-                value: _storeId,
+                initialValue: _storeId,
                 isExpanded: true,
                 decoration: InputDecoration(labelText: l10n.storeName),
                 items: [for (final s in stores) DropdownMenuItem(value: s.id, child: Text(s.name))],

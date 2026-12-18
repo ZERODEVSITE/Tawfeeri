@@ -861,20 +861,3 @@ class _RingPainter extends CustomPainter {
 List<Widget> _stagger(List<Widget> l) => [
       for (var i = 0; i < l.length; i++) Reveal(delayMs: (i * 55).clamp(0, 650), child: l[i]),
     ];
-
-class _MiniSkeleton extends StatelessWidget {
-  const _MiniSkeleton();
-  @override
-  Widget build(BuildContext context) => const Shimmer(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            SkeletonBox(height: 14),
-            SizedBox(height: 10),
-            SkeletonBox(height: 12, width: 80),
-            SizedBox(height: 10),
-            SkeletonBox(height: 12, width: 110),
-          ],
-        ),
-      );
-}
