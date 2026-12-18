@@ -63,7 +63,11 @@ class AppTheme {
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           backgroundColor: Tk.accent, foregroundColor: Colors.white,
-          minimumSize: const Size(64, 52), shape: RoundedRectangleBorder(borderRadius: radius),
+          minimumSize: const Size(64, 52),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(Tk.r28),
+            side: isDark ? BorderSide(color: Colors.white.withValues(alpha: 0.2)) : BorderSide.none,
+          ),
           textStyle: TextStyle(fontFamily: font, fontWeight: FontWeight.w600, fontSize: 15),
         ),
       ),

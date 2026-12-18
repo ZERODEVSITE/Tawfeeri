@@ -16,7 +16,7 @@ class ManageHero extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: Tk.s16),
       padding: const EdgeInsets.all(Tk.s20),
-      decoration: BoxDecoration(color: Tk.accent, borderRadius: BorderRadius.circular(Tk.r28)),
+      decoration: BoxDecoration(gradient: Tk.heroGradient, borderRadius: BorderRadius.circular(Tk.r28)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

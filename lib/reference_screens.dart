@@ -404,7 +404,7 @@ Widget _hero(BuildContext context, IconData icon, String title, String sub) => C
       padding: const EdgeInsets.all(Tk.s20),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(Tk.r28),
-        color: Tk.accent,
+        gradient: Tk.heroGradient,
       ),
       child: Row(children: [
         Expanded(

@@ -1,24 +1,30 @@
 import 'package:flutter/material.dart';
 
-/// Design tokens for TAWFEERI: flat, solid colors, one accent, no gradients.
+/// Design tokens for TAWFEERI: matte near-black surfaces, one blue and its
+/// deep navy partner (used together only for hero areas), no neon.
 class Tk {
   Tk._();
-  // One solid accent for the whole app (same value in light and dark).
-  static const accent = Color(0xFF12874F);
+  static const accent = Color(0xFF2F62FF);
+  static const accentDeep = Color(0xFF0A1E5C);
+  static const heroGradient = LinearGradient(
+    begin: AlignmentDirectional.topStart,
+    end: AlignmentDirectional.bottomEnd,
+    colors: [accent, accentDeep],
+  );
   static const forest = accent;
-  static const forestDeep = Color(0xFF0B0F0D); // logo background
+  static const forestDeep = Color(0xFF05070D); // logo background
   static const fresh = accent;
   static const gold = Color(0xFFB8913F); // logo gold (logo only)
-  static const bgLight = Color(0xFFF3F5F4);
-  static const bgDark = Color(0xFF0B0F0D);
+  static const bgLight = Color(0xFFEEF1F7);
+  static const bgDark = Color(0xFF030407);
   static const surfaceLight = Color(0xFFFFFFFF);
-  static const surfaceDark = Color(0xFF141A17);
-  static const borderLight = Color(0xFFE1E6E3);
-  static const borderDark = Color(0xFF242C28);
-  static const textLight = Color(0xFF121815);
-  static const textDark = Color(0xFFEEF3F0);
-  static const mutedLight = Color(0xFF5B6862);
-  static const mutedDark = Color(0xFF9BA7A1);
+  static const surfaceDark = Color(0xFF111215);
+  static const borderLight = Color(0xFFDDE2EC);
+  static const borderDark = Color(0xFF23262D);
+  static const textLight = Color(0xFF0A0F1F);
+  static const textDark = Color(0xFFF2F4F8);
+  static const mutedLight = Color(0xFF586075);
+  static const mutedDark = Color(0xFF8E95A3);
 
   // Legacy names kept so every screen keeps compiling; all are flat now.
   static const mint = accent;
