@@ -41,7 +41,7 @@ class SettingsScreen extends ConsumerWidget {
           leading: IconOrb(icon: icon, size: 44),
           title: title,
           subtitle: sub,
-          trailing: Icon(Directionality.of(context) == TextDirection.rtl ? LucideIcons.chevronLeft : LucideIcons.chevronRight, size: 18),
+          trailing: Icon(Directionality.of(context) == TextDirection.rtl ? Icons.chevron_left_rounded : Icons.chevron_right_rounded, size: 18),
           trailingTop: true,
         );
 

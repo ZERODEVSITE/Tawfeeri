@@ -43,7 +43,6 @@ class GlassCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    final sem = Theme.of(context).extension<SemanticColors>()!;
     final br = BorderRadius.circular(radius);
     final dark = Theme.of(context).brightness == Brightness.dark;
     // Liquid glass in one colour: a faint tint of the app colour over the
