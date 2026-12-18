@@ -294,7 +294,15 @@ class _DetailsSheetState extends State<_DetailsSheet> {
   @override
   Widget build(BuildContext context) {
     return SingleChildScrollView(
-      padding: EdgeInsets.fromLTRB(Tk.s16, 0, Tk.s16, Tk.s16 + MediaQuery.of(context).viewInsets.bottom),
+      padding: EdgeInsets.fromLTRB(
+        Tk.s16,
+        0,
+        Tk.s16,
+        Tk.s16 +
+            (MediaQuery.of(context).viewInsets.bottom > 0
+                ? MediaQuery.of(context).viewInsets.bottom
+                : MediaQuery.of(context).viewPadding.bottom),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

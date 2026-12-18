@@ -127,7 +127,16 @@ class _StorePricesSheetState extends ConsumerState<_StorePricesSheet> {
     final unit = localizedUnit(_unit, l10n);
 
     return Padding(
-      padding: EdgeInsets.fromLTRB(16, 0, 16, 16 + MediaQuery.viewInsetsOf(context).bottom),
+      // Keyboard height when it is open, otherwise the system navigation bar,
+      // so the last button is never hidden under either.
+      padding: EdgeInsets.fromLTRB(
+        16,
+        0,
+        16,
+        16 + (MediaQuery.viewInsetsOf(context).bottom > 0
+            ? MediaQuery.viewInsetsOf(context).bottom
+            : MediaQuery.viewPaddingOf(context).bottom),
+      ),
       child: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,

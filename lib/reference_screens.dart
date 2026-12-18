@@ -463,12 +463,15 @@ class _ConverterScreenState extends State<ConverterScreen> {
     final idx = await showModalBottomSheet<int>(
       context: context,
       showDragHandle: true,
-      builder: (ctx) => ListView.builder(
-        itemCount: items.length,
-        itemBuilder: (_, i) => ListTile(
-          title: Text(_txt(items[i], 'name', lang)),
-          selected: i == _selected,
-          onTap: () => Navigator.of(ctx).pop(i),
+      builder: (ctx) => SafeArea(
+        top: false,
+        child: ListView.builder(
+          itemCount: items.length,
+          itemBuilder: (_, i) => ListTile(
+            title: Text(_txt(items[i], 'name', lang)),
+            selected: i == _selected,
+            onTap: () => Navigator.of(ctx).pop(i),
+          ),
         ),
       ),
     );

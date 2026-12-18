@@ -566,7 +566,9 @@ class BackupScreen extends ConsumerWidget {
               final chosen = await showModalBottomSheet<PublicFile>(
                 context: context,
                 showDragHandle: true,
-                builder: (ctx) => ListView(
+                builder: (ctx) => SafeArea(
+                  top: false,
+                  child: ListView(
                   shrinkWrap: true,
                   children: [
                     for (final f in files)
@@ -578,6 +580,7 @@ class BackupScreen extends ConsumerWidget {
                         onTap: () => Navigator.of(ctx).pop(f),
                       ),
                   ],
+                  ),
                 ),
               );
               if (chosen == null || !context.mounted) return;
