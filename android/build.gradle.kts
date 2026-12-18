@@ -1,5 +1,7 @@
 allprojects {
     repositories {
+        // Maven Central mirror (Google). Avoids HTTP 429 rate limits on CI.
+        maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2/") }
         google()
         mavenCentral()
         // Tesseract4Android (offline OCR) is published only on JitPack.
