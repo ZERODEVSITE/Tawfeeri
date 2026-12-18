@@ -32,6 +32,37 @@ jobs:
           channel: stable
           cache: true
 
+      # The build was failing with HTTP 429 (Too Many Requests) from Maven
+      # Central / Gradle Plugin Portal. Three fixes: cache what Gradle
+      # downloads, add a Maven Central mirror, and retry the build.
+      - name: Cache Gradle
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('android/**/*.gradle*', 'android/gradle/wrapper/gradle-wrapper.properties', 'pubspec.lock') }}
+          restore-keys: |
+            gradle-${{ runner.os }}-
+
+      - name: Add Maven Central mirror for Gradle
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cat > ~/.gradle/init.d/mirrors.gradle <<'EOF'
+          def mirror = 'https://maven-central.storage-download.googleapis.com/maven2/'
+          beforeSettings { settings ->
+            settings.pluginManagement.repositories {
+              maven { url mirror }
+              gradlePluginPortal()
+              mavenCentral()
+            }
+          }
+          allprojects {
+            buildscript.repositories { maven { url mirror } }
+            repositories { maven { url mirror } }
+          }
+          EOF
+
       - name: Download Tesseract language data (Arabic + English OCR)
         run: |
           mkdir -p assets/tessdata
@@ -52,7 +83,13 @@ jobs:
         run: flutter test
 
       - name: Build release APK
-        run: flutter build apk --release
+        run: |
+          for attempt in 1 2 3; do
+            flutter build apk --release && exit 0
+            echo "Build attempt $attempt failed; waiting before retrying..."
+            sleep $((attempt * 45))
+          done
+          exit 1
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
