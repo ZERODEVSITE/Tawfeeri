@@ -295,6 +295,12 @@ class SettingsScreen extends ConsumerWidget {
           tile(LucideIcons.databaseBackup, l10n.backupTitle, ds.backupSub, '/backup'),
           const SizedBox(height: Tk.s8),
 
+          // ── Support ──
+          GlassSection(tr(context, 'الدعم والمساعدة', 'Help & support')),
+          tile(Icons.support_agent_rounded, tr(context, 'الدعم الفني', 'Technical support'),
+              tr(context, 'أسئلة شائعة، تواصل معنا، بلّغ عن مشكلة', 'FAQ, contact us, report a problem'), '/support'),
+          const SizedBox(height: Tk.s8),
+
           // ── About ──
           GlassSection(ds.aboutSection),
           tile(LucideIcons.info, l10n.aboutTitle,
@@ -817,12 +823,12 @@ const List<_PolicySection> _policySections = [
     'Where your data is stored',
     [
       'تُحفظ بياناتك محلياً داخل قاعدة بيانات (SQLite) وملفات إعدادات خاصة بالتطبيق على جهازك.',
-      'ولتسهيل الوصول إلى النسخ الاحتياطية وصور الفواتير، ينشئ التطبيق مجلداً باسم Tawfeeri في تخزين الجهاز يحتوي على صور الفواتير والنسخ الاحتياطية.',
+      'ولتسهيل الوصول إلى النسخ الاحتياطية وصور الفواتير، ينشئ التطبيق مجلداً باسم Tawfeeri APP في تخزين الجهاز يحتوي على صور الفواتير والنسخ الاحتياطية.',
       'لا تُرسل هذه الملفات إلى أي مكان إلا إذا قمت أنت بمشاركتها يدوياً.',
     ],
     [
       'Your data is stored locally in a database (SQLite) and app settings files on your device.',
-      'To make backups and invoice photos easy to reach, the app creates a folder named Tawfeeri in the device storage that holds invoice photos and backups.',
+      'To make backups and invoice photos easy to reach, the app creates a folder named Tawfeeri APP in the device storage that holds invoice photos and backups.',
       'These files are never sent anywhere unless you share them yourself.',
     ],
   ),
@@ -835,7 +841,7 @@ const List<_PolicySection> _policySections = [
       '•  الميكروفون: للإدخال الصوتي عند إضافة عنصر أو مصروف بصوتك، ولا يعمل إلا عند ضغطك على زر الميكروفون.',
       '•  الإشعارات: لتذكيرك بوجبات اليوم وانتهاء الصلاحية ونفاد المخزون والميزانية والتسوق.',
       '•  تشغيل التذكيرات بعد إعادة تشغيل الجهاز: حتى تعود التذكيرات المجدولة للعمل بعد إعادة تشغيل الهاتف أو تحديث التطبيق.',
-      '•  التخزين / الوصول إلى جميع الملفات: لإنشاء مجلد Tawfeeri وحفظ النسخ الاحتياطية وصور الفواتير فيه واستعادتها.',
+      '•  التخزين / الوصول إلى جميع الملفات: لإنشاء مجلد Tawfeeri APP وحفظ النسخ الاحتياطية وصور الفواتير فيه واستعادتها.',
       'يمكنك رفض أي إذن أو سحبه من إعدادات الجهاز في أي وقت، وستتوقف الميزة المرتبطة به فقط ويستمر باقي التطبيق في العمل.',
     ],
     [
@@ -844,7 +850,7 @@ const List<_PolicySection> _policySections = [
       '•  Microphone: for voice input when adding an item or expense by voice; used only when you tap the microphone button.',
       '•  Notifications: to remind you of today\'s meals, expiry, low stock, budget and shopping.',
       '•  Run reminders after device restart: so scheduled reminders come back after a phone restart or an app update.',
-      '•  Storage / all files access: to create the Tawfeeri folder and save and restore backups and invoice photos there.',
+      '•  Storage / all files access: to create the Tawfeeri APP folder and save and restore backups and invoice photos there.',
       'You can deny or revoke any permission in your device settings at any time; only the related feature stops and the rest of the app keeps working.',
     ],
   ),
@@ -867,11 +873,11 @@ const List<_PolicySection> _policySections = [
     'Photos',
     [
       'الصور التي تلتقطها أو تختارها (فواتير أو صورة شخصية) تُحفظ على جهازك فقط. لا يقوم التطبيق بتحليلها عبر الإنترنت ولا يرفعها لأي جهة.',
-      'يمكنك حذف أي صورة من داخل التطبيق، أو حذف ملفات مجلد Tawfeeri يدوياً من الجهاز.',
+      'يمكنك حذف أي صورة من داخل التطبيق، أو حذف ملفات مجلد Tawfeeri APP يدوياً من الجهاز.',
     ],
     [
       'Photos you take or pick (invoices or a profile photo) are saved on your device only. The app does not analyse them online and does not upload them anywhere.',
-      'You can delete any photo from inside the app, or delete the files in the Tawfeeri folder manually.',
+      'You can delete any photo from inside the app, or delete the files in the Tawfeeri APP folder manually.',
     ],
   ),
   _PolicySection(
@@ -890,13 +896,13 @@ const List<_PolicySection> _policySections = [
     'النسخ الاحتياطي والتصدير والمشاركة',
     'Backup, export and sharing',
     [
-      'يتيح لك التطبيق إنشاء نسخ احتياطية يدوية أو تلقائية داخل مجلد Tawfeeri على جهازك، واستعادتها لاحقاً.',
+      'يتيح لك التطبيق إنشاء نسخ احتياطية يدوية أو تلقائية داخل مجلد Tawfeeri APP على جهازك، واستعادتها لاحقاً.',
       'تحتوي النسخة الاحتياطية على بياناتك كاملة، فتعامل معها كملف شخصي واحتفظ بها في مكان آمن.',
       'مشاركة نسخة احتياطية أو قائمة تسوق أو صورة فاتورة تتم فقط عندما تضغط أنت زر المشاركة وتختار التطبيق الذي سيستلمها. ما يحدث للملف بعد ذلك يخضع لسياسة ذلك التطبيق.',
       'قد يتضمن النسخ الاحتياطي الخاص بنظام أندرويد أو بحسابك في Google (إن فعّلته أنت في إعدادات هاتفك) بيانات التطبيق. هذا الأمر يتحكم فيه نظام الجهاز وإعداداتك وليس التطبيق.',
     ],
     [
-      'The app lets you create manual or automatic backups inside the Tawfeeri folder on your device and restore them later.',
+      'The app lets you create manual or automatic backups inside the Tawfeeri APP folder on your device and restore them later.',
       'A backup contains all your data, so treat it as a personal file and keep it somewhere safe.',
       'Sharing a backup, a shopping list or an invoice photo happens only when you tap the share button and choose the app that will receive it. What happens to the file afterwards is governed by that app\'s policy.',
       'Android\'s own backup, or your Google account backup (if you enabled it in your phone settings), may include app data. This is controlled by your device system and settings, not by the app.',
@@ -933,11 +939,11 @@ const List<_PolicySection> _policySections = [
     'Data security',
     [
       'بما أن بياناتك على جهازك، فأمانها يعتمد في الأساس على حماية جهازك. ننصحك بتفعيل قفل الشاشة، وتحديث نظام الهاتف، وعدم تركه مفتوحاً أمام الآخرين.',
-      'وبما أن مجلد Tawfeeri قابل للوصول من تطبيقات إدارة الملفات، لا تحتفظ فيه بنسخ احتياطية إذا كنت تشارك جهازك مع أشخاص لا تثق بهم.',
+      'وبما أن مجلد Tawfeeri APP قابل للوصول من تطبيقات إدارة الملفات، لا تحتفظ فيه بنسخ احتياطية إذا كنت تشارك جهازك مع أشخاص لا تثق بهم.',
     ],
     [
       'Because your data lives on your device, its safety mainly depends on protecting your device. We recommend using a screen lock, keeping your phone system updated and not leaving it unlocked around others.',
-      'Since the Tawfeeri folder can be reached from file manager apps, do not keep backups there if you share your device with people you do not trust.',
+      'Since the Tawfeeri APP folder can be reached from file manager apps, do not keep backups there if you share your device with people you do not trust.',
     ],
   ),
   _PolicySection(
@@ -945,12 +951,12 @@ const List<_PolicySection> _policySections = [
     'Data retention and deletion',
     [
       'تبقى بياناتك على جهازك ما دمت تستخدم التطبيق. وأنت تملك السيطرة الكاملة عليها: تعدّلها وتحذفها وتصدّرها في أي وقت.',
-      'عند حذف التطبيق من الجهاز تُحذف قاعدة البيانات والإعدادات الداخلية. أما الملفات الموجودة في مجلد Tawfeeri (نسخ احتياطية وصور فواتير) فقد تبقى على الجهاز، ويمكنك حذفها يدوياً من تطبيق الملفات إن لم تعد تريدها.',
+      'عند حذف التطبيق من الجهاز تُحذف قاعدة البيانات والإعدادات الداخلية. أما الملفات الموجودة في مجلد Tawfeeri APP (نسخ احتياطية وصور فواتير) فقد تبقى على الجهاز، ويمكنك حذفها يدوياً من تطبيق الملفات إن لم تعد تريدها.',
       'ولأننا لا نحتفظ بأي نسخة من بياناتك، لا يمكننا استرجاعها لك إذا فقدتها دون نسخة احتياطية، فاحرص على إنشاء نسخ احتياطية بانتظام.',
     ],
     [
       'Your data stays on your device as long as you use the app, and you have full control: edit, delete and export it at any time.',
-      'When you uninstall the app, its database and internal settings are removed. Files in the Tawfeeri folder (backups and invoice photos) may remain on the device, and you can delete them manually from your files app if you no longer want them.',
+      'When you uninstall the app, its database and internal settings are removed. Files in the Tawfeeri APP folder (backups and invoice photos) may remain on the device, and you can delete them manually from your files app if you no longer want them.',
       'Because we keep no copy of your data, we cannot recover it if you lose it without a backup, so please back up regularly.',
     ],
   ),

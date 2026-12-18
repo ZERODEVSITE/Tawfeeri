@@ -13,6 +13,7 @@ import 'package:tawfeeri/recipes_screens.dart';
 import 'package:tawfeeri/reference_screens.dart';
 import 'package:tawfeeri/shopping_screen.dart';
 import 'package:tawfeeri/splash_onboarding_screens.dart';
+import 'package:tawfeeri/support_screen.dart';
 import 'package:tawfeeri/tokens.dart';
 import 'package:tawfeeri/design_kit.dart';
 
@@ -61,6 +62,7 @@ final appRouter = GoRouter(
     GoRoute(path: '/backup', pageBuilder: (_, state) => _slide(state, const BackupScreen())),
     GoRoute(path: '/settings', pageBuilder: (_, state) => _slide(state, const SettingsScreen())),
     GoRoute(path: '/about', pageBuilder: (_, state) => _slide(state, const AboutScreen())),
+    GoRoute(path: '/support', pageBuilder: (_, state) => _slide(state, const SupportScreen())),
   ],
 );
 
