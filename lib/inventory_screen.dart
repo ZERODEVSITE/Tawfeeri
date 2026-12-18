@@ -78,60 +78,57 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
             );
           }
 
-          return ListView.separated(
+          return bentoList(
             padding: const EdgeInsets.fromLTRB(Tk.s16, 4, Tk.s16, 110),
-            itemCount: items.length,
-            separatorBuilder: (_, __) => const SizedBox(height: 10),
-            itemBuilder: (context, idx) {
-              final item = items[idx];
-              final expired = item.isExpired();
-              final expiring = item.isExpiringSoon();
-              final low = item.isLowStock;
-              final tagColor = expired ? context.sem.danger : (expiring || low ? context.sem.warning : Tk.accent);
-              final th = item.lowThreshold;
-              return Reveal(
-                delayMs: (idx.clamp(0, 8)) * 40,
-                child: GlassTile(
+            children: [
+              for (final item in items)
+                BentoTile(
                   onTap: () => _openForm(existing: item),
-                  leading: IconOrb(icon: LucideIcons.package, size: 48, color: tagColor),
+                  leading: IconOrb(
+                    icon: LucideIcons.package,
+                    size: 44,
+                    color: item.isExpired() ? context.sem.danger : Tk.accent,
+                  ),
                   title: item.name,
                   subtitle: '${fmtNum(item.quantity)} ${localizedUnit(item.unit, l10n)}'
                       '${item.expiryDate != null ? ' • ${item.expiryDate}' : ''}',
                   extra: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      if (expired || expiring || low)
-                        StatusTag(label: expired ? l10n.expired : (expiring ? l10n.expiringSoon : l10n.lowStock), color: tagColor),
-                      if (th != null && th > 0) ...[
+                      if (item.isExpired() || item.isExpiringSoon() || item.isLowStock)
+                        StatusTag(
+                          label: item.isExpired() ? l10n.expired : (item.isExpiringSoon() ? l10n.expiringSoon : l10n.lowStock),
+                          color: item.isExpired() ? context.sem.danger : Tk.accent,
+                        ),
+                      if (item.lowThreshold != null && item.lowThreshold! > 0) ...[
                         const SizedBox(height: 6),
-                        GlowBar(value: (item.quantity / (th * 3)).clamp(0.04, 1.0), color: tagColor, height: 6),
+                        GlowBar(
+                          value: (item.quantity / (item.lowThreshold! * 3)).clamp(0.04, 1.0),
+                          color: item.isExpired() ? context.sem.danger : Tk.accent,
+                          height: 6,
+                        ),
                       ],
                     ],
                   ),
-                  trailing: Column(
+                  trailing: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          MiniAction(
-                            icon: LucideIcons.minusCircle,
-                            onTap: () async {
-                              if (item.id == null) return;
-                              await ref.read(inventoryRepoProvider).adjustQuantity(item.id!, -1);
-                              refreshAllData(ref);
-                            },
-                          ),
-                          MiniAction(
-                            icon: LucideIcons.plusCircle,
-                            color: Tk.accent,
-                            onTap: () async {
-                              if (item.id == null) return;
-                              await ref.read(inventoryRepoProvider).adjustQuantity(item.id!, 1);
-                              refreshAllData(ref);
-                            },
-                          ),
-                        ],
+                      MiniAction(
+                        icon: LucideIcons.minusCircle,
+                        onTap: () async {
+                          if (item.id == null) return;
+                          await ref.read(inventoryRepoProvider).adjustQuantity(item.id!, -1);
+                          refreshAllData(ref);
+                        },
+                      ),
+                      MiniAction(
+                        icon: LucideIcons.plusCircle,
+                        color: Tk.accent,
+                        onTap: () async {
+                          if (item.id == null) return;
+                          await ref.read(inventoryRepoProvider).adjustQuantity(item.id!, 1);
+                          refreshAllData(ref);
+                        },
                       ),
                       MiniAction(
                         icon: LucideIcons.trash2,
@@ -144,8 +141,7 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
                     ],
                   ),
                 ),
-              );
-            },
+            ],
           );
         },
       ),

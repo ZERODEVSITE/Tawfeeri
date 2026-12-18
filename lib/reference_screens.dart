@@ -270,16 +270,8 @@ class _ReferenceScreenState extends State<ReferenceScreen> {
     final doneness = data['doneness'] as Map<String, dynamic>;
     List<String> tips(Map<String, dynamic> m) => _list(m['tips']).map((t) => _pairTxt(t, lang)).toList();
 
-    Widget info(Map<String, dynamic> m, IconData icon) => _card(Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          IconOrb(icon: icon, size: 46),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              _heading(context, _txt(m, 'name', lang)),
-              _muted(context, _txt(m, 'desc', lang)),
-            ]),
-          ),
-        ]));
+    Widget info(Map<String, dynamic> m, IconData icon) =>
+        BentoTile(leading: IconOrb(icon: icon, size: 40), title: _txt(m, 'name', lang), subtitle: _txt(m, 'desc', lang));
 
     Widget temp(Map<String, dynamic> m, String title, String sub, Color color) => _card(Row(children: [
           Container(
@@ -299,7 +291,7 @@ class _ReferenceScreenState extends State<ReferenceScreen> {
 
     final levels = _list(doneness['levels']);
     final safe = _list(doneness['safe']);
-    return ListView(padding: _pad, children: [
+    return bentoList(padding: _pad, children: [
       GlassSegments<String>(
         value: _section,
         onChanged: (v) => setState(() => _section = v),

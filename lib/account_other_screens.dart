@@ -36,15 +36,13 @@ class SettingsScreen extends ConsumerWidget {
     final notifier = ref.read(settingsControllerProvider.notifier);
     final name = settings.userName.trim();
 
-    Widget tile(IconData icon, String title, String sub, String route) => Padding(
-          padding: const EdgeInsets.only(bottom: 10),
-          child: GlassTile(
-            onTap: () => context.push(route),
-            leading: IconOrb(icon: icon, size: 46),
-            title: title,
-            subtitle: sub,
-            trailing: const Icon(LucideIcons.chevronRight, size: 18),
-          ),
+    Widget tile(IconData icon, String title, String sub, String route) => BentoTile(
+          onTap: () => context.push(route),
+          leading: IconOrb(icon: icon, size: 44),
+          title: title,
+          subtitle: sub,
+          trailing: Icon(Directionality.of(context) == TextDirection.rtl ? LucideIcons.chevronLeft : LucideIcons.chevronRight, size: 18),
+          trailingTop: true,
         );
 
     Widget quick(IconData icon, String label, String route) => Expanded(
@@ -98,7 +96,7 @@ class SettingsScreen extends ConsumerWidget {
     return GlassPage(
       title: l10n.settingsTitle,
       subtitle: ds.settingsSub,
-      body: ListView(
+      body: bentoList(
         padding: const EdgeInsets.fromLTRB(Tk.s16, 4, Tk.s16, Tk.s32),
         children: [
           // ── Profile ──
@@ -345,7 +343,7 @@ class HouseholdScreen extends ConsumerWidget {
             );
           }
           final portions = members.fold<double>(0, (s, m) => s + m.portionFactor);
-          return ListView(
+          return bentoList(
             padding: const EdgeInsets.fromLTRB(Tk.s16, 4, Tk.s16, 110),
             children: [
               ManageHero(
@@ -354,42 +352,34 @@ class HouseholdScreen extends ConsumerWidget {
                 value: l10n.membersCount(members.length),
                 stats: [(label: l10n.portionFactor, value: fmtNum(portions))],
               ),
-              ...members.map((m) {
-                final age = switch (m.ageGroup) {
-                  'child' => l10n.ageChild,
-                  'teen' => l10n.ageTeen,
-                  'senior' => l10n.ageSenior,
-                  _ => l10n.ageAdult,
-                };
-                return Padding(
-                  padding: const EdgeInsets.only(bottom: 10),
-                  child: GlassTile(
-                    onTap: () => _open(context, ref, existing: m),
-                    leading: Container(
-                      width: 48,
-                      height: 48,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: Tk.accent,
-                      ),
-                      child: Text(m.name.isNotEmpty ? m.name.characters.first.toUpperCase() : '?',
-                          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 18)),
-                    ),
-                    title: m.name,
-                    subtitle: '$age • ${l10n.portionFactor}: ${fmtNum(m.portionFactor)}',
-                    extra: m.allergies != null ? StatusTag(label: m.allergies!, color: context.sem.warning) : null,
-                    trailing: MiniAction(
-                      icon: LucideIcons.trash2,
-                      color: context.sem.danger,
-                      onTap: () async {
-                        if (m.id == null) return;
-                        await deleteWithUndo(context, ref, 'household_members', m.id!);
-                      },
-                    ),
+              for (final m in members)
+                BentoTile(
+                  onTap: () => _open(context, ref, existing: m),
+                  leading: Container(
+                    width: 44,
+                    height: 44,
+                    alignment: Alignment.center,
+                    decoration: const BoxDecoration(shape: BoxShape.circle, color: Tk.accent),
+                    child: Text(m.name.isNotEmpty ? m.name.characters.first.toUpperCase() : '?',
+                        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 18)),
                   ),
-                );
-              }),
+                  title: m.name,
+                  subtitle: '${switch (m.ageGroup) {
+                    'child' => l10n.ageChild,
+                    'teen' => l10n.ageTeen,
+                    'senior' => l10n.ageSenior,
+                    _ => l10n.ageAdult,
+                  }} • ${fmtNum(m.portionFactor)}',
+                  extra: m.allergies != null ? StatusTag(label: m.allergies!, color: context.sem.danger) : null,
+                  trailing: MiniAction(
+                    icon: LucideIcons.trash2,
+                    color: context.sem.danger,
+                    onTap: () async {
+                      if (m.id == null) return;
+                      await deleteWithUndo(context, ref, 'household_members', m.id!);
+                    },
+                  ),
+                ),
             ],
           );
         },

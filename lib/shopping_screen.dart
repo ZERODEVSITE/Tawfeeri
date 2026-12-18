@@ -116,7 +116,7 @@ class ShoppingScreen extends ConsumerWidget {
           final totalEst = data.items.fold<Money>(Money.zero, (s, i) => s + i.estPrice);
           final progress = data.items.isEmpty ? 0.0 : boughtCount / data.items.length;
 
-          return ListView(
+          return bentoList(
             padding: const EdgeInsets.fromLTRB(Tk.s16, 4, Tk.s16, 110),
             children: [
               Reveal(
@@ -163,58 +163,50 @@ class ShoppingScreen extends ConsumerWidget {
               ),
               const SizedBox(height: Tk.s16),
               GlassSection(ds.itemsInList),
-              ...List.generate(data.items.length, (idx) {
-                final item = data.items[idx];
-                return Padding(
-                  padding: const EdgeInsets.only(bottom: 10),
-                  child: Reveal(
-                    delayMs: (idx.clamp(0, 8)) * 40,
-                    child: GlassTile(
-                      onTap: () async {
-                        if (item.id == null) return;
-                        await ref.read(shoppingRepoProvider).toggleBought(item.id!, !item.isBought);
-                        refreshAllData(ref);
-                      },
-                      leading: AnimatedContainer(
-                        duration: const Duration(milliseconds: 220),
-                        width: 34,
-                        height: 34,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: item.isBought ? Tk.accent : Colors.transparent,
-                          border: Border.all(color: item.isBought ? Tk.accent : context.sem.softBorder, width: 2),
-                        ),
-                        child: item.isBought ? const Icon(LucideIcons.check, size: 18, color: Colors.white) : null,
-                      ),
-                      title: item.name,
-                      subtitle: '${fmtNum(item.quantity)} ${localizedUnit(item.unit, l10n)} • ${formatMoney(item.estPrice, context)}'
-                          '${item.suggestedStoreName != null ? ' • ${item.suggestedStoreName}' : ''}',
-                      trailing: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          if (item.productId != null)
-                            MiniAction(
-                              icon: LucideIcons.store,
-                              tooltip: l10n.recordStorePrice,
-                              onTap: () async {
-                                final product = await ref.read(storeProductRepoProvider).getProduct(item.productId!);
-                                if (product != null && context.mounted) await showStorePrices(context, product);
-                              },
-                            ),
-                          MiniAction(
-                            icon: LucideIcons.trash2,
-                            color: context.sem.danger,
-                            onTap: () async {
-                              if (item.id == null) return;
-                              await deleteWithUndo(context, ref, 'shopping_list_items', item.id!);
-                            },
-                          ),
-                        ],
-                      ),
+              for (final item in data.items)
+                BentoTile(
+                  onTap: () async {
+                    if (item.id == null) return;
+                    await ref.read(shoppingRepoProvider).toggleBought(item.id!, !item.isBought);
+                    refreshAllData(ref);
+                  },
+                  leading: AnimatedContainer(
+                    duration: const Duration(milliseconds: 220),
+                    width: 34,
+                    height: 34,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: item.isBought ? Tk.accent : Colors.transparent,
+                      border: Border.all(color: item.isBought ? Tk.accent : context.sem.softBorder, width: 2),
                     ),
+                    child: item.isBought ? const Icon(LucideIcons.check, size: 18, color: Colors.white) : null,
                   ),
-                );
-              }),
+                  title: item.name,
+                  subtitle: '${fmtNum(item.quantity)} ${localizedUnit(item.unit, l10n)} • ${formatMoney(item.estPrice, context)}'
+                      '${item.suggestedStoreName != null ? ' • ${item.suggestedStoreName}' : ''}',
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (item.productId != null)
+                        MiniAction(
+                          icon: LucideIcons.store,
+                          tooltip: l10n.recordStorePrice,
+                          onTap: () async {
+                            final product = await ref.read(storeProductRepoProvider).getProduct(item.productId!);
+                            if (product != null && context.mounted) await showStorePrices(context, product);
+                          },
+                        ),
+                      MiniAction(
+                        icon: LucideIcons.trash2,
+                        color: context.sem.danger,
+                        onTap: () async {
+                          if (item.id == null) return;
+                          await deleteWithUndo(context, ref, 'shopping_list_items', item.id!);
+                        },
+                      ),
+                    ],
+                  ),
+                ),
             ],
           );
         },

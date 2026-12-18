@@ -105,21 +105,19 @@ class RamadanScreen extends ConsumerWidget {
           ),
         );
 
-    Widget shortcut(IconData icon, String title, String subtitle, String route) => Padding(
-          padding: const EdgeInsets.only(bottom: 10),
-          child: GlassTile(
-            leading: IconOrb(icon: icon, size: 46),
-            title: title,
-            subtitle: subtitle,
-            trailing: const Icon(Icons.chevron_right_rounded),
-            onTap: () => route == '/meals' ? context.go(route) : context.push(route),
-          ),
+    Widget shortcut(IconData icon, String title, String subtitle, String route) => BentoTile(
+          leading: IconOrb(icon: icon, size: 44),
+          title: title,
+          subtitle: subtitle,
+          trailing: Icon(Directionality.of(context) == TextDirection.rtl ? Icons.chevron_left_rounded : Icons.chevron_right_rounded),
+          trailingTop: true,
+          onTap: () => route == '/meals' ? context.go(route) : context.push(route),
         );
 
     return GlassPage(
       title: tr(context, 'وضع رمضان', 'Ramadan mode'),
       subtitle: status,
-      body: ListView(
+      body: bentoList(
         padding: const EdgeInsets.fromLTRB(Tk.s16, 4, Tk.s16, Tk.s32),
         children: [
           GlassCard(

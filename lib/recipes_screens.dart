@@ -167,28 +167,22 @@ class _RecipesLibraryScreenState extends ConsumerState<RecipesLibraryScreen> {
             return GlassEmpty(icon: LucideIcons.bookOpen, message: all.isEmpty ? l10n.noDataYet : ds.nothingFound);
           }
 
-          return ListView.separated(
+          return bentoList(
             padding: const EdgeInsets.fromLTRB(Tk.s16, 4, Tk.s16, 110),
-            itemCount: filtered.length + 1,
-            separatorBuilder: (_, __) => const SizedBox(height: 10),
-            itemBuilder: (context, idx) {
-              if (idx == 0) {
-                return ManageHero(
-                  icon: LucideIcons.chefHat,
-                  label: l10n.recipesTitle,
-                  value: '${filtered.length}',
-                  stats: [
-                    (label: tr(context, 'الكل', 'All'), value: '${all.length}'),
-                    (label: l10n.favorites, value: '${all.where((x) => x.isFavorite).length}'),
-                  ],
-                );
-              }
-              final r = filtered[idx - 1];
-              return Reveal(
-                delayMs: (idx.clamp(0, 8)) * 35,
-                child: GlassTile(
+            children: [
+              ManageHero(
+                icon: LucideIcons.chefHat,
+                label: l10n.recipesTitle,
+                value: '${filtered.length}',
+                stats: [
+                  (label: tr(context, 'الكل', 'All'), value: '${all.length}'),
+                  (label: l10n.favorites, value: '${all.where((x) => x.isFavorite).length}'),
+                ],
+              ),
+              for (final r in filtered)
+                BentoTile(
                   onTap: r.id != null ? () => context.push('/recipes/${r.id}') : null,
-                  leading: const IconOrb(icon: LucideIcons.chefHat, size: 50),
+                  leading: const IconOrb(icon: LucideIcons.chefHat, size: 44),
                   title: r.localizedName(lang),
                   subtitle: recipeCategoryLabel(r.category, lang),
                   extra: Wrap(
@@ -196,10 +190,9 @@ class _RecipesLibraryScreenState extends ConsumerState<RecipesLibraryScreen> {
                     runSpacing: 6,
                     children: [
                       StatusTag(label: '${r.totalMinutes} ${l10n.minutesShort}', color: Tk.accent),
-                      StatusTag(label: l10n.servingsCount(r.servings), color: Tk.accent),
                       StatusTag(label: formatMoney(r.estimatedCost, context), color: Tk.accent),
                       if (!(ref.watch(allergyCheckerProvider).valueOrNull?.isSafe(r) ?? true))
-                        StatusTag(label: '⚠️ ${tr(context, 'حساسية', 'Allergy')}', color: context.sem.danger),
+                        StatusTag(label: tr(context, 'حساسية', 'Allergy'), color: context.sem.danger),
                     ],
                   ),
                   trailing: MiniAction(
@@ -213,8 +206,7 @@ class _RecipesLibraryScreenState extends ConsumerState<RecipesLibraryScreen> {
                     },
                   ),
                 ),
-              );
-            },
+            ],
           );
         },
       ),

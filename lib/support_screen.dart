@@ -381,7 +381,7 @@ class _SupportScreenState extends ConsumerState<SupportScreen> {
 
     return GlassPage(
       title: tr(context, 'الدعم الفني', 'Technical support'),
-      body: ListView(
+      body: bentoList(
         padding: const EdgeInsets.fromLTRB(Tk.s16, 4, Tk.s16, Tk.s32),
         children: [
           Reveal(child: _HeaderCard(isAr: isAr)),
@@ -682,7 +682,7 @@ class _HeaderCard extends StatelessWidget {
 
 // ───────────────────────────── link tile ─────────────────────────────
 
-class _LinkTile extends StatelessWidget {
+class _LinkTile extends StatelessWidget with BentoCell {
   const _LinkTile({
     required this.icon,
     required this.title,
@@ -699,11 +699,10 @@ class _LinkTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GlassTile(
-      leading: IconOrb(icon: icon, size: 46),
+    return BentoTile(
+      leading: IconOrb(icon: icon, size: 44),
       title: title,
       subtitle: subtitle,
-      accent: highlight ? Tk.accent : null,
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [

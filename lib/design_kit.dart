@@ -45,16 +45,27 @@ class GlassCard extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     final sem = Theme.of(context).extension<SemanticColors>()!;
     final br = BorderRadius.circular(radius);
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    // Liquid glass in one colour: a faint tint of the app colour over the
+    // surface, a hairline edge, and a thin specular line along the top.
+    final fill = Color.alphaBlend(Tk.accent.withValues(alpha: dark ? 0.07 : 0.045), cs.surface);
+    final edge = glow ? Tk.accent : Tk.accent.withValues(alpha: dark ? 0.30 : 0.20);
     return Material(
-      color: cs.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: br,
-        side: BorderSide(color: glow ? Tk.accent : sem.softBorder, width: glow ? 1.4 : 1),
-      ),
+      color: fill,
+      shape: RoundedRectangleBorder(borderRadius: br, side: BorderSide(color: edge, width: glow ? 1.4 : 1)),
       clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(padding: padding, child: child),
+      child: Stack(
+        fit: StackFit.passthrough,
+        children: [
+          InkWell(onTap: onTap, child: Padding(padding: padding, child: child)),
+          Positioned(
+            top: 0,
+            left: radius * 0.6,
+            right: radius * 0.6,
+            height: 1,
+            child: IgnorePointer(child: ColoredBox(color: Colors.white.withValues(alpha: dark ? 0.12 : 0.9))),
+          ),
+        ],
       ),
     );
   }
@@ -651,6 +662,7 @@ class StatusTag extends StatelessWidget {
         decoration: BoxDecoration(
           color: color.withValues(alpha: 0.14),
           borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: color.withValues(alpha: 0.25), width: 0.8),
         ),
         child: Text(label, style: Theme.of(context).textTheme.labelSmall?.copyWith(color: color, fontWeight: FontWeight.w800)),
       );
@@ -670,8 +682,8 @@ class GlassSegments<T> extends StatelessWidget {
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(22),
-        color: Theme.of(context).colorScheme.surface,
-        border: Border.all(color: sem.softBorder),
+        color: Color.alphaBlend(Tk.accent.withValues(alpha: 0.06), Theme.of(context).colorScheme.surface),
+        border: Border.all(color: Tk.accent.withValues(alpha: 0.22)),
       ),
       child: Row(
         children: items.map((it) {
@@ -769,13 +781,111 @@ class GlassSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
         padding: padding,
-        child: Text(
-          title,
-          style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                color: Tk.accent,
-                fontWeight: FontWeight.w800,
-                letterSpacing: 0.3,
-              ),
+        child: Row(
+          children: [
+            Container(width: 4, height: 16, decoration: BoxDecoration(color: Tk.accent, borderRadius: BorderRadius.circular(4))),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(title, style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
+            ),
+          ],
         ),
       );
+}
+
+
+/// Marker for widgets that [bentoRows] may pack two per row.
+mixin BentoCell on Widget {}
+
+/// Square-ish bento tile for two-column layouts. Takes the same parameters as
+/// [GlassTile]; the icon sits on top, the text below, actions at the end.
+class BentoTile extends StatelessWidget with BentoCell {
+  const BentoTile({
+    super.key,
+    required this.title,
+    this.subtitle,
+    this.extra,
+    this.leading,
+    this.trailing,
+    this.onTap,
+    this.trailingTop = false,
+  });
+  final String title;
+  final String? subtitle;
+  final Widget? extra;
+  final Widget? leading;
+  final Widget? trailing;
+  final VoidCallback? onTap;
+  final bool trailingTop; // put [trailing] beside the icon instead of at the bottom
+
+  @override
+  Widget build(BuildContext context) {
+    final tt = Theme.of(context).textTheme;
+    final sem = Theme.of(context).extension<SemanticColors>()!;
+    final top = leading != null || (trailingTop && trailing != null);
+    return GlassCard(
+      radius: 22,
+      onTap: onTap,
+      padding: const EdgeInsets.all(14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (top) ...[
+            Row(children: [if (leading != null) leading!, const Spacer(), if (trailingTop && trailing != null) trailing!]),
+            const SizedBox(height: 10),
+          ],
+          Text(title, maxLines: 2, overflow: TextOverflow.ellipsis, style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
+          if (subtitle != null) ...[
+            const SizedBox(height: 3),
+            Text(subtitle!, maxLines: 3, overflow: TextOverflow.ellipsis, style: tt.bodySmall?.copyWith(color: sem.mutedText)),
+          ],
+          if (extra != null) ...[const SizedBox(height: 8), extra!],
+          if (!trailingTop && trailing != null)
+            Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: FittedBox(fit: BoxFit.scaleDown, alignment: AlignmentDirectional.centerEnd, child: trailing!),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Packs consecutive [BentoTile]s two per row; any other widget keeps the full width.
+List<Widget> bentoRows(List<Widget> kids, {double gap = 10}) {
+  final out = <Widget>[];
+  final buf = <Widget>[];
+  void flush() {
+    for (var i = 0; i < buf.length; i += 2) {
+      final b = i + 1 < buf.length ? buf[i + 1] : const SizedBox.shrink();
+      out.add(Padding(
+        padding: EdgeInsets.only(bottom: gap),
+        child: IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [Expanded(child: buf[i]), SizedBox(width: gap), Expanded(child: b)],
+          ),
+        ),
+      ));
+    }
+    buf.clear();
+  }
+
+  for (final k in kids) {
+    if (k is BentoCell) {
+      buf.add(k);
+    } else {
+      flush();
+      out.add(k);
+    }
+  }
+  flush();
+  return out;
+}
+
+/// Scrolling page body that lays [BentoTile]s out as a two-column bento grid.
+Widget bentoList({required EdgeInsetsGeometry padding, required List<Widget> children}) {
+  final cells = bentoRows(children);
+  return ListView.builder(padding: padding, itemCount: cells.length, itemBuilder: (_, i) => cells[i]);
 }

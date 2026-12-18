@@ -233,12 +233,11 @@ class BudgetScreen extends ConsumerWidget {
                     ),
                   ),
                   const SizedBox(height: Tk.s16),
-                  ...expenses.map((e) {
-                    return Padding(
-                      padding: const EdgeInsets.only(bottom: 10),
-                      child: GlassTile(
+                  ...bentoRows([
+                    for (final e in expenses)
+                      BentoTile(
                         onTap: () => _expense(context, ref, existing: e),
-                        leading: const IconOrb(icon: LucideIcons.receipt, size: 46),
+                        leading: const IconOrb(icon: LucideIcons.receipt, size: 44),
                         title: formatMoney(e.amount, context),
                         subtitle: '${e.spentAt.substring(0, 10)}'
                             '${e.categoryCode != null ? ' • ${catName(e.categoryCode!)}' : ''}'
@@ -252,8 +251,7 @@ class BudgetScreen extends ConsumerWidget {
                           },
                         ),
                       ),
-                    );
-                  }),
+                  ]),
                 ],
               );
             },
@@ -324,28 +322,22 @@ class StoresScreen extends ConsumerWidget {
               onAction: () => _open(context, ref),
             );
           }
-          return ListView.separated(
+          return bentoList(
             padding: const EdgeInsets.fromLTRB(Tk.s16, 4, Tk.s16, 110),
-            itemCount: stores.length + 1,
-            separatorBuilder: (_, __) => const SizedBox(height: 10),
-            itemBuilder: (context, idx) {
-              if (idx == 0) {
-                return ManageHero(
-                  icon: LucideIcons.store,
-                  label: l10n.storesTitle,
-                  value: '${stores.length}',
-                  stats: [
-                    (label: tr(context, 'المفضلة', 'Favorites'), value: '${stores.where((x) => x.isFavorite).length}'),
-                    (label: l10n.delivers, value: '${stores.where((x) => x.delivers).length}'),
-                  ],
-                );
-              }
-              final s = stores[idx - 1];
-              return Reveal(
-                delayMs: (idx.clamp(0, 8)) * 40,
-                child: GlassTile(
+            children: [
+              ManageHero(
+                icon: LucideIcons.store,
+                label: l10n.storesTitle,
+                value: '${stores.length}',
+                stats: [
+                  (label: tr(context, 'المفضلة', 'Favorites'), value: '${stores.where((x) => x.isFavorite).length}'),
+                  (label: l10n.delivers, value: '${stores.where((x) => x.delivers).length}'),
+                ],
+              ),
+              for (final s in stores)
+                BentoTile(
                   onTap: () => _open(context, ref, existing: s),
-                  leading: IconOrb(icon: LucideIcons.store, size: 48, color: s.isFavorite ? context.sem.gold : Tk.accent),
+                  leading: const IconOrb(icon: LucideIcons.store, size: 44),
                   title: s.name,
                   subtitle: '${_typeLabel(s.type, l10n)}${s.area != null ? ' • ${s.area}' : ''}',
                   extra: s.delivers ? StatusTag(label: l10n.delivers, color: Tk.accent) : null,
@@ -354,7 +346,7 @@ class StoresScreen extends ConsumerWidget {
                     children: [
                       MiniAction(
                         icon: s.isFavorite ? Icons.star_rounded : Icons.star_border_rounded,
-                        color: s.isFavorite ? context.sem.gold : null,
+                        color: s.isFavorite ? Tk.accent : null,
                         onTap: () async {
                           if (s.id == null) return;
                           await ref.read(storeProductRepoProvider).toggleFavoriteStore(s.id!, !s.isFavorite);
@@ -372,8 +364,7 @@ class StoresScreen extends ConsumerWidget {
                     ],
                   ),
                 ),
-              );
-            },
+            ],
           );
         },
       ),
@@ -599,60 +590,47 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
             ),
           );
 
-          return ListView.builder(
+          return bentoList(
             padding: const EdgeInsets.fromLTRB(Tk.s16, 4, Tk.s16, 110),
-            itemCount: rows.length,
-            itemBuilder: (context, idx) {
-              final row = rows[idx];
-              if (row is Widget) return row;
-              if (row is CategoryItem) {
-                return _ProductGroupHeader(
-                  icon: _categoryIcon(row.code),
-                  title: row.localizedName(lang),
-                  count: groups[row.id]?.length ?? 0,
-                );
-              }
-              if (row is _Uncategorised) {
-                return _ProductGroupHeader(
-                  icon: LucideIcons.tag,
-                  title: tr(context, 'بدون تصنيف', 'Uncategorised'),
-                  count: row.count,
-                );
-              }
-              final p = row as Product;
-              return Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: GlassTile(
-                  onTap: () => _edit(p),
-                  leading: IconOrb(icon: _categoryIcon(catById[p.categoryId]?.code), size: 44),
-                  title: p.localizedName(lang),
-                  subtitle: localizedUnit(p.unit, l10n),
-                  trailing: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      GestureDetector(
-                        behavior: HitTestBehavior.opaque,
-                        onTap: () => _editPrice(p, lang),
-                        child: Container(
-                          margin: const EdgeInsets.symmetric(horizontal: 4),
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-                          decoration: BoxDecoration(color: Tk.accent.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(12)),
-                          child: Text(
-                            p.defaultPrice != null ? formatMoney(p.defaultPrice!, context) : '-',
-                            style: context.tt.titleSmall?.copyWith(fontWeight: FontWeight.w800, color: Tk.accent),
+            children: [
+              for (final row in rows)
+                if (row is Widget)
+                  row
+                else if (row is CategoryItem)
+                  _ProductGroupHeader(icon: _categoryIcon(row.code), title: row.localizedName(lang), count: groups[row.id]?.length ?? 0)
+                else if (row is _Uncategorised)
+                  _ProductGroupHeader(icon: LucideIcons.tag, title: tr(context, 'بدون تصنيف', 'Uncategorised'), count: row.count)
+                else if (row is Product)
+                  BentoTile(
+                    onTap: () => _edit(row),
+                    leading: IconOrb(icon: _categoryIcon(catById[row.categoryId]?.code), size: 40),
+                    title: row.localizedName(lang),
+                    subtitle: localizedUnit(row.unit, l10n),
+                    trailing: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          onTap: () => _editPrice(row, lang),
+                          child: Container(
+                            margin: const EdgeInsets.symmetric(horizontal: 4),
+                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+                            decoration: BoxDecoration(color: Tk.accent.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(12)),
+                            child: Text(
+                              row.defaultPrice != null ? formatMoney(row.defaultPrice!, context) : '-',
+                              style: context.tt.titleSmall?.copyWith(fontWeight: FontWeight.w800, color: Tk.accent),
+                            ),
                           ),
                         ),
-                      ),
-                      MiniAction(
-                        icon: LucideIcons.store,
-                        tooltip: l10n.recordStorePrice,
-                        onTap: () => showStorePrices(context, p),
-                      ),
-                    ],
+                        MiniAction(
+                          icon: LucideIcons.store,
+                          tooltip: l10n.recordStorePrice,
+                          onTap: () => showStorePrices(context, row),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-              );
-            },
+            ],
           );
         },
       ),
