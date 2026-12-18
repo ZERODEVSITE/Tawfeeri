@@ -120,10 +120,10 @@ class _ReferenceScreenState extends State<ReferenceScreen> {
 
   Widget _badge(BuildContext context, String text, Color color, [IconData? icon]) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-        decoration: BoxDecoration(color: color.withValues(alpha: 0.13), borderRadius: BorderRadius.circular(12)),
+        decoration: BoxDecoration(color: context.sem.raised, borderRadius: BorderRadius.circular(12)),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
-          if (icon != null) ...[Icon(icon, size: 15, color: color), const SizedBox(width: 5)],
-          Flexible(child: Text(text, style: context.tt.labelMedium?.copyWith(color: color, fontWeight: FontWeight.w800))),
+          if (icon != null) ...[Icon(icon, size: 15, color: readableOn(context, color)), const SizedBox(width: 5)],
+          Flexible(child: Text(text, style: context.tt.labelMedium?.copyWith(color: readableOn(context, color), fontWeight: FontWeight.w800))),
         ]),
       );
 
@@ -172,7 +172,7 @@ class _ReferenceScreenState extends State<ReferenceScreen> {
               Padding(
                 padding: const EdgeInsets.only(top: 12),
                 child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  const Icon(Icons.check_circle_rounded, size: 18, color: Tk.accent),
+                  Icon(Icons.check_circle_rounded, size: 18, color: context.sem.accentText),
                   const SizedBox(width: 10),
                   Expanded(child: Text(l, style: context.tt.bodyMedium?.copyWith(height: 1.55))),
                 ]),
@@ -228,12 +228,12 @@ class _ReferenceScreenState extends State<ReferenceScreen> {
     Widget cell(IconData icon, String label, String value, Color color) => Expanded(
           child: Container(
             padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(color: color.withValues(alpha: 0.11), borderRadius: BorderRadius.circular(16)),
+            decoration: BoxDecoration(color: context.sem.raised, borderRadius: BorderRadius.circular(16)),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(children: [
-                Icon(icon, size: 18, color: color),
+                Icon(icon, size: 18, color: readableOn(context, color)),
                 const SizedBox(width: 6),
-                Flexible(child: Text(label, style: context.tt.labelMedium?.copyWith(color: color, fontWeight: FontWeight.w800))),
+                Flexible(child: Text(label, style: context.tt.labelMedium?.copyWith(color: readableOn(context, color), fontWeight: FontWeight.w800))),
               ]),
               const SizedBox(height: 6),
               Text(value, style: context.tt.bodyMedium?.copyWith(fontWeight: FontWeight.w700, height: 1.4)),
@@ -345,7 +345,7 @@ class _ReferenceScreenState extends State<ReferenceScreen> {
       }
       children.add(_card(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         _heading(context, _txt(t, 'term', lang)),
-        Text(_txt(t, 'term', other), style: context.tt.labelMedium?.copyWith(color: Tk.accent)),
+        Text(_txt(t, 'term', other), style: context.tt.labelMedium?.copyWith(color: context.sem.accentText)),
         const SizedBox(height: 8),
         Text(_txt(t, 'def', lang), style: context.tt.bodyMedium?.copyWith(height: 1.6)),
       ])));
@@ -399,23 +399,23 @@ class _ReferenceScreenState extends State<ReferenceScreen> {
   }
 }
 
-/// Green banner that opens each kitchen guide.
+/// Solid brand banner that opens each kitchen guide.
 Widget _hero(BuildContext context, IconData icon, String title, String sub) => Container(
       padding: const EdgeInsets.all(Tk.s20),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(Tk.r28),
-        gradient: Tk.heroGradient,
+        color: Tk.accent,
       ),
       child: Row(children: [
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(title, style: context.tt.headlineSmall?.copyWith(color: Colors.white, fontWeight: FontWeight.w900, height: 1.3)),
             const SizedBox(height: 6),
-            Text(sub, style: context.tt.bodySmall?.copyWith(color: Colors.white.withValues(alpha: 0.85), height: 1.5)),
+            Text(sub, style: context.tt.bodySmall?.copyWith(color: Colors.white, height: 1.5)),
           ]),
         ),
         const SizedBox(width: 12),
-        Icon(icon, size: 64, color: Colors.white.withValues(alpha: 0.28)),
+        Icon(icon, size: 56, color: Colors.white),
       ]),
     );
 
@@ -561,7 +561,7 @@ class _ConverterScreenState extends State<ConverterScreen> {
                   children: [
                     Text(tr(context, 'النتيجة', 'Result'), style: context.tt.labelMedium?.copyWith(color: context.sem.mutedText)),
                     const SizedBox(height: 6),
-                    Text(result, style: context.tt.headlineSmall?.copyWith(fontWeight: FontWeight.w800, color: Tk.accent, height: 1.5)),
+                    Text(result, style: context.tt.headlineSmall?.copyWith(fontWeight: FontWeight.w800, color: context.sem.accentText, height: 1.5)),
                     const SizedBox(height: 8),
                     Text(
                       tr(context, 'الكوب = 240 مل. الأوزان تقريبية وتختلف حسب الكبس والنوع.',
@@ -625,7 +625,7 @@ class _ConverterScreenState extends State<ConverterScreen> {
                         padding: const EdgeInsets.symmetric(vertical: 4),
                         child: Row(
                           children: [
-                            SizedBox(width: 130, child: Text(row.$1, style: context.tt.labelLarge?.copyWith(fontWeight: FontWeight.w800, color: Tk.accent))),
+                            SizedBox(width: 130, child: Text(row.$1, style: context.tt.labelLarge?.copyWith(fontWeight: FontWeight.w800, color: context.sem.accentText))),
                             Expanded(child: Text(row.$2, style: context.tt.bodySmall)),
                           ],
                         ),

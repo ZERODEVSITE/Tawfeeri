@@ -94,7 +94,6 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with TickerProvider
     final bowlP = _t(0.10, 0.48, Curves.easeOutCubic);
     final leafL = _t(0.40, 0.72, Curves.elasticOut);
     final leafR = _t(0.48, 0.80, Curves.elasticOut);
-    final sweep = _t(0.74, 0.98, Curves.easeInOut);
     final settle = _t(0.60, 0.80, Curves.easeOutBack);
 
     final stack = SizedBox(
@@ -117,25 +116,8 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with TickerProvider
       ),
     );
 
-    // Gold light sweep across the finished mark.
-    final shimmer = ShaderMask(
-      blendMode: BlendMode.srcATop,
-      shaderCallback: (rect) {
-        final c = (-0.3 + 1.6 * sweep);
-        double st(double v) => v.clamp(0.0, 1.0);
-        return LinearGradient(
-          begin: const Alignment(-1, -0.4),
-          end: const Alignment(1, 0.4),
-          colors: [
-            Colors.white.withValues(alpha: 0),
-            Colors.white.withValues(alpha: sweep > 0 && sweep < 1 ? 0.85 : 0),
-            Colors.white.withValues(alpha: 0),
-          ],
-          stops: [st(c - 0.14), st(c), st(c + 0.14)],
-        ).createShader(rect);
-      },
-      child: stack,
-    );
+    // The finished mark is shown flat: no light sweep, no gradient.
+    final shimmer = stack;
 
     return Transform.scale(scale: 0.94 + 0.06 * settle.clamp(0.0, 1.2), child: shimmer);
   }
@@ -149,7 +131,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with TickerProvider
   Widget build(BuildContext context) {
     final l10n = AppL10n.of(context);
     return Scaffold(
-      backgroundColor: Tk.bgDeep,
+      backgroundColor: Tk.bgDark,
       body: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: () {
@@ -232,7 +214,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with TickerProvider
                             opacity: tagP,
                             child: Transform.translate(
                               offset: Offset(0, (1 - tagP) * 12),
-                              child: Text(l10n.appTagline, style: context.tt.bodyMedium?.copyWith(color: Tk.accent)),
+                              child: Text(l10n.appTagline, style: context.tt.bodyMedium?.copyWith(color: context.sem.accentText)),
                             ),
                           ),
                         ],
@@ -247,9 +229,9 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with TickerProvider
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Text(l10n.poweredBy, style: context.tt.labelMedium?.copyWith(color: Colors.white70)),
+                              Text(l10n.poweredBy, style: context.tt.labelMedium?.copyWith(color: Tk.mutedDark)),
                               const SizedBox(height: 4),
-                              Text(l10n.offlineBadge, style: context.tt.labelSmall?.copyWith(color: Tk.accent)),
+                              Text(l10n.offlineBadge, style: context.tt.labelSmall?.copyWith(color: context.sem.accentText)),
                             ],
                           ),
                         ),
@@ -337,8 +319,8 @@ class _FormPainter extends CustomPainter {
       final r = s.dist * (1 - e);
       final pos = c + Offset(math.cos(s.angle), math.sin(s.angle)) * r;
       final alpha = (math.sin(p * math.pi)).clamp(0.0, 1.0);
-      final col = (s.gold ? Tk.accent : Tk.accent).withValues(alpha: alpha);
-            canvas.drawCircle(pos, s.size, Paint()..color = col);
+      final col = (s.gold ? Tk.gold : Tk.accent).withValues(alpha: alpha);
+      canvas.drawCircle(pos, s.size, Paint()..color = col);
     }
 
     // Shockwave ring when the leaves land.
@@ -587,9 +569,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         height: 132,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          color: Tk.accent.withValues(alpha: 0.14),
+          color: context.sem.raised,
         ),
-        child: Icon(icon, size: 58, color: Tk.accent),
+        child: Icon(icon, size: 58, color: context.sem.accentText),
       );
 
   Widget _pageBody(List<Widget> children) => SingleChildScrollView(
@@ -620,17 +602,17 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         labelText: label,
         hintText: hint,
         counterText: '',
-        prefixIcon: Icon(icon, color: Tk.accent),
+        prefixIcon: Icon(icon, color: context.sem.accentText),
         filled: true,
-        fillColor: Tk.accent.withValues(alpha: 0.07),
+        fillColor: context.cs.surface,
         contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(24),
-          borderSide: BorderSide(color: Tk.accent.withValues(alpha: 0.35)),
+          borderSide: BorderSide(color: context.sem.mutedText),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(24),
-          borderSide: BorderSide(color: Tk.accent.withValues(alpha: 0.35)),
+          borderSide: BorderSide(color: context.sem.softBorder),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(24),
@@ -646,7 +628,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         path: avatarPath,
         size: 132,
         initial: name.isEmpty ? null : name.characters.first.toUpperCase(),
-        fallback: const Icon(LucideIcons.userCheck, size: 58, color: Tk.accent),
+        fallback: Icon(LucideIcons.userCheck, size: 58, color: context.sem.accentText),
         showBadge: true,
         onTap: () => changeProfilePhoto(context, ref),
       ),
@@ -737,7 +719,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       else if (hint != null)
         Padding(
           padding: const EdgeInsets.only(bottom: 8),
-          child: Text(hint, textAlign: TextAlign.center, style: context.tt.bodyMedium?.copyWith(color: Tk.accent, fontWeight: FontWeight.w700)),
+          child: Text(hint, textAlign: TextAlign.center, style: context.tt.bodyMedium?.copyWith(color: context.sem.accentText, fontWeight: FontWeight.w700)),
         ),
       Text(
         tr(context, 'يمكنك تخطي هذه الخطوة وتحديد الميزانية لاحقاً', 'You can skip this step and set the budget later'),
@@ -762,9 +744,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           style: OutlinedButton.styleFrom(
             padding: EdgeInsets.zero,
             shape: const CircleBorder(),
-            side: BorderSide(color: Tk.accent.withValues(alpha: onTap == null ? 0.2 : 0.6)),
+            side: BorderSide(color: onTap == null ? context.sem.softBorder : context.sem.accentText, width: 1.4),
           ),
-          child: Icon(icon, size: 20, color: onTap == null ? context.sem.mutedText : Tk.accent),
+          child: Icon(icon, size: 20, color: onTap == null ? context.sem.mutedText : context.sem.accentText),
         ),
       );
 
@@ -775,17 +757,17 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
-        color: Tk.accent.withValues(alpha: count > 0 ? 0.10 : 0.05),
+        color: context.cs.surface,
         borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: Tk.accent.withValues(alpha: count > 0 ? 0.45 : 0.2)),
+        border: Border.all(color: count > 0 ? Tk.accent : context.sem.softBorder, width: count > 0 ? 1.6 : 1),
       ),
       child: Row(
         children: [
           Container(
             width: 44,
             height: 44,
-            decoration: BoxDecoration(shape: BoxShape.circle, color: Tk.accent.withValues(alpha: 0.14)),
-            child: Icon(_groupIcons[group], color: Tk.accent),
+            decoration: BoxDecoration(shape: BoxShape.circle, color: context.sem.raised),
+            child: Icon(_groupIcons[group], color: context.sem.accentText),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -831,7 +813,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               ? tr(context, 'لم تحدد أحداً، سنستخدم 4 حصص افتراضياً', 'Nobody selected, we will use 4 portions by default')
               : tr(context, 'الإجمالي: $total أفراد • حوالي $_servings حصة', 'Total: $total people • about $_servings portions'),
           textAlign: TextAlign.center,
-          style: context.tt.bodyMedium?.copyWith(color: Tk.accent, fontWeight: FontWeight.w700),
+          style: context.tt.bodyMedium?.copyWith(color: context.sem.accentText, fontWeight: FontWeight.w700),
         ),
       ),
       const SizedBox(height: Tk.s8),
@@ -935,10 +917,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                         style: OutlinedButton.styleFrom(
                           minimumSize: const Size(58, 58),
                           padding: EdgeInsets.zero,
-                          side: BorderSide(color: Tk.accent.withValues(alpha: 0.5)),
+                          side: BorderSide(color: context.sem.mutedText, width: 1.2),
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
                         ),
-                        child: const Icon(Icons.arrow_back_rounded, color: Tk.accent),
+                        child: Icon(Icons.arrow_back_rounded, color: context.sem.accentText),
                       ),
                       const SizedBox(width: 12),
                     ],

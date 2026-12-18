@@ -615,10 +615,10 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
                           child: Container(
                             margin: const EdgeInsets.symmetric(horizontal: 4),
                             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-                            decoration: BoxDecoration(color: Tk.accent.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(12)),
+                            decoration: BoxDecoration(color: context.sem.raised, borderRadius: BorderRadius.circular(12)),
                             child: Text(
                               row.defaultPrice != null ? formatMoney(row.defaultPrice!, context) : '-',
-                              style: context.tt.titleSmall?.copyWith(fontWeight: FontWeight.w800, color: Tk.accent),
+                              style: context.tt.titleSmall?.copyWith(fontWeight: FontWeight.w800, color: context.sem.accentText),
                             ),
                           ),
                         ),
@@ -662,8 +662,8 @@ class _ProductGroupHeader extends StatelessWidget {
           ),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-            decoration: BoxDecoration(color: Tk.accent.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(12)),
-            child: Text('$count', style: context.tt.labelLarge?.copyWith(color: Tk.accent, fontWeight: FontWeight.w800)),
+            decoration: BoxDecoration(color: context.sem.raised, borderRadius: BorderRadius.circular(12)),
+            child: Text('$count', style: context.tt.labelLarge?.copyWith(color: context.sem.accentText, fontWeight: FontWeight.w800)),
           ),
         ],
       ),

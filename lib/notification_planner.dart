@@ -57,7 +57,7 @@ List<PlannedNotification> planNotifications({
       if (today.isNotEmpty) {
         final unsafe = today.any((m) => unsafeRecipeIds.contains(m.recipeId));
         final names = _names(today.map((m) => m.displayTitle(lang)), ar);
-        final warning = !unsafe ? '' : (ar ? ' ⚠️ فيها وجبة لا تناسب حساسية مسجلة.' : ' ⚠️ One meal conflicts with an allergy.');
+        final warning = !unsafe ? '' : (ar ? ' تنبيه: فيها وجبة لا تناسب حساسية مسجلة.' : ' Note: one meal conflicts with an allergy.');
         add(1, date, 9, ar ? 'وجبات النهارده' : 'Today’s meals', '$names$warning');
       } else if (!askedToPlan && !meals.any((m) => m.day.compareTo(key) >= 0)) {
         final before = out.length;

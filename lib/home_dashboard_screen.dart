@@ -181,7 +181,7 @@ class HomeDashboardScreen extends ConsumerWidget {
                                     children: todayMeals
                                         .take(2)
                                         .map((m) => _MealTile(
-                                              title: '${unsafeMeal(ref, m) ? '⚠️ ' : ''}${m.displayTitle(lang)}',
+                                              title: '${unsafeMeal(ref, m) ? (lang == 'ar' ? 'تنبيه: ' : 'Alert: ') : ''}${m.displayTitle(lang)}',
                                               subtitle: '${_mealTypeLabel(m.mealType, l10n)} • ${formatMoney(m.estCost, context)}',
                                               cooked: m.cooked,
                                               onTap: m.recipeId != null ? () => context.push('/recipes/${m.recipeId}') : () => context.go('/meals'),
@@ -211,7 +211,7 @@ class HomeDashboardScreen extends ConsumerWidget {
                                   Row(
                                     children: [
                                       Icon(alerts.isEmpty ? LucideIcons.checkCircle2 : LucideIcons.alertTriangle,
-                                          size: 20, color: alerts.isEmpty ? Tk.accent : context.sem.gold),
+                                          size: 20, color: alerts.isEmpty ? context.sem.accentText : context.sem.gold),
                                       const SizedBox(width: 6),
                                       Expanded(
                                         child: Text(
@@ -524,7 +524,7 @@ class _StockRow extends StatelessWidget {
           const SizedBox(height: 2),
           Text('$label • ${item.quantity} ${localizedUnit(item.unit, l10n)}',
               maxLines: 1, overflow: TextOverflow.ellipsis,
-              style: context.tt.labelSmall?.copyWith(color: color)),
+              style: context.tt.labelSmall?.copyWith(color: readableOn(context, color))),
           if (showBar) ...[
             const SizedBox(height: 5),
             GlowBar(value: (item.quantity / (th * 2)).clamp(0.05, 1.0), color: color, height: 6),
@@ -545,7 +545,7 @@ class _MealTile extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Material(
-        color: context.cs.onSurface.withValues(alpha: 0.04),
+        color: context.sem.raised,
         borderRadius: BorderRadius.circular(Tk.r16),
         child: InkWell(
           borderRadius: BorderRadius.circular(Tk.r16),
@@ -571,7 +571,7 @@ class _MealTile extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 6),
-                Icon(cooked ? LucideIcons.checkCircle2 : LucideIcons.utensils, size: 20, color: Tk.accent),
+                Icon(cooked ? LucideIcons.checkCircle2 : LucideIcons.utensils, size: 20, color: context.sem.accentText),
               ],
             ),
           ),
@@ -637,11 +637,6 @@ class _ChefHero extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: Stack(
         children: [
-          PositionedDirectional(
-            end: -30,
-            top: -24,
-            child: Icon(LucideIcons.chefHat, size: 170, color: Colors.white.withValues(alpha: 0.10)),
-          ),
           InkWell(
             onTap: onTap,
             child: Padding(
@@ -654,8 +649,8 @@ class _ChefHero extends StatelessWidget {
                       Container(
                         width: 44,
                         height: 44,
-                        decoration: BoxDecoration(borderRadius: BorderRadius.circular(15), color: Colors.white.withValues(alpha: 0.18)),
-                        child: const Icon(LucideIcons.sparkles, size: 22, color: Colors.white),
+                        decoration: BoxDecoration(borderRadius: BorderRadius.circular(15), color: Colors.white),
+                        child: const Icon(LucideIcons.sparkles, size: 22, color: Tk.accent),
                       ),
                       const SizedBox(width: 12),
                       Expanded(child: Text(eyebrow, style: context.tt.labelLarge?.copyWith(color: Colors.white, fontWeight: FontWeight.w700))),
@@ -664,7 +659,7 @@ class _ChefHero extends StatelessWidget {
                   const SizedBox(height: Tk.s20),
                   Text(title, style: context.tt.headlineSmall?.copyWith(color: Colors.white, fontWeight: FontWeight.w800, height: 1.25)),
                   const SizedBox(height: Tk.s8),
-                  Text(subtitle, style: context.tt.bodyMedium?.copyWith(color: Colors.white.withValues(alpha: 0.85), height: 1.55)),
+                  Text(subtitle, style: context.tt.bodyMedium?.copyWith(color: Colors.white, height: 1.55)),
                   const SizedBox(height: Tk.s16),
                   Wrap(
                     spacing: 8,
@@ -673,7 +668,7 @@ class _ChefHero extends StatelessWidget {
                         .map((c) => Container(
                               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                               decoration: BoxDecoration(
-                                color: Colors.white.withValues(alpha: 0.16),
+                                border: Border.all(color: Colors.white, width: 1.2),
                                 borderRadius: BorderRadius.circular(30),
                               ),
                               child: Text(c, style: context.tt.labelMedium?.copyWith(color: Colors.white, fontWeight: FontWeight.w600)),

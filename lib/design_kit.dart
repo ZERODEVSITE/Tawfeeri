@@ -1,56 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:tawfeeri/app_theme.dart';
 import 'package:tawfeeri/tokens.dart';
 
-/// Visual building blocks for the glass-dark TAWFEERI design.
+/// Visual building blocks for the flat TAWFEERI design (solid colours only).
 /// Design only: no data or business logic lives here.
 
-/// Page background: solid colour with a soft blue wash fading out from the top.
+/// Page background: one flat colour. No washes, no gradients.
 class AppBackdrop extends StatelessWidget {
   const AppBackdrop({super.key, required this.child});
   final Widget child;
 
   @override
-  Widget build(BuildContext context) {
-    final dark = Theme.of(context).brightness == Brightness.dark;
-    return _TopWash(color: Theme.of(context).scaffoldBackgroundColor, dark: dark, child: child);
-  }
-}
-
-class _TopWash extends StatelessWidget {
-  const _TopWash({required this.color, required this.dark, required this.child});
-  final Color color;
-  final bool dark;
-  final Widget child;
-  @override
-  Widget build(BuildContext context) => ColoredBox(
-        color: color,
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            Positioned(
-              top: 0,
-              left: 0,
-              right: 0,
-              height: 300,
-              child: IgnorePointer(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: dark
-                          ? [Tk.accent.withValues(alpha: 0.38), Tk.accentDeep.withValues(alpha: 0.2), Colors.transparent]
-                          : [Tk.accent.withValues(alpha: 0.13), Tk.accent.withValues(alpha: 0.04), Colors.transparent],
-                      stops: const [0, 0.5, 1],
-                    ),
-                  ),
-                ),
-              ),
-            ),
-            child,
-          ],
-        ),
-      );
+  Widget build(BuildContext context) => ColoredBox(color: Theme.of(context).scaffoldBackgroundColor, child: child);
 }
 
 /// Same backdrop but always dark (splash screen).
@@ -59,8 +20,12 @@ class AppBackdropAlways extends StatelessWidget {
   final Widget child;
   @override
   Widget build(BuildContext context) =>
-      Theme(data: Theme.of(context).copyWith(brightness: Brightness.dark), child: _TopWash(color: Tk.bgDark, dark: true, child: child));
+      Theme(data: AppTheme.dark(Localizations.localeOf(context)), child: ColoredBox(color: Tk.bgDark, child: child));
 }
+
+/// Picks the brand colour variant that reads well as text or an icon on the
+/// current surface; every other colour passes through unchanged.
+Color readableOn(BuildContext context, Color c) => c == Tk.accent ? context.sem.accentText : c;
 
 /// Flat card: solid surface + 1px border. [glow] only strengthens the border
 /// with the accent color (no halo, no gradient).
@@ -83,27 +48,12 @@ class GlassCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final br = BorderRadius.circular(radius);
-    final dark = Theme.of(context).brightness == Brightness.dark;
-    // Matte glass: neutral lifted surface, hairline edge, thin specular line on top.
-    final fill = dark ? Color.alphaBlend(Colors.white.withValues(alpha: 0.035), cs.surface) : cs.surface;
-    final edge = glow ? Tk.accent : (dark ? Colors.white.withValues(alpha: 0.09) : Tk.accent.withValues(alpha: 0.14));
+    final edge = glow ? Tk.accent : context.sem.softBorder;
     return Material(
-      color: fill,
-      shape: RoundedRectangleBorder(borderRadius: br, side: BorderSide(color: edge, width: glow ? 1.4 : 1)),
+      color: cs.surface,
+      shape: RoundedRectangleBorder(borderRadius: br, side: BorderSide(color: edge, width: glow ? 1.6 : 1)),
       clipBehavior: Clip.antiAlias,
-      child: Stack(
-        fit: StackFit.passthrough,
-        children: [
-          InkWell(onTap: onTap, child: Padding(padding: padding, child: child)),
-          Positioned(
-            top: 0,
-            left: radius * 0.6,
-            right: radius * 0.6,
-            height: 1,
-            child: IgnorePointer(child: ColoredBox(color: Colors.white.withValues(alpha: dark ? 0.12 : 0.9))),
-          ),
-        ],
-      ),
+      child: InkWell(onTap: onTap, child: Padding(padding: padding, child: child)),
     );
   }
 }
@@ -158,7 +108,7 @@ class GlowBar extends StatelessWidget {
   }
 }
 
-/// Round icon holder: dark glass disc with a light icon (tinted when [color] is given).
+/// Round icon holder: neutral disc with a solid icon colour.
 class IconOrb extends StatelessWidget {
   const IconOrb({super.key, required this.icon, this.size = 48, this.color});
   final IconData icon;
@@ -166,21 +116,17 @@ class IconOrb extends StatelessWidget {
   final Color? color;
   @override
   Widget build(BuildContext context) {
-    final dark = Theme.of(context).brightness == Brightness.dark;
-    final c = color ?? (dark ? Tk.textDark : Tk.accent);
-    final fill = color != null
-        ? color!.withValues(alpha: 0.14)
-        : (dark ? Colors.white.withValues(alpha: 0.07) : Tk.accent.withValues(alpha: 0.10));
+    final c = readableOn(context, color ?? Tk.accent);
     return Container(
       width: size,
       height: size,
-      decoration: BoxDecoration(shape: BoxShape.circle, color: fill),
+      decoration: BoxDecoration(shape: BoxShape.circle, color: context.sem.raised),
       child: Icon(icon, size: size * 0.48, color: c),
     );
   }
 }
 
-/// Pill chip: soft glass when idle, blue-to-navy when [filled].
+/// Pill chip: neutral when idle, solid brand colour when [filled].
 class GlassPill extends StatelessWidget {
   const GlassPill({super.key, required this.label, this.icon, this.onTap, this.filled = false});
   final String label;
@@ -190,24 +136,22 @@ class GlassPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tt = Theme.of(context).textTheme;
-    final dark = Theme.of(context).brightness == Brightness.dark;
-    final fg = filled ? Colors.white : (dark ? Tk.textDark : Tk.accent);
+    final fg = filled ? Colors.white : Theme.of(context).colorScheme.onSurface;
     final r = BorderRadius.circular(40);
     return Material(
       color: Colors.transparent,
       borderRadius: r,
       child: Ink(
         decoration: BoxDecoration(
-          gradient: filled ? Tk.heroGradient : null,
-          color: filled ? null : (dark ? Colors.white.withValues(alpha: 0.07) : Tk.accent.withValues(alpha: 0.10)),
+          color: filled ? Tk.accent : context.sem.raised,
           borderRadius: r,
-          border: filled && dark ? Border.all(color: Colors.white.withValues(alpha: 0.2)) : null,
+          border: filled ? null : Border.all(color: context.sem.softBorder),
         ),
         child: InkWell(
           borderRadius: r,
           onTap: onTap,
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -404,11 +348,10 @@ class SkeletonBox extends StatelessWidget {
   final double radius;
   @override
   Widget build(BuildContext context) {
-    final on = Theme.of(context).colorScheme.onSurface;
     return Container(
       width: width,
       height: height,
-      decoration: BoxDecoration(color: on.withValues(alpha: 0.10), borderRadius: BorderRadius.circular(radius)),
+      decoration: BoxDecoration(color: context.sem.softBorder, borderRadius: BorderRadius.circular(radius)),
     );
   }
 }
@@ -524,8 +467,9 @@ class GlassPage extends StatelessWidget {
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       floatingActionButton: fab,
       body: AppBackdrop(
+        // Bottom inset is kept so content never hides behind the system
+        // gesture bar; inside the tab shell the nav bar already removes it.
         child: SafeArea(
-          bottom: false,
           child: Column(
             children: [
               Padding(
@@ -620,10 +564,7 @@ class GlowFab extends StatelessWidget {
       highlightElevation: 0,
       backgroundColor: Tk.accent,
       foregroundColor: Colors.white,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(28),
-        side: Theme.of(context).brightness == Brightness.dark ? BorderSide(color: Colors.white.withValues(alpha: 0.2)) : BorderSide.none,
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
       icon: Icon(icon, size: 24),
       label: Text(label, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
     );
@@ -690,7 +631,7 @@ class MiniAction extends StatelessWidget {
   final String? tooltip;
   @override
   Widget build(BuildContext context) {
-    final c = color ?? Theme.of(context).extension<SemanticColors>()!.mutedText;
+    final c = readableOn(context, color ?? Theme.of(context).extension<SemanticColors>()!.mutedText);
     return Tooltip(
       message: tooltip ?? '',
       child: InkResponse(
@@ -702,21 +643,23 @@ class MiniAction extends StatelessWidget {
   }
 }
 
-/// Coloured status chip ("low stock", "expired", ...).
+/// Status chip ("low stock", "expired", ...): outline and text share one solid colour.
 class StatusTag extends StatelessWidget {
   const StatusTag({super.key, required this.label, required this.color});
   final String label;
   final Color color;
   @override
-  Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-        decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.14),
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: color.withValues(alpha: 0.25), width: 0.8),
-        ),
-        child: Text(label, style: Theme.of(context).textTheme.labelSmall?.copyWith(color: color, fontWeight: FontWeight.w800)),
-      );
+  Widget build(BuildContext context) {
+    final c = readableOn(context, color);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: c, width: 1.2),
+      ),
+      child: Text(label, style: Theme.of(context).textTheme.labelSmall?.copyWith(color: c, fontWeight: FontWeight.w800)),
+    );
+  }
 }
 
 /// Pill-style segmented control replacing SegmentedButton.
@@ -729,13 +672,12 @@ class GlassSegments<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     final sem = Theme.of(context).extension<SemanticColors>()!;
     final tt = Theme.of(context).textTheme;
-    final dark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(22),
-        color: Color.alphaBlend(Tk.accent.withValues(alpha: 0.06), Theme.of(context).colorScheme.surface),
-        border: Border.all(color: Tk.accent.withValues(alpha: 0.22)),
+        color: Theme.of(context).colorScheme.surface,
+        border: Border.all(color: sem.softBorder),
       ),
       child: Row(
         children: items.map((it) {
@@ -750,7 +692,7 @@ class GlassSegments<T> extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(vertical: 11),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(18),
-                  color: sel ? (dark ? Colors.white.withValues(alpha: 0.14) : Tk.accent) : Colors.transparent,
+                  color: sel ? Tk.accent : Colors.transparent,
                 ),
                 alignment: Alignment.center,
                 child: Text(
@@ -782,14 +724,14 @@ class GlassSearch extends StatelessWidget {
       onChanged: onChanged,
       decoration: InputDecoration(
         hintText: hint,
-        prefixIcon: const Icon(Icons.search_rounded, color: Tk.accent),
+        prefixIcon: Icon(Icons.search_rounded, color: context.sem.accentText),
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       ),
     );
   }
 }
 
-/// Centered empty-state with a glowing orb and an optional action.
+/// Centered empty-state with an icon disc and an optional action.
 class GlassEmpty extends StatelessWidget {
   const GlassEmpty({super.key, required this.icon, required this.message, this.actionLabel, this.onAction});
   final IconData icon;
@@ -809,8 +751,8 @@ class GlassEmpty extends StatelessWidget {
             Container(
               width: 96,
               height: 96,
-              decoration: BoxDecoration(shape: BoxShape.circle, color: Tk.accent.withValues(alpha: 0.12)),
-              child: Icon(icon, size: 42, color: Tk.accent),
+              decoration: BoxDecoration(shape: BoxShape.circle, color: sem.raised),
+              child: Icon(icon, size: 42, color: sem.accentText),
             ),
             const SizedBox(height: Tk.s20),
             Text(message, textAlign: TextAlign.center, style: tt.bodyLarge?.copyWith(color: sem.mutedText, height: 1.5)),
@@ -902,7 +844,12 @@ List<Widget> bentoRows(List<Widget> kids, {double gap = 10}) {
   final buf = <Widget>[];
   void flush() {
     for (var i = 0; i < buf.length; i += 2) {
-      final b = i + 1 < buf.length ? buf[i + 1] : const SizedBox.shrink();
+      if (i + 1 >= buf.length) {
+        // An odd last tile takes the full width instead of leaving a hole.
+        out.add(Padding(padding: EdgeInsets.only(bottom: gap), child: buf[i]));
+        continue;
+      }
+      final b = buf[i + 1];
       out.add(Padding(
         padding: EdgeInsets.only(bottom: gap),
         child: IntrinsicHeight(
@@ -931,5 +878,10 @@ List<Widget> bentoRows(List<Widget> kids, {double gap = 10}) {
 /// Scrolling page body that lays [BentoTile]s out as a two-column bento grid.
 Widget bentoList({required EdgeInsetsGeometry padding, required List<Widget> children}) {
   final cells = bentoRows(children);
-  return ListView.builder(padding: padding, itemCount: cells.length, itemBuilder: (_, i) => cells[i]);
+  // Extra room at the end so the floating add button never covers the last row.
+  return ListView.builder(
+    padding: padding.add(const EdgeInsets.only(bottom: 48)),
+    itemCount: cells.length,
+    itemBuilder: (_, i) => cells[i],
+  );
 }

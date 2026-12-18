@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:tawfeeri/app_localizations.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -15,6 +16,8 @@ import 'package:tawfeeri/storage_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Draw behind the system bars; AppTheme.overlayFor keeps their colour in sync.
+  await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
 
   final db = await AppDatabase.instance();
   final settingsRepo = SettingsRepository();
@@ -66,6 +69,17 @@ class TawfeeriApp extends ConsumerWidget {
       darkTheme: AppTheme.dark(locale),
       themeMode: settings.themeMode,
       routerConfig: appRouter,
+      builder: (context, child) {
+        final mq = MediaQuery.of(context);
+        return AnnotatedRegion<SystemUiOverlayStyle>(
+          value: AppTheme.overlayFor(Theme.of(context).brightness),
+          // Very large system font sizes break fixed-height cards; cap them.
+          child: MediaQuery(
+            data: mq.copyWith(textScaler: mq.textScaler.clamp(minScaleFactor: 0.9, maxScaleFactor: 1.25)),
+            child: child ?? const SizedBox.shrink(),
+          ),
+        );
+      },
     );
   }
 }

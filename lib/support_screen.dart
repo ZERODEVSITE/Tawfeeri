@@ -312,9 +312,9 @@ String _checksToText(List<_Check> checks, bool ar) {
   final b = StringBuffer();
   for (final c in checks) {
     final icon = switch (c.level) {
-      _Level.ok => '✅',
-      _Level.warn => '⚠️',
-      _Level.fail => '❌',
+      _Level.ok => ar ? '[سليم]' : '[OK]',
+      _Level.warn => ar ? '[تنبيه]' : '[WARN]',
+      _Level.fail => ar ? '[خطأ]' : '[FAIL]',
     };
     b.writeln('$icon ${ar ? c.titleAr : c.titleEn}: ${ar ? c.detailAr : c.detailEn}');
   }
@@ -463,7 +463,7 @@ class _SupportScreenState extends ConsumerState<SupportScreen> {
             textInputAction: TextInputAction.search,
             decoration: InputDecoration(
               hintText: tr(context, 'ابحث في الأسئلة...', 'Search the questions...'),
-              prefixIcon: const Icon(Icons.search_rounded, color: Tk.accent),
+              prefixIcon: Icon(Icons.search_rounded, color: context.sem.accentText),
               suffixIcon: query.isEmpty
                   ? null
                   : IconButton(
@@ -505,7 +505,7 @@ class _SupportScreenState extends ConsumerState<SupportScreen> {
               padding: const EdgeInsets.all(18),
               child: Column(
                 children: [
-                  const Icon(Icons.search_off_rounded, size: 40, color: Tk.accent),
+                  Icon(Icons.search_off_rounded, size: 40, color: context.sem.accentText),
                   const SizedBox(height: 10),
                   Text(
                     tr(context, 'ما لقيناش إجابة مطابقة', 'No matching answer found'),
@@ -615,7 +615,7 @@ class _SupportScreenState extends ConsumerState<SupportScreen> {
           const SizedBox(height: Tk.s24),
           Center(
             child: Text(
-              tr(context, 'شكراً لثقتك في توفيري ❤️', 'Thank you for trusting Tawfeeri ❤️'),
+              tr(context, 'شكراً لثقتك في توفيري', 'Thank you for trusting Tawfeeri'),
               style: context.tt.bodySmall?.copyWith(color: context.sem.mutedText),
             ),
           ),
@@ -737,7 +737,7 @@ class _FaqTile extends StatelessWidget {
           tilePadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
           childrenPadding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
           expandedCrossAxisAlignment: CrossAxisAlignment.start,
-          leading: Icon(item.category.icon, color: Tk.accent, size: 22),
+          leading: Icon(item.category.icon, color: context.sem.accentText, size: 22),
           title: Text(
             isAr ? item.qAr : item.qEn,
             style: context.tt.titleSmall?.copyWith(fontWeight: FontWeight.w700, height: 1.4),
@@ -966,15 +966,15 @@ class _ReportScreenState extends ConsumerState<_ReportScreen> {
     final b = StringBuffer()
       ..writeln(_type.tag)
       ..writeln('────────────')
-      ..writeln('📌 القسم: ${_area.ar}')
+      ..writeln('القسم: ${_area.ar}')
       ..writeln()
-      ..writeln('📝 الوصف:')
+      ..writeln('الوصف:')
       ..writeln(_description.text.trim());
     final steps = _steps.text.trim();
     if (steps.isNotEmpty) {
       b
         ..writeln()
-        ..writeln('🔁 خطوات التكرار:')
+        ..writeln('خطوات التكرار:')
         ..writeln(steps);
     }
     if (_includeDevice) {
@@ -987,7 +987,7 @@ class _ReportScreenState extends ConsumerState<_ReportScreen> {
       b
         ..writeln()
         ..writeln('────────────')
-        ..writeln('📱 معلومات الجهاز:')
+        ..writeln('معلومات الجهاز:')
         ..writeln('• التطبيق: توفيري ${info.version} (${info.build})')
         ..writeln('• الجهاز: ${info.device}')
         ..writeln('• أندرويد: ${info.androidLabel}')
@@ -1003,7 +1003,7 @@ class _ReportScreenState extends ConsumerState<_ReportScreen> {
       if (checks.isNotEmpty) {
         b
           ..writeln()
-          ..writeln('🩺 فحص التطبيق:')
+          ..writeln('فحص التطبيق:')
           ..writeln(_checksToText(checks, true));
       }
     }
@@ -1026,7 +1026,7 @@ class _ReportScreenState extends ConsumerState<_ReportScreen> {
       final text = await _compose();
       await Clipboard.setData(ClipboardData(text: text));
       if (!mounted) return;
-      _toast(context, tr(context, 'تم نسخ البلاغ ✅ الصقه في مجموعة الدعم وابعته', 'Report copied ✅ paste it in the support group and send it'));
+      _toast(context, tr(context, 'تم نسخ البلاغ. الصقه في مجموعة الدعم وابعته', 'Report copied. Paste it in the support group and send it'));
       await _openLink(context, SupportConfig.supportGroupUrl);
       await _clearDraft();
     } finally {
@@ -1147,7 +1147,7 @@ class _ReportScreenState extends ConsumerState<_ReportScreen> {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Icon(Icons.lock_outline_rounded, size: 20, color: Tk.accent),
+                  Icon(Icons.lock_outline_rounded, size: 20, color: context.sem.accentText),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(

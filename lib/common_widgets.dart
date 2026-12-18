@@ -97,9 +97,8 @@ class EstimatedPriceBadge extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
-        color: context.sem.gold.withValues(alpha: 0.14),
         borderRadius: BorderRadius.circular(Tk.r8),
-        border: Border.all(color: context.sem.gold.withValues(alpha: 0.35)),
+        border: Border.all(color: context.sem.gold, width: 1.2),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,

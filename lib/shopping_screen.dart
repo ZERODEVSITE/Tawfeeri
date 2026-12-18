@@ -129,7 +129,7 @@ class ShoppingScreen extends ConsumerWidget {
                       const SizedBox(height: 4),
                       Text(
                         formatMoney(totalEst, context),
-                        style: context.tt.headlineMedium?.copyWith(fontWeight: FontWeight.w800, color: Tk.accent),
+                        style: context.tt.headlineMedium?.copyWith(fontWeight: FontWeight.w800, color: context.sem.accentText),
                       ),
                       const SizedBox(height: Tk.s12),
                       GlowBar(value: progress),

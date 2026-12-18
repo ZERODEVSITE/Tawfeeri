@@ -185,7 +185,7 @@ class _NavItem extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 7),
             constraints: const BoxConstraints(minWidth: 56),
             decoration: BoxDecoration(
-              gradient: selected ? Tk.heroGradient : null,
+              color: selected ? Tk.accent : Colors.transparent,
               borderRadius: BorderRadius.circular(20),
             ),
             child: Column(

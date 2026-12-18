@@ -222,7 +222,7 @@ class _MealPlannerScreenState extends ConsumerState<MealPlannerScreen> {
                         padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
                         child: Row(
                           children: [
-                            Text(day, style: context.tt.titleSmall?.copyWith(fontWeight: FontWeight.w800, color: isToday ? Tk.accent : null)),
+                            Text(day, style: context.tt.titleSmall?.copyWith(fontWeight: FontWeight.w800, color: isToday ? context.sem.accentText : null)),
                             if (isToday) ...[const SizedBox(width: 8), StatusTag(label: ds.today, color: Tk.accent)],
                             const Spacer(),
                             Text(formatMoney(dayCost, context), style: context.tt.labelMedium?.copyWith(color: context.sem.mutedText)),
@@ -252,11 +252,11 @@ class _MealPlannerScreenState extends ConsumerState<MealPlannerScreen> {
                                   ),
                                   if (hitsFor(item).isNotEmpty)
                                     Text(
-                                      '⚠️ ${tr(context, 'حساسية', 'Allergy')}: ${hitsFor(item).map((h) => h.label).join(' • ')}',
+                                      '${tr(context, 'حساسية', 'Allergy')}: ${hitsFor(item).map((h) => h.label).join(' • ')}',
                                       style: context.tt.labelMedium?.copyWith(color: context.sem.danger, fontWeight: FontWeight.w800),
                                     ),
                                   if (item.reason != null && item.reason!.isNotEmpty)
-                                    Text(item.reason!, style: context.tt.labelSmall?.copyWith(color: Tk.accent.withValues(alpha: 0.85))),
+                                    Text(item.reason!, style: context.tt.labelSmall?.copyWith(color: context.sem.accentText)),
                                 ],
                               ),
                               onTap: item.recipeId != null ? () => context.push('/recipes/${item.recipeId}') : null,

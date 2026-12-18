@@ -40,10 +40,10 @@ class ProfileAvatar extends StatelessWidget {
     if (initial != null && initial!.isNotEmpty) {
       return Text(
         initial!,
-        style: TextStyle(color: Tk.accent, fontWeight: FontWeight.w800, fontSize: size * 0.4),
+        style: TextStyle(color: context.sem.accentText, fontWeight: FontWeight.w800, fontSize: size * 0.4),
       );
     }
-    return fallback ?? Icon(LucideIcons.user, size: size * 0.45, color: Tk.accent);
+    return fallback ?? Icon(LucideIcons.user, size: size * 0.45, color: context.sem.accentText);
   }
 
   @override

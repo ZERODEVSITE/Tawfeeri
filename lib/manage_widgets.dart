@@ -16,7 +16,7 @@ class ManageHero extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: Tk.s16),
       padding: const EdgeInsets.all(Tk.s20),
-      decoration: BoxDecoration(gradient: Tk.heroGradient, borderRadius: BorderRadius.circular(Tk.r28)),
+      decoration: BoxDecoration(color: Tk.accent, borderRadius: BorderRadius.circular(Tk.r28)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -26,7 +26,7 @@ class ManageHero extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(label, style: tt.labelLarge?.copyWith(color: Colors.white.withValues(alpha: 0.85), fontWeight: FontWeight.w700)),
+                    Text(label, style: tt.labelLarge?.copyWith(color: Colors.white, fontWeight: FontWeight.w700)),
                     const SizedBox(height: 4),
                     FittedBox(
                       fit: BoxFit.scaleDown,
@@ -40,8 +40,8 @@ class ManageHero extends StatelessWidget {
               Container(
                 width: 56,
                 height: 56,
-                decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.18), borderRadius: BorderRadius.circular(20)),
-                child: Icon(icon, color: Colors.white, size: 30),
+                decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20)),
+                child: Icon(icon, color: Tk.accent, size: 30),
               ),
             ],
           ),
@@ -54,15 +54,15 @@ class ManageHero extends StatelessWidget {
                   Expanded(
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                      decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.16), borderRadius: BorderRadius.circular(16)),
+                      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16)),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(stats[i].value, style: tt.titleMedium?.copyWith(color: Colors.white, fontWeight: FontWeight.w900)),
+                          Text(stats[i].value, style: tt.titleMedium?.copyWith(color: Tk.accent, fontWeight: FontWeight.w900)),
                           Text(stats[i].label,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: tt.labelSmall?.copyWith(color: Colors.white.withValues(alpha: 0.85))),
+                              style: tt.labelSmall?.copyWith(color: Tk.mutedLight)),
                         ],
                       ),
                     ),

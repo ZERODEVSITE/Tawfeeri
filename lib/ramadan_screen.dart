@@ -100,7 +100,7 @@ class RamadanScreen extends ConsumerWidget {
           child: Row(
             children: [
               Expanded(child: Text(label, style: context.tt.bodyMedium?.copyWith(color: context.sem.mutedText))),
-              Text(value, style: context.tt.titleSmall?.copyWith(fontWeight: FontWeight.w800, color: color)),
+              Text(value, style: context.tt.titleSmall?.copyWith(fontWeight: FontWeight.w800, color: color == null ? null : readableOn(context, color))),
             ],
           ),
         );

@@ -21,12 +21,12 @@ class AllergyWarning extends ConsumerWidget {
       margin: const EdgeInsets.only(top: 16),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.12),
+        color: context.cs.surface,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: color),
+        border: Border.all(color: color, width: 1.6),
       ),
       child: Text(
-        '⚠️ ${tr(context, 'تحذير حساسية', 'Allergy warning')}\n${hits.map((h) => h.label).join('\n')}',
+        '${tr(context, 'تحذير حساسية', 'Allergy warning')}\n${hits.map((h) => h.label).join('\n')}',
         style: context.tt.titleSmall?.copyWith(color: color, fontWeight: FontWeight.w800, height: 1.5),
       ),
     );
@@ -49,7 +49,7 @@ Future<bool> confirmAllergy(BuildContext context, List<AllergyHit> hits) async {
   final ok = await showDialog<bool>(
     context: context,
     builder: (ctx) => AlertDialog(
-      title: Text(tr(ctx, '⚠️ تحذير حساسية', '⚠️ Allergy warning')),
+      title: Text(tr(ctx, 'تحذير حساسية', 'Allergy warning')),
       content: Text(hits.map((h) => h.label).join('\n')),
       actions: [
         TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: Text(l10n.cancel)),

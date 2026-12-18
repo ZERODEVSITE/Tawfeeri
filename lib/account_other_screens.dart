@@ -71,14 +71,14 @@ class SettingsScreen extends ConsumerWidget {
             padding: const EdgeInsets.symmetric(vertical: 16),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(22),
-              color: sel ? Tk.accent.withValues(alpha: 0.16) : Colors.transparent,
-              border: Border.all(color: sel ? Tk.accent : context.sem.softBorder, width: sel ? 1.6 : 1),
+              color: sel ? Tk.accent : Colors.transparent,
+              border: Border.all(color: sel ? Tk.accent : context.sem.softBorder, width: 1.2),
             ),
             child: Column(
               children: [
-                Icon(icon, size: 26, color: sel ? Tk.accent : context.sem.mutedText),
+                Icon(icon, size: 26, color: sel ? Colors.white : context.sem.mutedText),
                 const SizedBox(height: 8),
-                Text(label, style: context.tt.labelMedium?.copyWith(fontWeight: FontWeight.w800, color: sel ? Tk.accent : null)),
+                Text(label, style: context.tt.labelMedium?.copyWith(fontWeight: FontWeight.w800, color: sel ? Colors.white : null)),
               ],
             ),
           ),
@@ -671,7 +671,7 @@ class AboutScreen extends StatelessWidget {
                   const SizedBox(height: 4),
                   Text(l10n.appTagline,
                       textAlign: TextAlign.center,
-                      style: context.tt.bodyMedium?.copyWith(color: Tk.accent)),
+                      style: context.tt.bodyMedium?.copyWith(color: context.sem.accentText)),
                   const SizedBox(height: 12),
                   StatusTag(label: l10n.offlineBadge, color: Tk.accent),
                 ],
@@ -1045,7 +1045,7 @@ class _PolicyBlock extends StatelessWidget {
         children: [
           Text(
             '$index.  ${isAr ? section.titleAr : section.titleEn}',
-            style: context.tt.titleSmall?.copyWith(fontWeight: FontWeight.w800, color: Tk.accent),
+            style: context.tt.titleSmall?.copyWith(fontWeight: FontWeight.w800, color: context.sem.accentText),
           ),
           const SizedBox(height: 10),
           for (final p in paragraphs)

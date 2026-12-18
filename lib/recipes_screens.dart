@@ -249,7 +249,7 @@ class _RecipeDetailScreenState extends ConsumerState<RecipeDetailScreen> {
       decoration: done ? TextDecoration.lineThrough : null,
     );
     final qtyStyle = context.tt.labelLarge?.copyWith(
-      color: done ? muted : Tk.accent,
+      color: done ? muted : context.sem.accentText,
       fontWeight: FontWeight.w800,
       decoration: done ? TextDecoration.lineThrough : null,
     );
@@ -263,7 +263,7 @@ class _RecipeDetailScreenState extends ConsumerState<RecipeDetailScreen> {
             Icon(
               done ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
               size: 22,
-              color: done ? Tk.accent : muted,
+              color: done ? context.sem.accentText : muted,
             ),
             const SizedBox(width: 10),
             Expanded(child: Text(i.localizedName(lang), style: nameStyle)),
@@ -534,7 +534,7 @@ class _SmartCookScreenState extends ConsumerState<SmartCookScreen> {
                     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(20),
-                      color: selected ? Tk.accent : Tk.accent.withValues(alpha: 0.07),
+                      color: selected ? Tk.accent : context.sem.raised,
                       border: Border.all(color: selected ? Tk.accent : context.sem.softBorder),
                     ),
                     child: Text(
