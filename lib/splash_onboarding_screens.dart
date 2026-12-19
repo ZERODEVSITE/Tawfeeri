@@ -25,8 +25,8 @@ class SplashScreen extends ConsumerStatefulWidget {
   ConsumerState<SplashScreen> createState() => _SplashScreenState();
 }
 
-/// Intro: eight food-and-money icons spiral in from the edges of the screen,
-/// faster and faster, and collapse into one point. A petrol burst fires and
+/// Intro: eight food-and-money icons sit on a ring, spin round it faster and
+/// faster, then pull into the centre and collapse into one point. A petrol burst fires and
 /// the logo (the bowl, then its two leaves) grows out of that point.
 /// Exit: everything fades out and the app fades in.
 class _SplashScreenState extends ConsumerState<SplashScreen> with TickerProviderStateMixin {
@@ -204,12 +204,18 @@ class _SplashPainter extends CustomPainter {
   /// Where the leaves end and the bowl begins in splash_mark.png (309 px high).
   static const double _split = 88 / 309;
 
-  /// Position of icon [i] at orbit progress [p]: a spiral that tightens and speeds up.
-  Offset _orbit(int i, double p, Size size) {
-    final r0 = size.shortestSide * 0.5 + 40 + (i % 3) * 18;
-    final a0 = i * math.pi * 2 / glyphs.length;
-    final r = r0 * (1 - Curves.easeInOutCubic.transform(p));
-    final a = a0 + math.pi * 2 * 2.1 * Curves.easeInQuad.transform(p) + math.pi * 0.6 * p;
+  /// Radius of the ring the icons travel on.
+  double _ringR(Size size) => size.shortestSide * 0.34;
+
+  /// How far the ring has collapsed at time [tt]: 0 = full ring, 1 = a point.
+  double _collapse(double tt) => Curves.easeInCubic.transform(((tt - 0.46) / (_lock - 0.46)).clamp(0.0, 1.0));
+
+  /// Position of icon [i] at time [tt]: an even ring that spins, then tightens into the centre.
+  Offset _orbit(int i, double tt, Size size) {
+    final u = ((tt - 0.02) / 0.6).clamp(0.0, 1.0);
+    final spin = math.pi * 2 * (0.8 * u + 1.4 * u * u * u);
+    final a = i * math.pi * 2 / glyphs.length + spin;
+    final r = _ringR(size) * (1 - _collapse(tt));
     return rect.center + Offset(math.cos(a), math.sin(a)) * r;
   }
 
@@ -218,24 +224,34 @@ class _SplashPainter extends CustomPainter {
     final centre = rect.center;
     final petrol = Paint()..color = Tk.accent;
 
-    // 1. Icons spiralling in.
+    // 1. Icons: pop onto a ring, spin round it, then pull into the centre.
     if (t < _lock) {
+      final c = _collapse(t);
       // The point they are heading for.
       final pulse = 1 + 0.25 * math.sin(t * math.pi * 14);
-      final grow = Curves.easeIn.transform((t / _lock).clamp(0.0, 1.0));
-      canvas.drawCircle(centre, (7 + 16 * grow) * pulse, petrol);
+      canvas.drawCircle(centre, (7 + 16 * c) * pulse, petrol);
+      // Thin guide ring.
+      final ringA = (((t - 0.02) / 0.08).clamp(0.0, 1.0)) * (1 - c);
+      canvas.drawCircle(
+        centre,
+        _ringR(size) * (1 - c),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2
+          ..color = Tk.accent.withValues(alpha: 0.35 * ringA),
+      );
       for (var i = 0; i < glyphs.length; i++) {
-        final p = ((t - 0.02 - i * 0.02) / 0.56).clamp(0.0, 1.0);
-        if (p <= 0) continue;
-        // Fading trail along the spiral.
-        for (var k = 7; k >= 1; k--) {
-          final pk = p - k * 0.012;
-          if (pk <= 0) continue;
-          canvas.drawCircle(_orbit(i, pk, size), 4.4 - k * 0.45, Paint()..color = Tk.accent.withValues(alpha: 0.55 * (1 - k / 8)));
+        final pa = ((t - 0.02 - i * 0.012) / 0.1).clamp(0.0, 1.0);
+        if (pa <= 0) continue;
+        // Fading trail behind the icon.
+        for (var k = 8; k >= 1; k--) {
+          final tk = t - k * 0.007;
+          if (tk < 0.02) continue;
+          canvas.drawCircle(_orbit(i, tk, size), 4.6 - k * 0.45, Paint()..color = Tk.accent.withValues(alpha: 0.5 * (1 - k / 9) * pa));
         }
-        final pos = _orbit(i, p, size);
-        final alpha = (p * 8).clamp(0.0, 1.0) * (1 - ((p - 0.86) / 0.14).clamp(0.0, 1.0));
-        final scale = 1.15 - 0.55 * p;
+        final pos = _orbit(i, t, size);
+        final alpha = pa * (1 - ((c - 0.85) / 0.15).clamp(0.0, 1.0));
+        final scale = (0.3 + 0.7 * Curves.easeOutBack.transform(pa)) * (1 - 0.55 * c);
         canvas.save();
         canvas.translate(pos.dx, pos.dy);
         canvas.scale(scale);
