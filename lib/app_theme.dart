@@ -61,7 +61,6 @@ class AppTheme {
       visualDensity: VisualDensity.standard,
       materialTapTargetSize: MaterialTapTargetSize.padded,
     );
-    final bg = isDark ? Tk.bgDark : Tk.bgLight;
     final radius = BorderRadius.circular(Tk.r16);
 
     return base.copyWith(

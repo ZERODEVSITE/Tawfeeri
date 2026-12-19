@@ -1,7 +1,7 @@
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
+import 'package:intl/intl.dart' show DateFormat;
 import 'package:tawfeeri/app_theme.dart';
 import 'package:tawfeeri/tokens.dart';
 
@@ -1308,7 +1308,7 @@ class AppHeader extends StatelessWidget {
             ),
           ),
           // Centre tab: the logo, hanging below the bar.
-          Positioned(
+          const Positioned(
             top: 0,
             child: SizedBox(
               width: 112,
