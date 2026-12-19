@@ -10,9 +10,11 @@ import 'package:tawfeeri/app_theme.dart';
 import 'package:tawfeeri/settings_repository.dart';
 import 'package:tawfeeri/app_localizations.dart';
 import 'package:tawfeeri/account_other_screens.dart';
+import 'package:tawfeeri/design_kit.dart';
 
 void main() {
   sqfliteFfiInit();
+  LiquidMotion.enabled = false;
 
   testWidgets('SettingsScreen switches Arabic RTL to English LTR and Light/Dark theme', (tester) async {
     SharedPreferences.setMockInitialValues({});
