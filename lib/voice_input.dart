@@ -265,7 +265,7 @@ class _VoiceMicButtonState extends State<VoiceMicButton> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        GlassPill(
+        AppPill(
           label: _listening
               ? tr(context, 'أسمعك... تكلّم الآن', 'Listening… speak now')
               : (widget.label ?? tr(context, 'أضف بالصوت', 'Add by voice')),

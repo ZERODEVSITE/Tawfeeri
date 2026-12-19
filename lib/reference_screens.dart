@@ -71,12 +71,12 @@ class _ReferenceScreenState extends State<ReferenceScreen> {
   @override
   Widget build(BuildContext context) {
     final lang = Localizations.localeOf(context).languageCode == 'ar' ? 'ar' : 'en';
-    return GlassPage(
+    return AppPage(
       title: _title(context),
       header: _searchable
           ? Padding(
               padding: const EdgeInsets.fromLTRB(Tk.s16, 4, Tk.s16, Tk.s8),
-              child: GlassSearch(
+              child: AppSearch(
                 hint: tr(context, 'ابحث (يتجاهل الهمزات والتشكيل)', 'Search'),
                 onChanged: (v) => setState(() => _query = v),
               ),
@@ -86,7 +86,7 @@ class _ReferenceScreenState extends State<ReferenceScreen> {
         future: _future,
         builder: (context, snap) {
           if (snap.hasError) {
-            return GlassEmpty(icon: Icons.error_outline_rounded, message: tr(context, 'تعذر تحميل البيانات', 'Could not load data'));
+            return AppEmpty(icon: Icons.error_outline_rounded, message: tr(context, 'تعذر تحميل البيانات', 'Could not load data'));
           }
           if (!snap.hasData) return const SkeletonList(count: 5, itemHeight: 90);
           final data = snap.data!;
@@ -106,7 +106,7 @@ class _ReferenceScreenState extends State<ReferenceScreen> {
   static const _pad = EdgeInsets.fromLTRB(Tk.s16, 4, Tk.s16, Tk.s32);
 
   Widget _empty(BuildContext context) =>
-      GlassEmpty(icon: Icons.search_off_rounded, message: tr(context, 'لا نتائج مطابقة', 'Nothing found'));
+      AppEmpty(icon: Icons.search_off_rounded, message: tr(context, 'لا نتائج مطابقة', 'Nothing found'));
 
   Widget _title2(BuildContext context, String title, int count, [Color color = Tk.accent]) => Padding(
         padding: const EdgeInsets.only(top: Tk.s12, bottom: 8),
@@ -136,7 +136,7 @@ class _ReferenceScreenState extends State<ReferenceScreen> {
 
   Widget _card(Widget child) => Padding(
         padding: const EdgeInsets.only(bottom: 10),
-        child: GlassCard(radius: 22, padding: const EdgeInsets.all(Tk.s16), child: child),
+        child: AppCard(radius: 22, padding: const EdgeInsets.all(Tk.s16), child: child),
       );
 
   Widget _heading(BuildContext context, String text) =>
@@ -148,7 +148,7 @@ class _ReferenceScreenState extends State<ReferenceScreen> {
           for (var i = -1; i < groups.length; i++)
             Padding(
               padding: const EdgeInsetsDirectional.only(end: 8),
-              child: GlassPill(
+              child: AppPill(
                 label: i < 0 ? tr(context, 'الكل', 'All') : _txt(groups[i], 'group', lang),
                 filled: _group == i,
                 onTap: () => setState(() => _group = i),
@@ -159,12 +159,12 @@ class _ReferenceScreenState extends State<ReferenceScreen> {
 
   Widget _noteCard(BuildContext context, String title, List<String> lines) => Padding(
         padding: const EdgeInsets.only(top: Tk.s16),
-        child: GlassCard(
+        child: AppCard(
           glow: true,
           padding: const EdgeInsets.all(Tk.s16),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
-              const IconOrb(icon: Icons.lightbulb_rounded, size: 40),
+              const IconBadge(icon: Icons.lightbulb_rounded, size: 40),
               const SizedBox(width: 10),
               Expanded(child: _heading(context, title)),
             ]),
@@ -271,7 +271,7 @@ class _ReferenceScreenState extends State<ReferenceScreen> {
     List<String> tips(Map<String, dynamic> m) => _list(m['tips']).map((t) => _pairTxt(t, lang)).toList();
 
     Widget info(Map<String, dynamic> m, IconData icon) =>
-        BentoTile(leading: IconOrb(icon: icon, size: 40), title: _txt(m, 'name', lang), subtitle: _txt(m, 'desc', lang));
+        BentoTile(leading: IconBadge(icon: icon, size: 40), title: _txt(m, 'name', lang), subtitle: _txt(m, 'desc', lang));
 
     Widget temp(Map<String, dynamic> m, String title, String sub, Color color) => _card(Row(children: [
           Container(
@@ -292,7 +292,7 @@ class _ReferenceScreenState extends State<ReferenceScreen> {
     final levels = _list(doneness['levels']);
     final safe = _list(doneness['safe']);
     return bentoList(padding: _pad, children: [
-      GlassSegments<String>(
+      AppSegments<String>(
         value: _section,
         onChanged: (v) => setState(() => _section = v),
         items: [
@@ -370,11 +370,11 @@ class _ReferenceScreenState extends State<ReferenceScreen> {
             for (final r in rows)
               SizedBox(
                 width: (box.maxWidth - 10) / 2,
-                child: GlassCard(
+                child: AppCard(
                   radius: 22,
                   padding: const EdgeInsets.all(14),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    IconOrb(icon: icon, size: 40, color: color),
+                    IconBadge(icon: icon, size: 40, color: color),
                     const SizedBox(height: 10),
                     _heading(context, _txt(r, 'name', lang)),
                     _muted(context, _txt(r, 'note', lang)),
@@ -391,7 +391,7 @@ class _ReferenceScreenState extends State<ReferenceScreen> {
           tr(context, 'المواسم تقريبية لمصر وقد تختلف حسب المنطقة والعام.', 'Seasons are approximate for Egypt and vary by region and year.')),
       const SizedBox(height: Tk.s16),
       Wrap(spacing: 8, runSpacing: 8, alignment: WrapAlignment.center, children: [
-        for (var m = 1; m <= 12; m++) GlassPill(label: names[m - 1], filled: _month == m, onTap: () => setState(() => _month = m)),
+        for (var m = 1; m <= 12; m++) AppPill(label: names[m - 1], filled: _month == m, onTap: () => setState(() => _month = m)),
       ]),
       ...section(tr(context, 'خضار في موسمها', 'Vegetables in season'), 'veg', Icons.eco_rounded, Tk.accent),
       ...section(tr(context, 'فاكهة في موسمها', 'Fruit in season'), 'fruit', Icons.spa_rounded, Tk.accent),
@@ -481,7 +481,7 @@ class _ConverterScreenState extends State<ConverterScreen> {
   @override
   Widget build(BuildContext context) {
     final lang = Localizations.localeOf(context).languageCode == 'ar' ? 'ar' : 'en';
-    return GlassPage(
+    return AppPage(
       title: tr(context, 'محوّل المقادير والحرارة', 'Measure and temperature converter'),
       body: FutureBuilder<Map<String, dynamic>>(
         future: _future,
@@ -518,7 +518,7 @@ class _ConverterScreenState extends State<ConverterScreen> {
               _hero(context, Icons.scale_rounded, tr(context, 'حوّل مقاديرك', 'Convert your measures'),
                   tr(context, 'من الكوب والملعقة إلى الجرام والعكس', 'Cups and spoons to grams and back')),
               const SizedBox(height: Tk.s16),
-              GlassSegments<String>(
+              AppSegments<String>(
                 value: _dir,
                 onChanged: (v) => setState(() => _dir = v),
                 items: [
@@ -527,8 +527,8 @@ class _ConverterScreenState extends State<ConverterScreen> {
                 ],
               ),
               const SizedBox(height: Tk.s16),
-              GlassTile(
-                leading: const IconOrb(icon: Icons.scale_rounded, size: 46),
+              AppTile(
+                leading: const IconBadge(icon: Icons.scale_rounded, size: 46),
                 title: _txt(item, 'name', lang),
                 subtitle: tr(context, 'اضغط لاختيار مكوّن آخر', 'Tap to choose another ingredient'),
                 trailing: const Icon(Icons.unfold_more_rounded),
@@ -545,7 +545,7 @@ class _ConverterScreenState extends State<ConverterScreen> {
               ),
               if (_dir == 'toGrams') ...[
                 const SizedBox(height: Tk.s12),
-                GlassSegments<String>(
+                AppSegments<String>(
                   value: _unit,
                   onChanged: (v) => setState(() => _unit = v),
                   items: [
@@ -557,7 +557,7 @@ class _ConverterScreenState extends State<ConverterScreen> {
                 ),
               ],
               const SizedBox(height: Tk.s16),
-              GlassCard(
+              AppCard(
                 glow: true,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -575,8 +575,8 @@ class _ConverterScreenState extends State<ConverterScreen> {
                 ),
               ),
               const SizedBox(height: Tk.s12),
-              GlassSection(tr(context, 'تحويل درجة الحرارة', 'Temperature')),
-              GlassCard(
+              AppSection(tr(context, 'تحويل درجة الحرارة', 'Temperature')),
+              AppCard(
                 child: Row(
                   children: [
                     Expanded(
@@ -608,7 +608,7 @@ class _ConverterScreenState extends State<ConverterScreen> {
                 ),
               ),
               const SizedBox(height: Tk.s12),
-              GlassCard(
+              AppCard(
                 padding: const EdgeInsets.all(Tk.s16),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,

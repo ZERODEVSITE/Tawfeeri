@@ -73,9 +73,9 @@ class _RecipesLibraryScreenState extends ConsumerState<RecipesLibraryScreen> {
     final lang = Localizations.localeOf(context).languageCode;
     final recipesAsync = ref.watch(recipesProvider);
 
-    return GlassPage(
+    return AppPage(
       title: l10n.recipesTitle,
-      fab: GlowFab(label: l10n.addRecipe, onPressed: _add),
+      fab: AppFab(label: l10n.addRecipe, onPressed: _add),
       actions: [
         BarAction(
           icon: _favOnly ? Icons.favorite_rounded : Icons.favorite_border_rounded,
@@ -88,9 +88,9 @@ class _RecipesLibraryScreenState extends ConsumerState<RecipesLibraryScreen> {
         padding: const EdgeInsets.fromLTRB(Tk.s16, 4, Tk.s16, Tk.s8),
         child: Column(
           children: [
-            GlassSearch(hint: l10n.searchRecipesHint, onChanged: (v) => setState(() => _query = v)),
+            AppSearch(hint: l10n.searchRecipesHint, onChanged: (v) => setState(() => _query = v)),
             const SizedBox(height: 10),
-            GlassSegments<String>(
+            AppSegments<String>(
               value: _cuisine,
               onChanged: (v) => setState(() => _cuisine = v),
               items: [
@@ -105,7 +105,7 @@ class _RecipesLibraryScreenState extends ConsumerState<RecipesLibraryScreen> {
               child: ListView(
                 scrollDirection: Axis.horizontal,
                 children: [
-                  GlassPill(
+                  AppPill(
                     label: tr(context, 'كل الفئات', 'All categories'),
                     icon: Icons.apps_rounded,
                     filled: _category == null,
@@ -113,7 +113,7 @@ class _RecipesLibraryScreenState extends ConsumerState<RecipesLibraryScreen> {
                   ),
                   for (final c in kRecipeCategories) ...[
                     const SizedBox(width: 8),
-                    GlassPill(
+                    AppPill(
                       label: c.label(lang),
                       icon: c.icon,
                       filled: _category == c.code,
@@ -130,7 +130,7 @@ class _RecipesLibraryScreenState extends ConsumerState<RecipesLibraryScreen> {
                 scrollDirection: Axis.horizontal,
                 children: [
                   for (final t in kRecipeTagFilters) ...[
-                    GlassPill(
+                    AppPill(
                       label: t.label(lang),
                       icon: t.icon,
                       filled: _tag == t.tag,
@@ -146,7 +146,7 @@ class _RecipesLibraryScreenState extends ConsumerState<RecipesLibraryScreen> {
       ),
       body: recipesAsync.when(
         loading: () => const SkeletonList(count: 6, itemHeight: 84),
-        error: (_, __) => GlassEmpty(icon: LucideIcons.alertCircle, message: l10n.errorGeneric),
+        error: (_, __) => AppEmpty(icon: LucideIcons.alertCircle, message: l10n.errorGeneric),
         data: (all) {
           final filtered = all.where((r) {
             if (_cuisine != 'all' && r.cuisine != _cuisine) return false;
@@ -164,7 +164,7 @@ class _RecipesLibraryScreenState extends ConsumerState<RecipesLibraryScreen> {
           }).toList();
 
           if (filtered.isEmpty) {
-            return GlassEmpty(icon: LucideIcons.bookOpen, message: all.isEmpty ? l10n.noDataYet : ds.nothingFound);
+            return AppEmpty(icon: LucideIcons.bookOpen, message: all.isEmpty ? l10n.noDataYet : ds.nothingFound);
           }
 
           return bentoList(
@@ -182,7 +182,7 @@ class _RecipesLibraryScreenState extends ConsumerState<RecipesLibraryScreen> {
               for (final r in filtered)
                 BentoTile(
                   onTap: r.id != null ? () => context.push('/recipes/${r.id}') : null,
-                  leading: const IconOrb(icon: LucideIcons.chefHat, size: 44),
+                  leading: const IconBadge(icon: LucideIcons.chefHat, size: 44),
                   title: r.localizedName(lang),
                   subtitle: recipeCategoryLabel(r.category, lang),
                   extra: Wrap(
@@ -282,7 +282,7 @@ class _RecipeDetailScreenState extends ConsumerState<RecipeDetailScreen> {
         onTap: () => _toggle(_doneSteps, index),
         child: Opacity(
           opacity: done ? 0.55 : 1,
-          child: GlassCard(
+          child: AppCard(
             radius: 22,
             padding: const EdgeInsets.all(14),
             child: Row(
@@ -327,17 +327,17 @@ class _RecipeDetailScreenState extends ConsumerState<RecipeDetailScreen> {
       future: _future,
       builder: (context, snap) {
         if (!snap.hasData) {
-          return const GlassPage(title: '', body: SkeletonList(count: 4, itemHeight: 110));
+          return const AppPage(title: '', body: SkeletonList(count: 4, itemHeight: 110));
         }
         final r = snap.data!;
         final totalIng = r.ingredients.length;
         final doneIng = _doneIngredients.length;
         final tagPills = <Widget>[
-          GlassPill(label: recipeCategoryLabel(r.category, lang), icon: recipeCategoryByCode(r.category)?.icon),
+          AppPill(label: recipeCategoryLabel(r.category, lang), icon: recipeCategoryByCode(r.category)?.icon),
           for (final t in kRecipeTagFilters)
-            if (recipeTags(r.tags).contains(t.tag)) GlassPill(label: t.label(lang), icon: t.icon),
+            if (recipeTags(r.tags).contains(t.tag)) AppPill(label: t.label(lang), icon: t.icon),
         ];
-        return GlassPage(
+        return AppPage(
           title: r.localizedName(lang),
           actions: [
             if (r.isUser)
@@ -355,7 +355,7 @@ class _RecipeDetailScreenState extends ConsumerState<RecipeDetailScreen> {
             padding: const EdgeInsets.fromLTRB(Tk.s16, 4, Tk.s16, Tk.s32),
             children: [
               Reveal(
-                child: GlassCard(
+                child: AppCard(
                   glow: true,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -387,8 +387,8 @@ class _RecipeDetailScreenState extends ConsumerState<RecipeDetailScreen> {
               ),
               AllergyWarning(recipe: r),
               const SizedBox(height: Tk.s12),
-              GlassSection(l10n.ingredients),
-              GlassCard(
+              AppSection(l10n.ingredients),
+              AppCard(
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -413,14 +413,14 @@ class _RecipeDetailScreenState extends ConsumerState<RecipeDetailScreen> {
                           ),
                       ],
                     ),
-                    GlowBar(value: totalIng == 0 ? 0.0 : doneIng / totalIng, height: 6),
+                    AppProgress(value: totalIng == 0 ? 0.0 : doneIng / totalIng, height: 6),
                     const SizedBox(height: 4),
                     for (var idx = 0; idx < r.ingredients.length; idx++) _ingredientRow(context, idx, r.ingredients[idx], lang, l10n),
                   ],
                 ),
               ),
               const SizedBox(height: Tk.s12),
-              GlassSection(l10n.steps),
+              AppSection(l10n.steps),
               for (var idx = 0; idx < r.steps.length; idx++) _stepCard(context, idx, r.steps[idx], lang),
             ],
           ),
@@ -438,7 +438,7 @@ class _Fact extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        IconOrb(icon: icon, size: 40),
+        IconBadge(icon: icon, size: 40),
         const SizedBox(width: 10),
         Expanded(
           child: Column(
@@ -476,25 +476,25 @@ class _SmartCookScreenState extends ConsumerState<SmartCookScreen> {
     final recipesAsync = ref.watch(recipesProvider);
     final checker = ref.watch(allergyCheckerProvider).valueOrNull;
 
-    return GlassPage(
+    return AppPage(
       title: l10n.smartCookTitle,
       subtitle: l10n.smartCookSubtitle,
       body: ListView(
         padding: const EdgeInsets.fromLTRB(Tk.s16, 4, Tk.s16, Tk.s32),
         children: [
-          GlassCard(
+          AppCard(
             glow: true,
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
             child: SwitchListTile(
               contentPadding: EdgeInsets.zero,
-              secondary: const IconOrb(icon: LucideIcons.package, size: 44),
+              secondary: const IconBadge(icon: LucideIcons.package, size: 44),
               title: Text(l10n.useHomeInventory, style: const TextStyle(fontWeight: FontWeight.w800)),
               value: _useHomeInventory,
               onChanged: (v) => setState(() => _useHomeInventory = v),
             ),
           ),
           const SizedBox(height: Tk.s16),
-          GlassSearch(
+          AppSearch(
             hint: tr(context, 'ابحث عن مكوّن لإضافته', 'Search an ingredient to add'),
             onChanged: (v) => setState(() => _productQuery = v),
           ),
@@ -571,20 +571,20 @@ class _SmartCookScreenState extends ConsumerState<SmartCookScreen> {
                     householdServings: 4,
                   );
               if (matches.isEmpty) {
-                return SizedBox(height: 320, child: GlassEmpty(icon: LucideIcons.chefHat, message: l10n.noDataYet));
+                return SizedBox(height: 320, child: AppEmpty(icon: LucideIcons.chefHat, message: l10n.noDataYet));
               }
               return Column(
                 children: matches.map((m) {
                   final share = m.totalIngredients == 0 ? 0.0 : m.availableCount / m.totalIngredients;
                   return Padding(
                     padding: const EdgeInsets.only(bottom: 10),
-                    child: GlassTile(
+                    child: AppTile(
                       onTap: m.recipe.id != null ? () => context.push('/recipes/${m.recipe.id}') : null,
-                      leading: const IconOrb(icon: LucideIcons.chefHat, size: 48),
+                      leading: const IconBadge(icon: LucideIcons.chefHat, size: 48),
                       title: m.recipe.localizedName(lang),
                       subtitle:
                           '${l10n.availableIngredients}: ${m.availableCount}/${m.totalIngredients} • ${l10n.missingIngredients}: ${m.missingIngredients.length}',
-                      extra: GlowBar(value: share, height: 7, color: share >= 0.8 ? Tk.accent : context.sem.warning),
+                      extra: AppProgress(value: share, height: 7, color: share >= 0.8 ? Tk.accent : context.sem.warning),
                       trailing: const Icon(LucideIcons.chevronRight, size: 18),
                     ),
                   );

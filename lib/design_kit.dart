@@ -1,88 +1,33 @@
-import 'dart:math' as math;
-import 'dart:ui' as ui;
-
 import 'package:flutter/material.dart';
-import 'package:flutter/physics.dart';
 import 'package:tawfeeri/app_theme.dart';
 import 'package:tawfeeri/tokens.dart';
 
-/// Visual building blocks for the TAWFEERI "Liquid Glass + Water" design.
+/// Visual building blocks for the TAWFEERI flat design system.
 /// Design only: no data or business logic lives here.
 ///
-/// Every surface is drawn as a thick, refractive drop of water:
-///  * a bright, doubled rim with a faint chromatic fringe,
-///  * a wide inner glow (the bulge of the water),
-///  * a dark inner shade along the bottom and a caustic glint at the opposite corner,
-///  * a glossy streak, and
-///  * droplets that cling to the rim and drip off the hero cards.
+/// Rules: one solid colour per surface, no gradients, no blur, no glow.
+/// Dark = coal black with white text. Light = soft grey-white with black text.
+/// Petrol is the single action colour.
 
-const Color _w0 = Color(0x00FFFFFF);
+/// Global switch for entrance/loading animations (widget tests turn it off).
+class AppMotion {
+  AppMotion._();
+  static bool enabled = true;
+}
 
 // ─────────────────────────────────────────────────────────────────────────
 // Backdrop
 // ─────────────────────────────────────────────────────────────────────────
 
-class _BackdropScope extends InheritedWidget {
-  const _BackdropScope({required super.child});
-  @override
-  bool updateShouldNotify(_BackdropScope oldWidget) => false;
-}
-
-class _BackdropPainter extends CustomPainter {
-  _BackdropPainter(this.dark);
-  final bool dark;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final rect = Offset.zero & size;
-    canvas.drawRect(
-      rect,
-      Paint()
-        ..shader = LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: dark ? const [Tk.bgDarkTop, Tk.bgDark, Tk.bgDarkBottom] : const [Tk.bgLightTop, Tk.bgLight, Tk.bgLightBottom],
-          stops: const [0, 0.5, 1],
-        ).createShader(rect),
-    );
-    // Soft light pools so the glass always has something to refract.
-    void pool(Offset c, double r, Color col) {
-      canvas.drawCircle(
-        c,
-        r,
-        Paint()..shader = RadialGradient(colors: [col, col.withValues(alpha: 0)]).createShader(Rect.fromCircle(center: c, radius: r)),
-      );
-    }
-
-    pool(Offset(size.width * 0.88, size.height * 0.10), size.width * 0.95, dark ? const Color(0x3A6F93BD) : const Color(0xB3FFFFFF));
-    pool(Offset(size.width * 0.04, size.height * 0.46), size.width * 0.75, dark ? const Color(0x1F4B77A8) : const Color(0x66B7CBE0));
-    pool(Offset(size.width * 0.12, size.height * 0.86), size.width * 0.95, dark ? const Color(0x2A3D6A99) : const Color(0x80A9BBCE));
-    pool(Offset(size.width * 0.95, size.height * 0.72), size.width * 0.6, dark ? const Color(0x14F2B84B) : const Color(0x33F2B84B));
-  }
-
-  @override
-  bool shouldRepaint(_BackdropPainter old) => old.dark != dark;
-}
-
-/// Page background: midnight slate (dark) or frosted steel (light) with soft
-/// light pools. It is painted once at the app root; nested uses pass through.
+/// Solid page background.
 class AppBackdrop extends StatelessWidget {
   const AppBackdrop({super.key, required this.child});
   final Widget child;
 
   @override
   Widget build(BuildContext context) {
-    if (context.getInheritedWidgetOfExactType<_BackdropScope>() != null) return child;
     final dark = Theme.of(context).brightness == Brightness.dark;
-    return _BackdropScope(
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          RepaintBoundary(child: CustomPaint(painter: _BackdropPainter(dark))),
-          child,
-        ],
-      ),
-    );
+    return ColoredBox(color: dark ? Tk.bgDark : Tk.bgLight, child: child);
   }
 }
 
@@ -93,15 +38,7 @@ class AppBackdropAlways extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Theme(
         data: AppTheme.dark(Localizations.localeOf(context)),
-        child: Builder(
-          builder: (ctx) => Stack(
-            fit: StackFit.expand,
-            children: [
-              RepaintBoundary(child: CustomPaint(painter: _BackdropPainter(true))),
-              child,
-            ],
-          ),
-        ),
+        child: ColoredBox(color: Tk.bgDark, child: child),
       );
 }
 
@@ -110,658 +47,69 @@ class AppBackdropAlways extends StatelessWidget {
 Color readableOn(BuildContext context, Color c) => c == Tk.accent ? context.sem.accentText : c;
 
 // ─────────────────────────────────────────────────────────────────────────
-// The water-glass look, shared by every surface
+// Surfaces
 // ─────────────────────────────────────────────────────────────────────────
 
-/// Global switch for the looping water animations (widget tests turn it off
-/// so `pumpAndSettle` can finish).
-class LiquidMotion {
-  LiquidMotion._();
-  static bool enabled = true;
-}
-
-/// Paints a thick, refractive drop of water inside [path].
-///
-/// [radius] is the corner radius of the underlying shape (used for the inset
-/// hairline and the gloss streak). [tint] recolours the rim (gold for focus).
-void paintWaterGlass(
-  Canvas canvas,
-  Path path,
-  Rect rect, {
-  required bool dark,
-  required double radius,
-  double rim = 1,
-  bool shadow = true,
-  bool body = true,
-  Color? tint,
-}) {
-  final w = rect.width, h = rect.height;
-  final small = h < 90 || w < 90;
-  final white = tint ?? Colors.white;
-
-  if (shadow) {
-    canvas.drawPath(
-      path.shift(Offset(0, small ? 5 : 12)),
-      Paint()
-        ..color = dark ? const Color(0x73000000) : const Color(0x3390A4BA)
-        ..maskFilter = MaskFilter.blur(BlurStyle.normal, small ? 9 : 20),
-    );
-  }
-
-  if (body) {
-    canvas.drawPath(
-      path,
-      Paint()
-        ..shader = LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: dark
-              ? const [Color(0x47FFFFFF), Color(0x12CFE0FF), Color(0x2EFFFFFF)]
-              : const [Color(0xCCFFFFFF), Color(0x73FFFFFF), Color(0xA8FFFFFF)],
-          stops: const [0, 0.55, 1],
-        ).createShader(rect),
-    );
-  }
-
-  canvas.save();
-  canvas.clipPath(path);
-
-  // 1. The bulge: a wide soft glow hugging the inside of the rim.
-  canvas.drawPath(
-    path,
-    Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = small ? 18 : 28
-      ..color = Colors.white.withValues(alpha: (dark ? 0.22 : 0.6) * rim)
-      ..maskFilter = MaskFilter.blur(BlurStyle.normal, small ? 8 : 13),
-  );
-
-  // 2. Water thickness: a dark inner shade along the bottom edge only.
-  canvas.drawPath(
-    path.shift(const Offset(0, -6)),
-    Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 18
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8)
-      ..shader = LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-        colors: [
-          const Color(0x00000000),
-          const Color(0x00000000),
-          dark ? const Color(0x4D000000) : const Color(0x386E8299),
-        ],
-        stops: const [0, 0.62, 1],
-      ).createShader(rect),
-  );
-
-  // 3. Caustic glint where light leaves the drop (bottom-right).
-  canvas.drawPath(
-    path.shift(const Offset(-2, -3)),
-    Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 7
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3.5)
-      ..shader = LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors: [_w0, _w0, Colors.white.withValues(alpha: (dark ? 0.62 : 0.85) * rim)],
-        stops: const [0, 0.55, 1],
-      ).createShader(rect),
-  );
-
-  // 4. Top sheen.
-  final sheen = Rect.fromLTWH(0, 0, w, h * 0.5);
-  canvas.drawRect(
-    sheen,
-    Paint()
-      ..shader = LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-        colors: [Colors.white.withValues(alpha: dark ? 0.15 : 0.5), _w0],
-      ).createShader(sheen),
-  );
-
-  // 5. Glossy streak and its dot.
-  final sw = math.min(w * 0.42, 190.0);
-  final sx = math.max(radius * 0.55, 12.0);
-  canvas.drawRRect(
-    RRect.fromRectAndRadius(Rect.fromLTWH(sx, small ? 4 : 7, sw, small ? 3.2 : 4.6), const Radius.circular(3)),
-    Paint()
-      ..color = Colors.white.withValues(alpha: dark ? 0.62 : 0.95)
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.6),
-  );
-  canvas.drawCircle(
-    Offset(sx + sw + 9, small ? 5.6 : 9.3),
-    small ? 1.5 : 2.3,
-    Paint()..color = Colors.white.withValues(alpha: dark ? 0.75 : 1),
-  );
-
-  // 6. Inset hairline: the inner wall of the glass.
-  final inset = Path()..addRRect(RRect.fromRectAndRadius(rect.deflate(small ? 4.5 : 7), Radius.circular(math.max(2, radius - 7))));
-  canvas.drawPath(
-    inset,
-    Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.1
-      ..shader = LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors: [
-          Colors.white.withValues(alpha: dark ? 0.55 : 0.95),
-          _w0,
-          _w0,
-          Colors.white.withValues(alpha: dark ? 0.32 : 0.6),
-        ],
-        stops: const [0, 0.35, 0.7, 1],
-      ).createShader(rect),
-  );
-  canvas.restore();
-
-  // Rim: soft halo, chromatic fringe, then the sharp bright edge.
-  canvas.drawPath(
-    path,
-    Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 5
-      ..color = white.withValues(alpha: (dark ? 0.12 : 0.32) * rim)
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3),
-  );
-  if (tint == null) {
-    canvas.drawPath(
-      path.shift(const Offset(-0.9, 0)),
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.4
-        ..color = const Color(0x5578D8FF),
-    );
-    canvas.drawPath(
-      path.shift(const Offset(0.9, 0)),
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.4
-        ..color = const Color(0x40FFB46B),
-    );
-  }
-  canvas.drawPath(
-    path,
-    Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.4
-      ..shader = LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors: [
-          white.withValues(alpha: dark ? 0.92 : 1.0),
-          white.withValues(alpha: dark ? 0.2 : 0.55),
-          white.withValues(alpha: dark ? 0.6 : 0.92),
-        ],
-        stops: const [0, 0.55, 1],
-      ).createShader(rect),
-  );
-}
-
-/// A droplet that hangs from [top], stretches by [len] and ends in a bulb.
-void _paintDrip(Canvas canvas, Offset top, double len, double r, bool dark) {
-  final cx = top.dx;
-  final cy = top.dy + len;
-  final p = Path()
-    ..moveTo(cx - r * 0.45, top.dy - 3)
-    ..cubicTo(cx - r * 0.35, top.dy + len * 0.45, cx - r, cy - r * 1.2, cx - r, cy)
-    ..arcToPoint(Offset(cx + r, cy), radius: Radius.circular(r), clockwise: false)
-    ..cubicTo(cx + r, cy - r * 1.2, cx + r * 0.35, top.dy + len * 0.45, cx + r * 0.45, top.dy - 3)
-    ..close();
-  canvas.drawPath(p, Paint()..color = Colors.white.withValues(alpha: dark ? 0.16 : 0.42));
-  canvas.drawPath(
-    p,
-    Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.3
-      ..color = Colors.white.withValues(alpha: dark ? 0.7 : 0.95),
-  );
-  canvas.drawCircle(Offset(cx - r * 0.35, cy - r * 0.3), r * 0.3, Paint()..color = Colors.white.withValues(alpha: 0.95));
-}
-
-/// A round bead of water with a specular dot.
-void paintWaterBead(Canvas canvas, Offset c, double r, bool dark, {double alpha = 1}) {
-  canvas.drawCircle(
-    c,
-    r,
-    Paint()
-      ..shader = RadialGradient(
-        center: const Alignment(-0.3, -0.35),
-        colors: [
-          Colors.white.withValues(alpha: (dark ? 0.06 : 0.22) * alpha),
-          Colors.white.withValues(alpha: (dark ? 0.34 : 0.55) * alpha),
-        ],
-      ).createShader(Rect.fromCircle(center: c, radius: r)),
-  );
-  canvas.drawCircle(
-    c,
-    r,
-    Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.2
-      ..color = Colors.white.withValues(alpha: (dark ? 0.7 : 0.95) * alpha),
-  );
-  canvas.drawCircle(c.translate(-r * 0.35, -r * 0.35), r * 0.28, Paint()..color = Colors.white.withValues(alpha: 0.95 * alpha));
-}
-
-// ─────────────────────────────────────────────────────────────────────────
-// Liquid shape: a rounded rectangle whose rim ripples like water
-// ─────────────────────────────────────────────────────────────────────────
-
-class _LiquidShape {
-  Size _size = Size.zero;
-  double _radius = -1;
-  final List<Offset> _pts = [];
-  final List<Offset> _nrm = [];
-  List<Offset> last = const [];
-  static const int n = 84;
-
-  void _prepare(Size size, double radius) {
-    if (size == _size && radius == _radius && _pts.isNotEmpty) return;
-    _size = size;
-    _radius = radius;
-    _pts.clear();
-    _nrm.clear();
-    final r = math.min(radius, size.shortestSide / 2);
-    final path = Path()..addRRect(RRect.fromRectAndRadius(Offset.zero & size, Radius.circular(r)));
-    final m = path.computeMetrics().first;
-    for (var i = 0; i < n; i++) {
-      final tg = m.getTangentForOffset(m.length * i / n)!;
-      _pts.add(tg.position);
-      _nrm.add(Offset(tg.vector.dy, -tg.vector.dx));
-    }
-  }
-
-  double wobble(int i, double t, double seed) {
-    final u = i / n * 2 * math.pi;
-    final ph = t * 2 * math.pi;
-    return math.sin(u * 3 + ph + seed) * 0.55 + math.sin(u * 5 - ph * 2 + seed * 1.7) * 0.3 + math.sin(u * 9 + ph * 3 + seed * 0.6) * 0.15;
-  }
-
-  Path path(Size size, double radius, double t, double amp, double seed) {
-    _prepare(size, radius);
-    final out = <Offset>[];
-    for (var i = 0; i < n; i++) {
-      out.add(_pts[i] + _nrm[i] * (wobble(i, t, seed) * amp));
-    }
-    last = out;
-    Offset mid(Offset a, Offset b) => Offset((a.dx + b.dx) / 2, (a.dy + b.dy) / 2);
-    final p = Path();
-    final s = mid(out[n - 1], out[0]);
-    p.moveTo(s.dx, s.dy);
-    for (var i = 0; i < n; i++) {
-      final c = out[i];
-      final e = mid(out[i], out[(i + 1) % n]);
-      p.quadraticBezierTo(c.dx, c.dy, e.dx, e.dy);
-    }
-    p.close();
-    return p;
-  }
-
-  Offset bead(double frac, double outward) {
-    final i = (frac * n).floor() % n;
-    final base = last.isEmpty ? _pts[i] : last[i];
-    return base + _nrm[i] * outward;
-  }
-}
-
-class _LiquidPainter extends CustomPainter {
-  _LiquidPainter({
-    required Listenable repaint,
-    required this.shape,
-    required this.anim,
-    required this.jelly,
-    required this.dark,
-    required this.radius,
-    required this.amp,
-    required this.seed,
-    required this.beads,
-    required this.drips,
-    required this.rimBoost,
-    required this.shadow,
-  }) : super(repaint: repaint);
-
-  final _LiquidShape shape;
-  final Animation<double> anim;
-  final Animation<double>? jelly;
-  final bool dark;
-  final double radius, amp, seed;
-  final List<double> beads;
-  final List<double> drips;
-  final double rimBoost;
-  final bool shadow;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (size.isEmpty) return;
-    final rect = Offset.zero & size;
-    final j = (jelly?.value ?? 0).abs().clamp(0.0, 1.5);
-    final path = shape.path(size, radius, anim.value, amp * (1 + 1.6 * j), seed);
-    paintWaterGlass(canvas, path, rect, dark: dark, radius: radius, rim: rimBoost, shadow: shadow);
-
-    // Droplets clinging to the rim.
-    for (var k = 0; k < beads.length; k++) {
-      final r = 3.0 + (k % 3) * 1.6;
-      paintWaterBead(canvas, shape.bead(beads[k], r * 0.9), r, dark);
-    }
-
-    // Water that gathers on the bottom edge, stretches, and drops off.
-    for (var i = 0; i < drips.length; i++) {
-      final maxLen = 13.0 + (i % 3) * 5;
-      final r = 3.4 + (i % 2) * 1.0;
-      final x = size.width * drips[i];
-      final p = (anim.value * 3 + i * 0.37 + seed * 0.11) % 1.0;
-      const split = 0.72;
-      if (p < split) {
-        final k = Curves.easeInCubic.transform(p / split);
-        _paintDrip(canvas, Offset(x, size.height - 1.5), 2 + maxLen * k, r * (0.55 + 0.45 * k), dark);
-      } else {
-        final k = (p - split) / (1 - split);
-        final y = size.height + maxLen + 2 + 40 * k * k;
-        paintWaterBead(canvas, Offset(x, y), r * (1 - 0.45 * k), dark, alpha: 1 - k);
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(_LiquidPainter old) => old.dark != dark || old.radius != radius || old.amp != amp || old.drips != drips || old.beads != beads;
-}
-
-/// A glass panel with a living, rippling water rim (the hero cards of the app).
-/// Press it and it squashes like a drop of water, then wobbles back.
-class LiquidCard extends StatefulWidget {
-  const LiquidCard({
-    super.key,
-    required this.child,
-    this.onTap,
-    this.padding = const EdgeInsets.all(22),
-    this.radius = 34,
-    this.amplitude = 3.6,
-    this.seed = 0,
-    this.beads = const [0.06, 0.41, 0.77],
-    this.drips = const [],
-    this.period = const Duration(seconds: 9),
-    this.inset = 7,
-    this.blur = false,
-  });
-  final Widget child;
-  final VoidCallback? onTap;
-  final EdgeInsetsGeometry padding;
-  final double radius, amplitude, seed, inset;
-  final List<double> beads;
-
-  /// Positions (0..1 along the bottom edge) of water drips.
-  final List<double> drips;
-  final Duration period;
-
-  /// Frost whatever scrolls behind the card (floating bars).
-  final bool blur;
-
-  @override
-  State<LiquidCard> createState() => _LiquidCardState();
-}
-
-class _LiquidCardState extends State<LiquidCard> with TickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(vsync: this, duration: widget.period)..value = 0.0;
-  late final AnimationController _jelly = AnimationController.unbounded(vsync: this, value: 0);
-  final _LiquidShape _shape = _LiquidShape();
-
-  @override
-  void initState() {
-    super.initState();
-    if (LiquidMotion.enabled) _c.repeat();
-  }
-
-  @override
-  void dispose() {
-    _c.dispose();
-    _jelly.dispose();
-    super.dispose();
-  }
-
-  void _press(bool down) {
-    if (!LiquidMotion.enabled || widget.onTap == null) return;
-    if (down) {
-      _jelly.animateTo(1, duration: const Duration(milliseconds: 110), curve: Curves.easeOut);
-    } else {
-      _jelly.animateWith(SpringSimulation(const SpringDescription(mass: 1, stiffness: 190, damping: 6.5), _jelly.value, 0, _jelly.velocity));
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final dark = Theme.of(context).brightness == Brightness.dark;
-    final br = BorderRadius.circular(widget.radius);
-    final painter = RepaintBoundary(
-      child: CustomPaint(
-        painter: _LiquidPainter(
-          repaint: Listenable.merge([_c, _jelly]),
-          shape: _shape,
-          anim: _c,
-          jelly: _jelly,
-          dark: dark,
-          radius: widget.radius,
-          amp: widget.amplitude,
-          seed: widget.seed,
-          beads: widget.beads,
-          drips: widget.drips,
-          rimBoost: 1,
-          shadow: true,
-        ),
-      ),
-    );
-    final stack = Stack(
-      clipBehavior: Clip.none,
-      children: [
-        if (widget.blur)
-          Positioned.fill(
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(math.max(4, widget.radius - 2)),
-              child: BackdropFilter(filter: ui.ImageFilter.blur(sigmaX: 16, sigmaY: 16), child: const SizedBox.expand()),
-            ),
-          ),
-        Positioned.fill(child: IgnorePointer(child: painter)),
-        Material(
-          type: MaterialType.transparency,
-          child: InkWell(
-            borderRadius: br,
-            onTap: widget.onTap,
-            onHighlightChanged: _press,
-            splashColor: Colors.white.withValues(alpha: dark ? 0.12 : 0.35),
-            highlightColor: Colors.transparent,
-            splashFactory: InkRipple.splashFactory,
-            child: Padding(padding: widget.padding, child: widget.child),
-          ),
-        ),
-      ],
-    );
-    return Padding(
-      padding: EdgeInsets.all(widget.inset),
-      child: AnimatedBuilder(
-        animation: _jelly,
-        builder: (_, child) {
-          final j = _jelly.value;
-          return Transform(
-            alignment: Alignment.center,
-            transform: Matrix4.diagonal3Values(1 + 0.012 * j, 1 - 0.028 * j, 1),
-            child: child,
-          );
-        },
-        child: stack,
-      ),
-    );
-  }
-}
-
-/// A small rippling glass bubble (used behind the active navigation item and
-/// as the hero of onboarding pages).
-class LiquidBubble extends StatefulWidget {
-  const LiquidBubble({super.key, this.size = 62, this.child, this.amplitude = 2.0});
-  final double size;
-  final double amplitude;
-  final Widget? child;
-  @override
-  State<LiquidBubble> createState() => _LiquidBubbleState();
-}
-
-class _LiquidBubbleState extends State<LiquidBubble> with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(seconds: 5));
-  final _LiquidShape _shape = _LiquidShape();
-
-  @override
-  void initState() {
-    super.initState();
-    if (LiquidMotion.enabled) _c.repeat();
-  }
-
-  @override
-  void dispose() {
-    _c.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final dark = Theme.of(context).brightness == Brightness.dark;
-    return SizedBox(
-      width: widget.size,
-      height: widget.size,
-      child: Stack(
-        clipBehavior: Clip.none,
-        alignment: Alignment.center,
-        children: [
-          Positioned.fill(
-            child: RepaintBoundary(
-              child: CustomPaint(
-                painter: _LiquidPainter(
-                  repaint: _c,
-                  shape: _shape,
-                  anim: _c,
-                  jelly: null,
-                  dark: dark,
-                  radius: widget.size / 2,
-                  amp: widget.amplitude,
-                  seed: 1.3,
-                  beads: const [0.62],
-                  drips: const [],
-                  rimBoost: 1.3,
-                  shadow: true,
-                ),
-              ),
-            ),
-          ),
-          if (widget.child != null) widget.child!,
-        ],
-      ),
-    );
-  }
-}
-
-// ─────────────────────────────────────────────────────────────────────────
-// Glass primitives
-// ─────────────────────────────────────────────────────────────────────────
-
-BoxDecoration glassDecoration(BuildContext context, {double radius = 24, bool glow = false, bool strong = false}) {
+BoxDecoration cardDecoration(BuildContext context, {double radius = 20, bool glow = false, bool strong = false}) {
   final sem = context.sem;
   final dark = Theme.of(context).brightness == Brightness.dark;
   return BoxDecoration(
+    color: strong ? sem.raised : sem.cardFill,
     borderRadius: BorderRadius.circular(radius),
-    gradient: LinearGradient(
-      begin: Alignment.topLeft,
-      end: Alignment.bottomRight,
-      colors: dark
-          ? [Colors.white.withValues(alpha: strong ? 0.26 : 0.18), Colors.white.withValues(alpha: strong ? 0.09 : 0.06)]
-          : [Colors.white.withValues(alpha: strong ? 0.92 : 0.76), Colors.white.withValues(alpha: strong ? 0.58 : 0.44)],
-    ),
-    border: Border.all(
-      color: glow ? Tk.accent.withValues(alpha: 0.9) : sem.glassRim.withValues(alpha: dark ? 0.55 : 0.95),
-      width: glow ? 1.6 : 1.3,
-    ),
-    boxShadow: [BoxShadow(color: sem.glassShade, blurRadius: 18, offset: const Offset(0, 8))],
+    border: Border.all(color: glow ? Tk.accent : sem.cardBorder, width: glow ? 2 : 1.2),
+    boxShadow: dark ? null : [BoxShadow(color: sem.cardShadow, blurRadius: 12, offset: const Offset(0, 4))],
   );
 }
 
-/// Near-opaque frosted colour for sheets and dialogs.
-Color sheetColor(BuildContext context) =>
-    Theme.of(context).brightness == Brightness.dark ? const Color(0xF2141C27) : const Color(0xF2F2F6FA);
+/// Solid colour for sheets and dialogs.
+Color sheetColor(BuildContext context) => Theme.of(context).brightness == Brightness.dark ? Tk.surfaceDark : Tk.surfaceLight;
 
-class _GlassPainter extends CustomPainter {
-  _GlassPainter({required this.dark, required this.radius, required this.glow, required this.shadow});
-  final bool dark, glow, shadow;
-  final double radius;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (size.isEmpty) return;
-    final rect = Offset.zero & size;
-    final r = math.min(radius, size.shortestSide / 2);
-    final path = Path()..addRRect(RRect.fromRectAndRadius(rect, Radius.circular(r)));
-    paintWaterGlass(canvas, path, rect, dark: dark, radius: r, shadow: shadow, tint: glow ? Tk.accent : null);
-  }
-
-  @override
-  bool shouldRepaint(_GlassPainter old) => old.dark != dark || old.radius != radius || old.glow != glow || old.shadow != shadow;
-}
-
-/// Glass card: a 3D drop of glass with a bright refractive rim and soft shadow.
-/// Set [blur] for surfaces that float over scrolling content (bars, sheets).
-class GlassCard extends StatelessWidget {
-  const GlassCard({
+/// Standard card: solid surface, 1px outline. Set [glow] to mark it as the
+/// highlighted one (petrol outline).
+class AppCard extends StatelessWidget {
+  const AppCard({
     super.key,
     required this.child,
     this.onTap,
     this.glow = false,
     this.padding = const EdgeInsets.all(Tk.s16),
-    this.radius = 24,
-    this.blur = false,
+    this.radius = 20,
   });
   final Widget child;
   final VoidCallback? onTap;
   final bool glow;
   final EdgeInsetsGeometry padding;
   final double radius;
-  final bool blur;
 
   @override
   Widget build(BuildContext context) {
-    final dark = Theme.of(context).brightness == Brightness.dark;
     final br = BorderRadius.circular(radius);
-    final inner = Material(
-      type: MaterialType.transparency,
-      child: InkWell(
-        borderRadius: br,
-        onTap: onTap,
-        splashColor: Colors.white.withValues(alpha: dark ? 0.12 : 0.35),
-        highlightColor: Colors.white.withValues(alpha: dark ? 0.04 : 0.12),
-        splashFactory: InkRipple.splashFactory,
-        child: Padding(padding: padding, child: child),
-      ),
-    );
-    if (!blur) {
-      return CustomPaint(
-        painter: _GlassPainter(dark: dark, radius: radius, glow: glow, shadow: true),
-        child: inner,
-      );
-    }
     return DecoratedBox(
-      decoration: BoxDecoration(
-        borderRadius: br,
-        boxShadow: [BoxShadow(color: dark ? const Color(0x66000000) : const Color(0x3390A4BA), blurRadius: 20, offset: const Offset(0, 10))],
-      ),
-      child: ClipRRect(
-        borderRadius: br,
-        child: BackdropFilter(
-          filter: ui.ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-          child: CustomPaint(
-            painter: _GlassPainter(dark: dark, radius: radius, glow: glow, shadow: false),
-            child: inner,
-          ),
+      decoration: cardDecoration(context, radius: radius, glow: glow),
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          borderRadius: br,
+          onTap: onTap,
+          child: Padding(padding: padding, child: child),
         ),
       ),
     );
+  }
+}
+
+/// The big card of a screen (budget, profile, summaries): a thicker petrol
+/// outline so it stands out from regular cards.
+class HeroCard extends StatelessWidget {
+  const HeroCard({super.key, required this.child, this.onTap, this.padding = const EdgeInsets.all(22), this.radius = 28});
+  final Widget child;
+  final VoidCallback? onTap;
+  final EdgeInsetsGeometry padding;
+  final double radius;
+
+  @override
+  Widget build(BuildContext context) {
+    return AppCard(glow: true, radius: radius, padding: padding, onTap: onTap, child: child);
   }
 }
 
@@ -772,430 +120,115 @@ class CardEyebrow extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Text(
         text,
-        style: Theme.of(context).textTheme.labelMedium?.copyWith(
-              color: Theme.of(context).extension<SemanticColors>()!.mutedText,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 0.2,
-            ),
+        style: Theme.of(context).textTheme.labelMedium?.copyWith(color: context.sem.mutedText, fontWeight: FontWeight.w700),
       );
 }
 
 // ─────────────────────────────────────────────────────────────────────────
-// Water bar (slider-style progress) and water level
+// Progress
 // ─────────────────────────────────────────────────────────────────────────
 
-class _WaterFillPainter extends CustomPainter {
-  _WaterFillPainter({required this.anim, required this.colors, required this.dark}) : super(repaint: anim);
-  final Animation<double> anim;
-  final List<Color> colors;
-  final bool dark;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (size.isEmpty) return;
-    final rect = Offset.zero & size;
-    final rr = RRect.fromRectAndRadius(rect, Radius.circular(size.height / 2));
-    canvas.drawRRect(rr, Paint()..shader = LinearGradient(colors: colors).createShader(rect));
-    canvas.save();
-    canvas.clipRRect(rr);
-    // Gloss on the upper half.
-    final top = Rect.fromLTWH(0, 0, size.width, size.height * 0.52);
-    canvas.drawRect(
-      top,
-      Paint()
-        ..shader = LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [Colors.white.withValues(alpha: 0.7), Colors.white.withValues(alpha: 0.05)],
-        ).createShader(top),
-    );
-    // Dark belly.
-    final bot = Rect.fromLTWH(0, size.height * 0.62, size.width, size.height * 0.38);
-    canvas.drawRect(
-      bot,
-      Paint()
-        ..shader = LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [_w0, Colors.black.withValues(alpha: dark ? 0.22 : 0.14)],
-        ).createShader(bot),
-    );
-    // A sheen that glides along the water.
-    final bandW = math.max(28.0, size.width * 0.22);
-    final x = (anim.value * 1.5 - 0.25) * (size.width + bandW) - bandW;
-    final band = Rect.fromLTWH(x, 0, bandW, size.height);
-    canvas.drawRect(
-      band,
-      Paint()
-        ..shader = LinearGradient(colors: [_w0, Colors.white.withValues(alpha: 0.55), _w0]).createShader(band),
-    );
-    canvas.restore();
-    canvas.drawRRect(
-      rr,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1
-        ..color = Colors.white.withValues(alpha: 0.6),
-    );
-  }
-
-  @override
-  bool shouldRepaint(_WaterFillPainter old) => old.dark != dark || old.colors != colors;
-}
-
-/// Glass slider-style progress bar: inset groove, water fill, glass knob.
-class GlowBar extends StatefulWidget {
-  const GlowBar({super.key, required this.value, this.color, this.height = 14, this.ticks = false});
+/// Flat progress bar: grey track, solid fill (petrol unless [color] is given).
+class AppProgress extends StatelessWidget {
+  const AppProgress({super.key, required this.value, this.color, this.height = 12, this.ticks = false});
   final double value; // 0..1 filled
   final Color? color;
   final double height;
   final bool ticks;
 
   @override
-  State<GlowBar> createState() => _GlowBarState();
-}
-
-class _GlowBarState extends State<GlowBar> with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 3200));
-
-  @override
-  void initState() {
-    super.initState();
-    if (LiquidMotion.enabled) _c.repeat();
-  }
-
-  @override
-  void dispose() {
-    _c.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final v = widget.value.clamp(0.0, 1.0);
-    final height = widget.height;
+    final v = value.clamp(0.0, 1.0);
     final sem = context.sem;
-    final dark = Theme.of(context).brightness == Brightness.dark;
-    final knob = height >= 10;
-    final knobD = height + 14;
-    final total = knob ? knobD : height;
-    final color = widget.color;
-    final fillColors = color != null
-        ? [color.withValues(alpha: 0.98), color.withValues(alpha: 0.7)]
-        : (dark
-            ? [Colors.white.withValues(alpha: 0.98), const Color(0xFFB6CBE3).withValues(alpha: 0.78)]
-            : const [Color(0xFF3B4A5C), Color(0xFF7A8BA0)]);
-    return LayoutBuilder(
-      builder: (context, c) {
-        final w = c.maxWidth.isFinite ? c.maxWidth : 200.0;
-        final usable = knob ? w - knobD : w;
-        final fillW = knob ? knobD / 2 + v * usable : math.max(v * w, v > 0 ? height : 0.0);
-        return Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            SizedBox(
-              height: total,
-              child: Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  // Inset groove.
-                  Positioned.fill(
-                    child: Center(
-                      child: Container(
-                        height: height,
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(height),
-                          gradient: LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            colors: dark
-                                ? [Colors.black.withValues(alpha: 0.42), Colors.white.withValues(alpha: 0.06)]
-                                : const [Color(0x558A9DB3), Color(0x1A8A9DB3)],
-                          ),
-                          border: Border.all(color: sem.glassRim.withValues(alpha: 0.5)),
-                        ),
-                      ),
-                    ),
-                  ),
-                  if (fillW > 0)
-                    PositionedDirectional(
-                      start: 0,
-                      top: (total - height) / 2,
-                      width: fillW,
-                      height: height,
-                      child: RepaintBoundary(
-                        child: CustomPaint(painter: _WaterFillPainter(anim: _c, colors: fillColors, dark: dark)),
-                      ),
-                    ),
-                  if (knob)
-                    PositionedDirectional(
-                      start: v * usable,
-                      top: 0,
-                      child: Container(
-                        width: knobD,
-                        height: knobD,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          gradient: RadialGradient(
-                            center: const Alignment(-0.35, -0.4),
-                            radius: 0.95,
-                            colors: dark
-                                ? [Colors.white.withValues(alpha: 0.85), Colors.white.withValues(alpha: 0.22)]
-                                : const [Colors.white, Color(0xFFC6D2E0)],
-                          ),
-                          border: Border.all(color: Colors.white.withValues(alpha: dark ? 0.95 : 1), width: 1.6),
-                          boxShadow: [
-                            BoxShadow(color: sem.glassShade, blurRadius: 10, offset: const Offset(0, 4)),
-                            BoxShadow(color: Colors.white.withValues(alpha: dark ? 0.25 : 0.5), blurRadius: 10),
-                          ],
-                        ),
-                        child: Center(
-                          child: Container(
-                            width: knobD * 0.3,
-                            height: knobD * 0.3,
-                            decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.white.withValues(alpha: dark ? 0.95 : 0.85)),
-                          ),
-                        ),
-                      ),
-                    ),
-                ],
-              ),
-            ),
-            if (widget.ticks) ...[
-              const SizedBox(height: 6),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  for (var i = 0; i < 32; i++) Container(width: 1.2, height: i % 4 == 0 ? 9 : 6, color: sem.mutedText.withValues(alpha: 0.45)),
-                ],
-              ),
-            ],
-          ],
-        );
-      },
-    );
-  }
-}
-
-class _WavePainter extends CustomPainter {
-  _WavePainter({required this.anim, required this.level, required this.dark, required this.color}) : super(repaint: anim);
-  final Animation<double> anim;
-  final double level; // 0..1
-  final bool dark;
-  final Color color;
-
-  Path _wave(Size size, double y0, double amp, double phase, double freq) {
-    final p = Path()..moveTo(0, size.height);
-    p.lineTo(0, y0);
-    for (double x = 0; x <= size.width + 4; x += 4) {
-      p.lineTo(x, y0 + math.sin(x / size.width * math.pi * freq + phase) * amp);
-    }
-    p.lineTo(size.width, size.height);
-    p.close();
-    return p;
-  }
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (size.isEmpty || level <= 0) return;
-    final y0 = size.height * (1 - level.clamp(0.0, 1.0));
-    final ph = anim.value * math.pi * 2;
-    final back = _wave(size, y0 - 2, 5, ph + 1.6, 3.2);
-    final front = _wave(size, y0 + 1, 4, -ph, 2.4);
-    final rect = Offset.zero & size;
-    canvas.drawPath(
-      back,
-      Paint()..color = color.withValues(alpha: dark ? 0.16 : 0.2),
-    );
-    canvas.drawPath(
-      front,
-      Paint()
-        ..shader = LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [color.withValues(alpha: dark ? 0.34 : 0.34), color.withValues(alpha: dark ? 0.1 : 0.12)],
-        ).createShader(rect),
-    );
-    // Bright surface line.
-    final line = Path();
-    for (double x = 0; x <= size.width + 4; x += 4) {
-      final y = y0 + 1 + math.sin(x / size.width * math.pi * 2.4 - ph) * 4;
-      if (x == 0) {
-        line.moveTo(x, y);
-      } else {
-        line.lineTo(x, y);
-      }
-    }
-    canvas.drawPath(
-      line,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 2
-        ..strokeCap = StrokeCap.round
-        ..color = Colors.white.withValues(alpha: dark ? 0.75 : 0.95),
-    );
-    // A few bubbles rising through the water.
-    for (var i = 0; i < 4; i++) {
-      final k = (anim.value * 1.0 + i * 0.27) % 1.0;
-      final x = size.width * (0.14 + i * 0.22) + math.sin(k * math.pi * 3 + i) * 5;
-      final y = size.height - (size.height - y0) * k;
-      canvas.drawCircle(
-        Offset(x, y),
-        1.6 + (i % 2) * 1.2,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1
-          ..color = Colors.white.withValues(alpha: 0.7 * (1 - k)),
-      );
-    }
-  }
-
-  @override
-  bool shouldRepaint(_WavePainter old) => old.level != level || old.dark != dark || old.color != color;
-}
-
-/// A glass card whose lower part is filled with moving water up to [level].
-class WaterLevelCard extends StatefulWidget {
-  const WaterLevelCard({
-    super.key,
-    required this.level,
-    required this.child,
-    this.onTap,
-    this.radius = 24,
-    this.padding = const EdgeInsets.all(14),
-    this.color,
-  });
-  final double level; // 0..1
-  final Widget child;
-  final VoidCallback? onTap;
-  final double radius;
-  final EdgeInsetsGeometry padding;
-  final Color? color;
-
-  @override
-  State<WaterLevelCard> createState() => _WaterLevelCardState();
-}
-
-class _WaterLevelCardState extends State<WaterLevelCard> with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(seconds: 6));
-
-  @override
-  void initState() {
-    super.initState();
-    if (LiquidMotion.enabled) _c.repeat();
-  }
-
-  @override
-  void dispose() {
-    _c.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final dark = Theme.of(context).brightness == Brightness.dark;
-    final color = widget.color ?? (dark ? const Color(0xFF9CC4F0) : const Color(0xFF5E93C9));
-    return GlassCard(
-      radius: widget.radius,
-      onTap: widget.onTap,
-      padding: EdgeInsets.zero,
-      child: Stack(
-        children: [
-          Positioned.fill(
+    final fill = color ?? Tk.accent;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        TweenAnimationBuilder<double>(
+          tween: Tween(begin: 0, end: v),
+          duration: AppMotion.enabled ? const Duration(milliseconds: 700) : Duration.zero,
+          curve: Curves.easeOutCubic,
+          builder: (context, a, _) => Container(
+            height: height,
+            decoration: BoxDecoration(color: sem.raised, borderRadius: BorderRadius.circular(height), border: Border.all(color: sem.cardBorder)),
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(widget.radius - 1),
-              child: RepaintBoundary(
-                child: CustomPaint(painter: _WavePainter(anim: _c, level: widget.level, dark: dark, color: color)),
+              borderRadius: BorderRadius.circular(height),
+              child: FractionallySizedBox(
+                alignment: AlignmentDirectional.centerStart,
+                widthFactor: a <= 0 ? 0.0 : a,
+                child: DecoratedBox(decoration: BoxDecoration(color: fill, borderRadius: BorderRadius.circular(height))),
               ),
             ),
           ),
-          Padding(padding: widget.padding, child: widget.child),
+        ),
+        if (ticks) ...[
+          const SizedBox(height: 6),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              for (var i = 0; i < 31; i++) Container(width: 1.4, height: i % 5 == 0 ? 9 : 5, color: sem.mutedText.withValues(alpha: 0.6)),
+            ],
+          ),
         ],
-      ),
+      ],
     );
   }
 }
 
-/// Round icon holder: a glass bead with a solid icon colour.
-class IconOrb extends StatelessWidget {
-  const IconOrb({super.key, required this.icon, this.size = 48, this.color});
+// ─────────────────────────────────────────────────────────────────────────
+// Small components
+// ─────────────────────────────────────────────────────────────────────────
+
+/// Rounded-square icon holder with a solid fill.
+class IconBadge extends StatelessWidget {
+  const IconBadge({super.key, required this.icon, this.size = 48, this.color});
   final IconData icon;
   final double size;
   final Color? color;
   @override
   Widget build(BuildContext context) {
     final c = readableOn(context, color ?? Tk.accent);
-    final dark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       width: size,
       height: size,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        gradient: RadialGradient(
-          center: const Alignment(-0.4, -0.5),
-          radius: 1.1,
-          colors: dark ? [Colors.white.withValues(alpha: 0.34), Colors.white.withValues(alpha: 0.05)] : [Colors.white, Colors.white.withValues(alpha: 0.4)],
-        ),
-        border: Border.all(color: context.sem.glassRim.withValues(alpha: dark ? 0.7 : 1), width: 1.2),
-        boxShadow: [
-          BoxShadow(color: context.sem.glassShade, blurRadius: size * 0.24, offset: Offset(0, size * 0.08)),
-          BoxShadow(color: c.withValues(alpha: dark ? 0.12 : 0.1), blurRadius: size * 0.3),
-        ],
-      ),
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          Positioned(
-            top: size * 0.07,
-            left: size * 0.2,
-            right: size * 0.2,
-            height: size * 0.26,
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(size),
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [Colors.white.withValues(alpha: dark ? 0.55 : 0.9), _w0],
-                ),
-              ),
-            ),
-          ),
-          Icon(icon, size: size * 0.5, color: c),
-        ],
-      ),
+      decoration: BoxDecoration(color: context.sem.raised, borderRadius: BorderRadius.circular(size * 0.32)),
+      child: Icon(icon, size: size * 0.5, color: c),
     );
   }
 }
 
-/// Small informational glass chip (status line, figures).
-class GlassChip extends StatelessWidget {
-  const GlassChip({super.key, required this.label, this.icon, this.color});
+/// Circular hero badge (onboarding pages): solid petrol with a white icon.
+class HeroBadge extends StatelessWidget {
+  const HeroBadge({super.key, this.size = 96, required this.child});
+  final double size;
+  final Widget child;
+  @override
+  Widget build(BuildContext context) => Container(
+        width: size,
+        height: size,
+        decoration: const BoxDecoration(color: Tk.accent, shape: BoxShape.circle),
+        alignment: Alignment.center,
+        child: IconTheme(data: const IconThemeData(color: Colors.white), child: child),
+      );
+}
+
+/// Small informational chip (status line, figures).
+class AppChip extends StatelessWidget {
+  const AppChip({super.key, required this.label, this.icon, this.color});
   final String label;
   final IconData? icon;
   final Color? color;
   @override
   Widget build(BuildContext context) {
-    final dark = Theme.of(context).brightness == Brightness.dark;
+    final sem = context.sem;
     final c = color ?? Theme.of(context).colorScheme.onSurface;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(22),
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: dark
-              ? [Colors.white.withValues(alpha: 0.26), Colors.white.withValues(alpha: 0.05)]
-              : [Colors.white.withValues(alpha: 0.95), Colors.white.withValues(alpha: 0.5)],
-        ),
-        border: Border.all(color: context.sem.glassRim.withValues(alpha: dark ? 0.65 : 1), width: 1.2),
-        boxShadow: [BoxShadow(color: context.sem.glassShade, blurRadius: 10, offset: const Offset(0, 4))],
-      ),
+      decoration: BoxDecoration(color: sem.raised, borderRadius: BorderRadius.circular(14), border: Border.all(color: sem.cardBorder)),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (icon != null) ...[Icon(icon, size: 16, color: color ?? context.sem.accentText), const SizedBox(width: 6)],
+          if (icon != null) ...[Icon(icon, size: 16, color: color ?? sem.accentText), const SizedBox(width: 6)],
           Flexible(
             child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.labelMedium?.copyWith(color: c, fontWeight: FontWeight.w700)),
           ),
@@ -1205,9 +238,9 @@ class GlassChip extends StatelessWidget {
   }
 }
 
-/// Pill chip: glass when idle, solid gold when [filled].
-class GlassPill extends StatelessWidget {
-  const GlassPill({super.key, required this.label, this.icon, this.onTap, this.filled = false});
+/// Button/chip: solid petrol with white text when [filled], outlined otherwise.
+class AppPill extends StatelessWidget {
+  const AppPill({super.key, required this.label, this.icon, this.onTap, this.filled = false});
   final String label;
   final IconData? icon;
   final VoidCallback? onTap;
@@ -1215,70 +248,28 @@ class GlassPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tt = Theme.of(context).textTheme;
-    final fg = filled ? Tk.onAccent : Theme.of(context).colorScheme.onSurface;
-    final r = BorderRadius.circular(40);
-    final dark = Theme.of(context).brightness == Brightness.dark;
+    final sem = context.sem;
+    final fg = filled ? Colors.white : Theme.of(context).colorScheme.onSurface;
+    final r = BorderRadius.circular(14);
     return Material(
-      color: Colors.transparent,
-      borderRadius: r,
-      child: Ink(
-        decoration: BoxDecoration(
-          borderRadius: r,
-          gradient: filled
-              ? const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Tk.goldSoft, Tk.accent])
-              : LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: dark ? [Colors.white.withValues(alpha: 0.28), Colors.white.withValues(alpha: 0.06)] : [Colors.white.withValues(alpha: 0.95), Colors.white.withValues(alpha: 0.5)],
-                ),
-          border: Border.all(color: filled ? Colors.white.withValues(alpha: 0.8) : context.sem.glassRim.withValues(alpha: dark ? 0.7 : 1), width: 1.2),
-          boxShadow: [
-            BoxShadow(color: filled ? Tk.accent.withValues(alpha: 0.35) : context.sem.glassShade, blurRadius: 14, offset: const Offset(0, 6)),
-          ],
-        ),
-        child: InkWell(
-          borderRadius: r,
-          onTap: onTap,
-          splashFactory: InkRipple.splashFactory,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 44),
-            child: Stack(
-              children: [
-                // Gloss on the upper half of the pill.
-                Positioned(
-                  top: 2,
-                  left: 14,
-                  right: 14,
-                  height: 14,
-                  child: IgnorePointer(
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(20),
-                        gradient: LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          colors: [Colors.white.withValues(alpha: filled ? 0.6 : (dark ? 0.35 : 0.8)), _w0],
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                  child: Center(
-                    widthFactor: 1,
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        if (icon != null) ...[Icon(icon, size: 18, color: fg), const SizedBox(width: 6)],
-                        Flexible(
-                          child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: tt.labelLarge?.copyWith(color: fg, fontWeight: FontWeight.w700, height: 1.3)),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
+      color: filled ? Tk.accent : sem.cardFill,
+      shape: RoundedRectangleBorder(borderRadius: r, side: BorderSide(color: filled ? Tk.accent : sem.cardBorder, width: 1.4)),
+      child: InkWell(
+        borderRadius: r,
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 46),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            child: Center(
+              widthFactor: 1,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (icon != null) ...[Icon(icon, size: 18, color: fg), const SizedBox(width: 6)],
+                  Flexible(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: tt.labelLarge?.copyWith(color: fg, fontWeight: FontWeight.w800, height: 1.3))),
+                ],
+              ),
             ),
           ),
         ),
@@ -1288,182 +279,59 @@ class GlassPill extends StatelessWidget {
 }
 
 // ─────────────────────────────────────────────────────────────────────────
-// Liquid navigation bar
+// Bottom navigation
 // ─────────────────────────────────────────────────────────────────────────
 
-/// Floating water bar. The active destination rides in a raised droplet that
-/// springs between items, stretching while it moves and wobbling when it lands.
-class LiquidNavBar extends StatefulWidget {
-  const LiquidNavBar({super.key, required this.items, required this.index, required this.onTap});
+/// Solid bottom bar. The active destination gets a petrol pill behind its icon.
+class AppNavBar extends StatelessWidget {
+  const AppNavBar({super.key, required this.items, required this.index, required this.onTap});
   final List<({IconData icon, String label})> items;
   final int index;
   final ValueChanged<int> onTap;
 
   @override
-  State<LiquidNavBar> createState() => _LiquidNavBarState();
-}
-
-class _LiquidNavBarState extends State<LiquidNavBar> with SingleTickerProviderStateMixin {
-  // Logical index of the droplet (animated with a spring; may overshoot).
-  late final AnimationController _pos = AnimationController.unbounded(vsync: this, value: widget.index.toDouble());
-
-  @override
-  void didUpdateWidget(LiquidNavBar old) {
-    super.didUpdateWidget(old);
-    if (old.index != widget.index) {
-      if (LiquidMotion.enabled) {
-        _pos.animateWith(
-          SpringSimulation(const SpringDescription(mass: 1, stiffness: 150, damping: 9.5), _pos.value, widget.index.toDouble(), _pos.velocity),
-        );
-      } else {
-        _pos.value = widget.index.toDouble();
-      }
-    }
-  }
-
-  @override
-  void dispose() {
-    _pos.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    const total = 94.0, barH = 70.0, bubble = 64.0;
-    final n = widget.items.length;
-    final rtl = Directionality.of(context) == TextDirection.rtl;
     final sem = context.sem;
-    final dark = Theme.of(context).brightness == Brightness.dark;
-    return SizedBox(
-      height: total,
-      child: LayoutBuilder(
-        builder: (context, c) {
-          final w = c.maxWidth;
-          return Stack(
-            clipBehavior: Clip.none,
-            children: [
-              Positioned(
-                left: 0,
-                right: 0,
-                bottom: 0,
-                height: barH,
-                child: LiquidCard(
-                  inset: 0,
-                  blur: true,
-                  radius: 36,
-                  amplitude: 1.6,
-                  seed: 3.1,
-                  beads: const [],
-                  padding: EdgeInsets.zero,
-                  child: const SizedBox.expand(),
-                ),
-              ),
-              Positioned.fill(
-                child: Row(
-                  children: [
-                    for (var i = 0; i < n; i++)
-                      Expanded(
-                        child: _NavItem(
-                          icon: widget.items[i].icon,
-                          label: widget.items[i].label,
-                          selected: widget.index == i,
-                          onTap: () => widget.onTap(i),
-                        ),
+    final on = Theme.of(context).colorScheme.onSurface;
+    return Container(
+      height: 76,
+      decoration: BoxDecoration(color: sem.cardFill, borderRadius: BorderRadius.circular(26), border: Border.all(color: sem.cardBorder, width: 1.2)),
+      padding: const EdgeInsets.symmetric(horizontal: 6),
+      child: Row(
+        children: [
+          for (var i = 0; i < items.length; i++)
+            Expanded(
+              child: Semantics(
+                button: true,
+                selected: index == i,
+                label: items[i].label,
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => onTap(i),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      AnimatedContainer(
+                        duration: AppMotion.enabled ? const Duration(milliseconds: 220) : Duration.zero,
+                        curve: Curves.easeOut,
+                        width: index == i ? 58 : 40,
+                        height: 34,
+                        decoration: BoxDecoration(color: index == i ? Tk.accent : Colors.transparent, borderRadius: BorderRadius.circular(17)),
+                        child: Icon(items[i].icon, size: 23, color: index == i ? Colors.white : sem.mutedText),
                       ),
-                  ],
-                ),
-              ),
-              Positioned.fill(
-                child: IgnorePointer(
-                  child: AnimatedBuilder(
-                    animation: _pos,
-                    builder: (context, _) {
-                      final p = _pos.value;
-                      final vis = rtl ? (n - 1) - p : p;
-                      final cx = w * (vis + 0.5) / n;
-                      final v = _pos.isAnimating ? _pos.velocity.abs() : 0.0;
-                      final stretch = (v * 0.07).clamp(0.0, 0.42);
-                      return Stack(
-                        clipBehavior: Clip.none,
-                        children: [
-                          Positioned(
-                            left: cx - bubble / 2,
-                            top: 0,
-                            width: bubble,
-                            height: bubble,
-                            child: Transform(
-                              alignment: Alignment.center,
-                              transform: Matrix4.diagonal3Values(1 + stretch, 1 / (1 + stretch * 0.9), 1),
-                              child: LiquidBubble(
-                                size: bubble,
-                                amplitude: 2.4,
-                                child: AnimatedSwitcher(
-                                  duration: const Duration(milliseconds: 260),
-                                  switchInCurve: Curves.easeOutBack,
-                                  transitionBuilder: (child, a) => ScaleTransition(scale: a, child: FadeTransition(opacity: a, child: child)),
-                                  child: Icon(
-                                    widget.items[widget.index.clamp(0, n - 1)].icon,
-                                    key: ValueKey(widget.index),
-                                    size: 28,
-                                    color: sem.accentText,
-                                    shadows: [Shadow(color: sem.accentText.withValues(alpha: dark ? 0.6 : 0.35), blurRadius: 12)],
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      );
-                    },
+                      const SizedBox(height: 3),
+                      Text(
+                        items[i].label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(color: index == i ? on : sem.mutedText, fontWeight: index == i ? FontWeight.w800 : FontWeight.w500, fontSize: 11.5, height: 1.3),
+                      ),
+                    ],
                   ),
                 ),
               ),
-            ],
-          );
-        },
-      ),
-    );
-  }
-}
-
-class _NavItem extends StatelessWidget {
-  const _NavItem({required this.icon, required this.label, required this.selected, required this.onTap});
-  final IconData icon;
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final dark = Theme.of(context).brightness == Brightness.dark;
-    final on = dark ? Tk.textDark : Tk.textLight;
-    final fg = selected ? on : context.sem.mutedText;
-    return Semantics(
-      button: true,
-      selected: selected,
-      label: label,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: onTap,
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.end,
-          children: [
-            SizedBox(
-              height: 30,
-              child: selected
-                  ? null
-                  : Icon(icon, size: 24, color: fg),
             ),
-            const SizedBox(height: 4),
-            Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(color: fg, fontWeight: selected ? FontWeight.w800 : FontWeight.w500, fontSize: 11.5, height: 1.3),
-            ),
-            const SizedBox(height: 11),
-          ],
-        ),
+        ],
       ),
     );
   }
@@ -1504,7 +372,7 @@ class DS {
   String get planTitle => ar ? 'التخطيط والوجبات' : 'Planning & meals';
   String get shortcuts => ar ? 'اختصارات سريعة' : 'Quick shortcuts';
 
-  // Home (liquid glass)
+  // Home
   String get foodBudgetTitle => ar ? 'ميزانية الأكل الحالية' : 'Current food budget';
   String get consumed => ar ? 'مستهلك' : 'used';
   String get remainingWord => ar ? 'باقي' : 'Left';
@@ -1686,7 +554,7 @@ class SkeletonCard extends StatelessWidget {
   final bool leading;
   @override
   Widget build(BuildContext context) {
-    return GlassCard(
+    return AppCard(
       radius: 22,
       padding: const EdgeInsets.all(14),
       child: SizedBox(
@@ -1741,7 +609,7 @@ class SkeletonBlock extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Shimmer(
-      child: GlassCard(
+      child: AppCard(
         glow: glow,
         child: SizedBox(
           height: height,
@@ -1764,8 +632,8 @@ class SkeletonBlock extends StatelessWidget {
 }
 
 /// Standard page with the flat backdrop and a custom top bar.
-class GlassPage extends StatelessWidget {
-  const GlassPage({
+class AppPage extends StatelessWidget {
+  const AppPage({
     super.key,
     required this.title,
     required this.body,
@@ -1836,70 +704,28 @@ class _BarButton extends StatelessWidget {
   final VoidCallback onTap;
   @override
   Widget build(BuildContext context) {
-    return _GlassRoundButton(onTap: onTap, child: Icon(icon, size: 20));
+    return _RoundButton(onTap: onTap, child: Icon(icon, size: 20));
   }
 }
 
-/// 48dp glass bead used for every round bar button.
-class _GlassRoundButton extends StatelessWidget {
-  const _GlassRoundButton({required this.child, required this.onTap});
+/// 46dp rounded-square button used for every bar action.
+class _RoundButton extends StatelessWidget {
+  const _RoundButton({required this.child, required this.onTap});
   final Widget child;
   final VoidCallback onTap;
   @override
   Widget build(BuildContext context) {
-    final dark = Theme.of(context).brightness == Brightness.dark;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        gradient: RadialGradient(
-          center: const Alignment(-0.4, -0.5),
-          radius: 1.1,
-          colors: dark ? [Colors.white.withValues(alpha: 0.34), Colors.white.withValues(alpha: 0.05)] : [Colors.white, Colors.white.withValues(alpha: 0.42)],
-        ),
-        border: Border.all(color: context.sem.glassRim.withValues(alpha: dark ? 0.7 : 1), width: 1.3),
-        boxShadow: [BoxShadow(color: context.sem.glassShade, blurRadius: 14, offset: const Offset(0, 6))],
-      ),
-      child: Material(
-        type: MaterialType.transparency,
-        child: InkWell(
-          customBorder: const CircleBorder(),
-          onTap: onTap,
-          splashFactory: InkRipple.splashFactory,
-          child: SizedBox(
-            width: 48,
-            height: 48,
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                Positioned(
-                  top: 4,
-                  left: 11,
-                  right: 11,
-                  height: 12,
-                  child: IgnorePointer(
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(12),
-                        gradient: LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          colors: [Colors.white.withValues(alpha: dark ? 0.5 : 0.9), const Color(0x00FFFFFF)],
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-                child,
-              ],
-            ),
-          ),
-        ),
-      ),
+    final sem = context.sem;
+    final r = BorderRadius.circular(14);
+    return Material(
+      color: sem.cardFill,
+      shape: RoundedRectangleBorder(borderRadius: r, side: BorderSide(color: sem.cardBorder, width: 1.2)),
+      child: InkWell(borderRadius: r, onTap: onTap, child: SizedBox(width: 46, height: 46, child: Center(child: child))),
     );
   }
 }
 
-/// Round icon button for page-bar actions.
+/// Icon button for page-bar actions.
 class BarAction extends StatelessWidget {
   const BarAction({super.key, required this.icon, required this.onTap, this.tooltip, this.color});
   final IconData icon;
@@ -1910,39 +736,36 @@ class BarAction extends StatelessWidget {
   Widget build(BuildContext context) {
     return Tooltip(
       message: tooltip ?? '',
-      child: _GlassRoundButton(onTap: onTap, child: Icon(icon, size: 22, color: color)),
+      child: _RoundButton(onTap: onTap, child: Icon(icon, size: 22, color: color)),
     );
   }
 }
 
-/// Flat "add" button used on every list screen.
-class GlowFab extends StatelessWidget {
-  const GlowFab({super.key, required this.label, required this.onPressed, this.icon = Icons.add_rounded});
+/// Solid petrol "add" button used on every list screen.
+class AppFab extends StatelessWidget {
+  const AppFab({super.key, required this.label, required this.onPressed, this.icon = Icons.add_rounded});
   final String label;
   final VoidCallback onPressed;
   final IconData icon;
   @override
   Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(30),
-        gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Tk.goldSoft, Tk.accent]),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.75), width: 1.3),
-        boxShadow: [BoxShadow(color: Tk.accent.withValues(alpha: 0.45), blurRadius: 26, offset: const Offset(0, 10)), BoxShadow(color: Colors.white.withValues(alpha: 0.25), blurRadius: 2, offset: const Offset(0, -1))],
-      ),
-      child: Material(
-        type: MaterialType.transparency,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(30),
-          onTap: onPressed,
+    final r = BorderRadius.circular(18);
+    return Material(
+      color: Tk.accent,
+      borderRadius: r,
+      child: InkWell(
+        borderRadius: r,
+        onTap: onPressed,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 56, minWidth: 56),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+            padding: const EdgeInsets.symmetric(horizontal: 20),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(icon, size: 24, color: Tk.onAccent),
+                Icon(icon, color: Colors.white, size: 24),
                 const SizedBox(width: 8),
-                Text(label, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16, color: Tk.onAccent)),
+                Text(label, style: Theme.of(context).textTheme.labelLarge?.copyWith(color: Colors.white, fontWeight: FontWeight.w800)),
               ],
             ),
           ),
@@ -1953,8 +776,8 @@ class GlowFab extends StatelessWidget {
 }
 
 /// Row card used by every list (inventory, stores, products, ...).
-class GlassTile extends StatelessWidget {
-  const GlassTile({
+class AppTile extends StatelessWidget {
+  const AppTile({
     super.key,
     required this.title,
     this.subtitle,
@@ -1976,7 +799,7 @@ class GlassTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final tt = Theme.of(context).textTheme;
     final sem = Theme.of(context).extension<SemanticColors>()!;
-    return GlassCard(
+    return AppCard(
       radius: 22,
       onTap: onTap,
       padding: const EdgeInsets.all(16),
@@ -2047,19 +870,19 @@ class StatusTag extends StatelessWidget {
   }
 }
 
-/// Pill-style segmented control replacing SegmentedButton.
-class GlassSegments<T> extends StatelessWidget {
-  const GlassSegments({super.key, required this.items, required this.value, required this.onChanged});
+/// Segmented control replacing SegmentedButton.
+class AppSegments<T> extends StatelessWidget {
+  const AppSegments({super.key, required this.items, required this.value, required this.onChanged});
   final List<({T value, String label})> items;
   final T value;
   final ValueChanged<T> onChanged;
   @override
   Widget build(BuildContext context) {
-    final sem = Theme.of(context).extension<SemanticColors>()!;
+    final sem = context.sem;
     final tt = Theme.of(context).textTheme;
     return Container(
       padding: const EdgeInsets.all(4),
-      decoration: glassDecoration(context, radius: 24),
+      decoration: BoxDecoration(color: sem.raised, borderRadius: BorderRadius.circular(18), border: Border.all(color: sem.cardBorder)),
       child: Row(
         children: items.map((it) {
           final sel = it.value == value;
@@ -2068,23 +891,16 @@ class GlassSegments<T> extends StatelessWidget {
               behavior: HitTestBehavior.opaque,
               onTap: () => onChanged(it.value),
               child: AnimatedContainer(
-                duration: const Duration(milliseconds: 220),
+                duration: AppMotion.enabled ? const Duration(milliseconds: 200) : Duration.zero,
                 curve: Curves.easeOut,
                 padding: const EdgeInsets.symmetric(vertical: 13),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(20),
-                  gradient: sel ? const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Tk.goldSoft, Tk.accent]) : null,
-                  border: sel ? Border.all(color: Colors.white.withValues(alpha: 0.7)) : null,
-                ),
+                decoration: BoxDecoration(color: sel ? Tk.accent : Colors.transparent, borderRadius: BorderRadius.circular(14)),
                 alignment: Alignment.center,
                 child: Text(
                   it.label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: tt.labelLarge?.copyWith(
-                    fontWeight: FontWeight.w800,
-                    color: sel ? Tk.onAccent : sem.mutedText,
-                  ),
+                  style: tt.labelLarge?.copyWith(fontWeight: FontWeight.w800, color: sel ? Colors.white : sem.mutedText),
                 ),
               ),
             ),
@@ -2095,9 +911,9 @@ class GlassSegments<T> extends StatelessWidget {
   }
 }
 
-/// Search field in the glass style.
-class GlassSearch extends StatelessWidget {
-  const GlassSearch({super.key, required this.hint, required this.onChanged});
+/// Search field.
+class AppSearch extends StatelessWidget {
+  const AppSearch({super.key, required this.hint, required this.onChanged});
   final String hint;
   final ValueChanged<String> onChanged;
   @override
@@ -2114,8 +930,8 @@ class GlassSearch extends StatelessWidget {
 }
 
 /// Centered empty-state with an icon disc and an optional action.
-class GlassEmpty extends StatelessWidget {
-  const GlassEmpty({super.key, required this.icon, required this.message, this.actionLabel, this.onAction});
+class AppEmpty extends StatelessWidget {
+  const AppEmpty({super.key, required this.icon, required this.message, this.actionLabel, this.onAction});
   final IconData icon;
   final String message;
   final String? actionLabel;
@@ -2130,12 +946,12 @@ class GlassEmpty extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            IconOrb(icon: icon, size: 92),
+            IconBadge(icon: icon, size: 92),
             const SizedBox(height: Tk.s12),
             Text(message, textAlign: TextAlign.center, style: tt.bodyLarge?.copyWith(color: sem.mutedText, height: 1.5, fontWeight: FontWeight.w600)),
             if (actionLabel != null && onAction != null) ...[
               const SizedBox(height: Tk.s12),
-              GlassPill(label: actionLabel!, icon: Icons.add_rounded, filled: true, onTap: onAction),
+              AppPill(label: actionLabel!, icon: Icons.add_rounded, filled: true, onTap: onAction),
             ],
           ],
         ),
@@ -2145,8 +961,8 @@ class GlassEmpty extends StatelessWidget {
 }
 
 /// Section heading with an optional trailing action.
-class GlassSection extends StatelessWidget {
-  const GlassSection(this.title, {super.key, this.padding = const EdgeInsets.fromLTRB(4, 8, 4, 8)});
+class AppSection extends StatelessWidget {
+  const AppSection(this.title, {super.key, this.padding = const EdgeInsets.fromLTRB(4, 8, 4, 8)});
   final String title;
   final EdgeInsetsGeometry padding;
   @override
@@ -2161,7 +977,7 @@ class GlassSection extends StatelessWidget {
 mixin BentoCell on Widget {}
 
 /// Square-ish bento tile for two-column layouts. Takes the same parameters as
-/// [GlassTile]; the icon sits on top, the text below, actions at the end.
+/// [AppTile]; the icon sits on top, the text below, actions at the end.
 class BentoTile extends StatelessWidget with BentoCell {
   const BentoTile({
     super.key,
@@ -2186,7 +1002,7 @@ class BentoTile extends StatelessWidget with BentoCell {
     final tt = Theme.of(context).textTheme;
     final sem = Theme.of(context).extension<SemanticColors>()!;
     final top = leading != null || (trailingTop && trailing != null);
-    return GlassCard(
+    return AppCard(
       radius: 22,
       onTap: onTap,
       padding: const EdgeInsets.all(14),

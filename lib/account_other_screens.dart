@@ -38,7 +38,7 @@ class SettingsScreen extends ConsumerWidget {
 
     Widget tile(IconData icon, String title, String sub, String route) => BentoTile(
           onTap: () => context.push(route),
-          leading: IconOrb(icon: icon, size: 44),
+          leading: IconBadge(icon: icon, size: 44),
           title: title,
           subtitle: sub,
           trailing: Icon(Directionality.of(context) == TextDirection.rtl ? Icons.chevron_left_rounded : Icons.chevron_right_rounded, size: 18),
@@ -46,13 +46,13 @@ class SettingsScreen extends ConsumerWidget {
         );
 
     Widget quick(IconData icon, String label, String route) => Expanded(
-          child: GlassCard(
+          child: AppCard(
             radius: 24,
             onTap: () => context.push(route),
             padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 10),
             child: Column(
               children: [
-                IconOrb(icon: icon, size: 50),
+                IconBadge(icon: icon, size: 50),
                 const SizedBox(height: 10),
                 Text(label, maxLines: 2, textAlign: TextAlign.center, overflow: TextOverflow.ellipsis,
                     style: context.tt.labelMedium?.copyWith(fontWeight: FontWeight.w700, height: 1.3)),
@@ -93,7 +93,7 @@ class SettingsScreen extends ConsumerWidget {
           onChanged: onChanged,
         );
 
-    return GlassPage(
+    return AppPage(
       title: l10n.settingsTitle,
       subtitle: ds.settingsSub,
       body: bentoList(
@@ -101,8 +101,7 @@ class SettingsScreen extends ConsumerWidget {
         children: [
           // ── Profile ──
           Reveal(
-            child: LiquidCard(
-              seed: 0.4,
+            child: HeroCard(
               padding: const EdgeInsets.all(20),
               child: Row(
                 children: [
@@ -127,7 +126,7 @@ class SettingsScreen extends ConsumerWidget {
                           spacing: 8,
                           runSpacing: 8,
                           children: [
-                            GlassPill(
+                            AppPill(
                               label: ds.editName,
                               icon: LucideIcons.edit,
                               onTap: () async {
@@ -139,7 +138,7 @@ class SettingsScreen extends ConsumerWidget {
                                 }
                               },
                             ),
-                            GlassPill(
+                            AppPill(
                               label: tr(context, 'تغيير الصورة', 'Change photo'),
                               icon: LucideIcons.camera,
                               onTap: () => changeProfilePhoto(context, ref),
@@ -156,7 +155,7 @@ class SettingsScreen extends ConsumerWidget {
           const SizedBox(height: Tk.s16),
 
           // ── Quick tools ──
-          GlassSection(ds.quickTools),
+          AppSection(ds.quickTools),
           Row(
             children: [
               quick(LucideIcons.chefHat, l10n.smartCookTitle, '/smart-cook'),
@@ -169,15 +168,15 @@ class SettingsScreen extends ConsumerWidget {
           const SizedBox(height: Tk.s16),
 
           // ── Customization ──
-          GlassSection(ds.customization),
-          GlassCard(
+          AppSection(ds.customization),
+          AppCard(
             radius: 26,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(l10n.language, style: context.tt.labelLarge?.copyWith(color: context.sem.mutedText, fontWeight: FontWeight.w700)),
                 const SizedBox(height: 10),
-                GlassSegments<String>(
+                AppSegments<String>(
                   value: settings.localeCode,
                   onChanged: (v) => notifier.setLocale(v),
                   items: [
@@ -200,7 +199,7 @@ class SettingsScreen extends ConsumerWidget {
                 const SizedBox(height: Tk.s16),
                 Row(
                   children: [
-                    const IconOrb(icon: LucideIcons.coins, size: 44),
+                    const IconBadge(icon: LucideIcons.coins, size: 44),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Column(
@@ -219,8 +218,8 @@ class SettingsScreen extends ConsumerWidget {
           const SizedBox(height: Tk.s16),
 
           // ── Notifications ──
-          GlassSection(ds.notifSection),
-          GlassCard(
+          AppSection(ds.notifSection),
+          AppCard(
             radius: 26,
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
             child: Column(
@@ -236,8 +235,8 @@ class SettingsScreen extends ConsumerWidget {
           const SizedBox(height: Tk.s16),
 
           // ── Ramadan mode ──
-          GlassSection(tr(context, 'وضع رمضان', 'Ramadan mode')),
-          GlassCard(
+          AppSection(tr(context, 'وضع رمضان', 'Ramadan mode')),
+          AppCard(
             radius: 26,
             glow: settings.ramadanMode,
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
@@ -245,7 +244,7 @@ class SettingsScreen extends ConsumerWidget {
               children: [
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
-                  secondary: const IconOrb(icon: Icons.nights_stay_rounded, size: 44),
+                  secondary: const IconBadge(icon: Icons.nights_stay_rounded, size: 44),
                   title: Text(tr(context, 'وضع رمضان', 'Ramadan mode'), style: const TextStyle(fontWeight: FontWeight.w800)),
                   subtitle: Text(tr(context, 'خطة إفطار وسحور، وصفات رمضان وميزانية الشهر',
                       'Iftar and suhoor plan, Ramadan recipes and monthly budget')),
@@ -266,7 +265,7 @@ class SettingsScreen extends ConsumerWidget {
           const SizedBox(height: Tk.s16),
 
           // ── Management ──
-          GlassSection(ds.management),
+          AppSection(ds.management),
           tile(LucideIcons.users, l10n.householdTitle, ds.householdSub, '/household'),
           tile(LucideIcons.wallet, l10n.budgetTitle, ds.budgetSub, '/budget'),
           tile(LucideIcons.store, l10n.storesTitle, ds.storesSub, '/stores'),
@@ -275,7 +274,7 @@ class SettingsScreen extends ConsumerWidget {
           const SizedBox(height: Tk.s8),
 
           // ── Kitchen guides ──
-          GlassSection(tr(context, 'أدلة المطبخ', 'Kitchen guides')),
+          AppSection(tr(context, 'أدلة المطبخ', 'Kitchen guides')),
           tile(Icons.timer_rounded, tr(context, 'أزمنة السلق والشوي', 'Boiling and grilling times'),
               tr(context, 'بيض ولحوم ودجاج وأسماك وخضار وحبوب', 'Eggs, meat, poultry, fish, vegetables, grains'), '/reference/cooking'),
           tile(Icons.kitchen_rounded, tr(context, 'جدول حفظ الطعام', 'Food storage guide'),
@@ -291,18 +290,18 @@ class SettingsScreen extends ConsumerWidget {
           const SizedBox(height: Tk.s8),
 
           // ── Data ──
-          GlassSection(ds.dataSection),
+          AppSection(ds.dataSection),
           tile(LucideIcons.databaseBackup, l10n.backupTitle, ds.backupSub, '/backup'),
           const SizedBox(height: Tk.s8),
 
           // ── Support ──
-          GlassSection(tr(context, 'الدعم والمساعدة', 'Help & support')),
+          AppSection(tr(context, 'الدعم والمساعدة', 'Help & support')),
           tile(Icons.support_agent_rounded, tr(context, 'الدعم الفني', 'Technical support'),
               tr(context, 'أسئلة شائعة، تواصل معنا، بلّغ عن مشكلة', 'FAQ, contact us, report a problem'), '/support'),
           const SizedBox(height: Tk.s8),
 
           // ── About ──
-          GlassSection(ds.aboutSection),
+          AppSection(ds.aboutSection),
           tile(LucideIcons.info, l10n.aboutTitle,
               '${l10n.versionLabel} $_appVersion  •  ${l10n.privacyPolicy}', '/about'),
         ],
@@ -328,15 +327,15 @@ class HouseholdScreen extends ConsumerWidget {
     final l10n = AppL10n.of(context);
     final membersAsync = ref.watch(householdMembersProvider);
 
-    return GlassPage(
+    return AppPage(
       title: l10n.householdTitle,
-      fab: GlowFab(label: l10n.addMember, icon: LucideIcons.userPlus, onPressed: () => _open(context, ref)),
+      fab: AppFab(label: l10n.addMember, icon: LucideIcons.userPlus, onPressed: () => _open(context, ref)),
       body: membersAsync.when(
         loading: () => const SkeletonList(count: 4),
-        error: (_, __) => GlassEmpty(icon: LucideIcons.alertCircle, message: l10n.errorGeneric),
+        error: (_, __) => AppEmpty(icon: LucideIcons.alertCircle, message: l10n.errorGeneric),
         data: (members) {
           if (members.isEmpty) {
-            return GlassEmpty(
+            return AppEmpty(
               icon: LucideIcons.users,
               message: l10n.noDataYet,
               actionLabel: l10n.addMember,
@@ -408,7 +407,7 @@ class NotificationsScreen extends ConsumerWidget {
           onChanged: onChanged,
         );
 
-    return GlassPage(
+    return AppPage(
       title: l10n.notificationsTitle,
       actions: [
         BarAction(
@@ -423,7 +422,7 @@ class NotificationsScreen extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(Tk.s16, 4, Tk.s16, Tk.s32),
         children: [
-          GlassCard(
+          AppCard(
             radius: 26,
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
             child: Column(
@@ -442,14 +441,14 @@ class NotificationsScreen extends ConsumerWidget {
             error: (_, __) => Text(l10n.errorGeneric),
             data: (list) {
               if (list.isEmpty) {
-                return SizedBox(height: 280, child: GlassEmpty(icon: LucideIcons.bellOff, message: l10n.noDataYet));
+                return SizedBox(height: 280, child: AppEmpty(icon: LucideIcons.bellOff, message: l10n.noDataYet));
               }
               return Column(
                 children: list
                     .map((n) => Padding(
                           padding: const EdgeInsets.only(bottom: 10),
-                          child: GlassTile(
-                            leading: IconOrb(icon: LucideIcons.bell, size: 44, color: n.isRead ? context.sem.mutedText : Tk.accent),
+                          child: AppTile(
+                            leading: IconBadge(icon: LucideIcons.bell, size: 44, color: n.isRead ? context.sem.mutedText : Tk.accent),
                             title: n.title,
                             subtitle: n.body,
                           ),
@@ -492,17 +491,17 @@ class BackupScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppL10n.of(context);
-    return GlassPage(
+    return AppPage(
       title: l10n.backupTitle,
       body: ListView(
         padding: const EdgeInsets.fromLTRB(Tk.s16, 4, Tk.s16, Tk.s32),
         children: [
-          GlassCard(
+          AppCard(
             glow: true,
             padding: const EdgeInsets.all(Tk.s16),
             child: Row(
               children: [
-                const IconOrb(icon: Icons.folder_special_rounded, size: 50),
+                const IconBadge(icon: Icons.folder_special_rounded, size: 50),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
@@ -528,8 +527,8 @@ class BackupScreen extends ConsumerWidget {
           const SizedBox(height: Tk.s16),
           const AutoBackupCard(),
           const SizedBox(height: Tk.s16),
-          GlassTile(
-            leading: const IconOrb(icon: Icons.save_alt_rounded, size: 50),
+          AppTile(
+            leading: const IconBadge(icon: Icons.save_alt_rounded, size: 50),
             title: tr(context, 'حفظ نسخة في مجلد توفيري', 'Save a backup to the Tawfeeri folder'),
             subtitle: '${StorageService.rootHint}/${StorageService.backupsFolder}',
             trailing: const Icon(LucideIcons.chevronRight, size: 18),
@@ -547,8 +546,8 @@ class BackupScreen extends ConsumerWidget {
             },
           ),
           const SizedBox(height: 10),
-          GlassTile(
-            leading: const IconOrb(icon: Icons.folder_open_rounded, size: 50),
+          AppTile(
+            leading: const IconBadge(icon: Icons.folder_open_rounded, size: 50),
             title: tr(context, 'استعادة من مجلد توفيري', 'Restore from the Tawfeeri folder'),
             subtitle: tr(context, 'اختر إحدى النسخ المحفوظة هناك', 'Choose one of the backups saved there'),
             trailing: const Icon(LucideIcons.chevronRight, size: 18),
@@ -599,8 +598,8 @@ class BackupScreen extends ConsumerWidget {
             },
           ),
           const SizedBox(height: 10),
-          GlassTile(
-            leading: const IconOrb(icon: LucideIcons.upload, size: 50),
+          AppTile(
+            leading: const IconBadge(icon: LucideIcons.upload, size: 50),
             title: l10n.exportJson,
             trailing: const Icon(LucideIcons.chevronRight, size: 18),
             onTap: () async {
@@ -612,8 +611,8 @@ class BackupScreen extends ConsumerWidget {
             },
           ),
           const SizedBox(height: 10),
-          GlassTile(
-            leading: const IconOrb(icon: LucideIcons.download, size: 50),
+          AppTile(
+            leading: const IconBadge(icon: LucideIcons.download, size: 50),
             title: l10n.importJson,
             trailing: const Icon(LucideIcons.chevronRight, size: 18),
             onTap: () async {
@@ -628,8 +627,8 @@ class BackupScreen extends ConsumerWidget {
             },
           ),
           const SizedBox(height: 10),
-          GlassTile(
-            leading: const IconOrb(icon: LucideIcons.fileSpreadsheet, size: 50),
+          AppTile(
+            leading: const IconBadge(icon: LucideIcons.fileSpreadsheet, size: 50),
             title: l10n.exportCsv,
             trailing: const Icon(LucideIcons.chevronRight, size: 18),
             onTap: () async {
@@ -661,13 +660,13 @@ class AboutScreen extends StatelessWidget {
         ..showSnackBar(SnackBar(content: Text(tr(context, 'تم النسخ', 'Copied'))));
     }
 
-    return GlassPage(
+    return AppPage(
       title: l10n.aboutTitle,
       body: ListView(
         padding: const EdgeInsets.fromLTRB(Tk.s16, 4, Tk.s16, Tk.s32),
         children: [
           Reveal(
-            child: GlassCard(
+            child: AppCard(
               glow: true,
               padding: const EdgeInsets.symmetric(vertical: 28, horizontal: 20),
               child: Column(
@@ -688,32 +687,32 @@ class AboutScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: Tk.s16),
-          GlassCard(child: Text(l10n.aboutDescription, style: context.tt.bodyMedium?.copyWith(height: 1.7))),
+          AppCard(child: Text(l10n.aboutDescription, style: context.tt.bodyMedium?.copyWith(height: 1.7))),
           const SizedBox(height: Tk.s16),
-          GlassSection(tr(context, 'المطور', 'Developer')),
-          GlassTile(
-            leading: const IconOrb(icon: LucideIcons.userCheck, size: 44),
+          AppSection(tr(context, 'المطور', 'Developer')),
+          AppTile(
+            leading: const IconBadge(icon: LucideIcons.userCheck, size: 44),
             title: l10n.developerLabel,
             subtitle: l10n.developerName,
           ),
           const SizedBox(height: 10),
-          GlassTile(
-            leading: const IconOrb(icon: LucideIcons.globe, size: 44),
+          AppTile(
+            leading: const IconBadge(icon: LucideIcons.globe, size: 44),
             title: l10n.websiteLabel,
             subtitle: l10n.websiteUrl,
             trailing: const Icon(Icons.copy_rounded, size: 18),
             onTap: () => copy(l10n.websiteUrl),
           ),
           const SizedBox(height: 10),
-          GlassTile(
-            leading: const IconOrb(icon: LucideIcons.tag, size: 44),
+          AppTile(
+            leading: const IconBadge(icon: LucideIcons.tag, size: 44),
             title: l10n.versionLabel,
             subtitle: _appVersion,
           ),
           const SizedBox(height: Tk.s16),
-          GlassSection(tr(context, 'القانونية', 'Legal')),
-          GlassTile(
-            leading: const IconOrb(icon: LucideIcons.shieldCheck, size: 44),
+          AppSection(tr(context, 'القانونية', 'Legal')),
+          AppTile(
+            leading: const IconBadge(icon: LucideIcons.shieldCheck, size: 44),
             title: l10n.privacyPolicy,
             subtitle: tr(context, 'اضغط لقراءة السياسة كاملة', 'Tap to read the full policy'),
             trailing: const Icon(LucideIcons.chevronRight, size: 18),
@@ -1001,18 +1000,18 @@ class PrivacyPolicyScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final isAr = Localizations.localeOf(context).languageCode == 'ar';
     final l10n = AppL10n.of(context);
-    return GlassPage(
+    return AppPage(
       title: l10n.privacyPolicy,
       body: ListView(
         padding: const EdgeInsets.fromLTRB(Tk.s16, 4, Tk.s16, Tk.s32),
         children: [
           Reveal(
-            child: GlassCard(
+            child: AppCard(
               glow: true,
               padding: const EdgeInsets.symmetric(vertical: 22, horizontal: 20),
               child: Column(
                 children: [
-                  const IconOrb(icon: LucideIcons.shieldCheck, size: 56),
+                  const IconBadge(icon: LucideIcons.shieldCheck, size: 56),
                   const SizedBox(height: 12),
                   Text(l10n.privacyPolicy,
                       textAlign: TextAlign.center,
@@ -1047,7 +1046,7 @@ class _PolicyBlock extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final paragraphs = isAr ? section.ar : section.en;
-    return GlassCard(
+    return AppCard(
       padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

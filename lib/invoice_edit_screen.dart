@@ -150,7 +150,7 @@ class _InvoiceEditScreenState extends ConsumerState<InvoiceEditScreen> {
   Widget build(BuildContext context) {
     final photo = File(_newPhoto ?? widget.invoice.path);
     final categories = {...widget.categories, widget.invoice.category}.toList();
-    return GlassPage(
+    return AppPage(
       title: tr(context, 'تعديل الفاتورة', 'Edit invoice'),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(Tk.s16, 4, Tk.s16, Tk.s32),

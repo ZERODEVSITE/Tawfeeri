@@ -104,7 +104,7 @@ class _AutoBackupCardState extends ConsumerState<AutoBackupCard> {
       'weekly': tr(context, 'كل أسبوع', 'Weekly'),
       'monthly': tr(context, 'كل شهر', 'Monthly'),
     };
-    return GlassCard(
+    return AppCard(
       padding: const EdgeInsets.all(Tk.s16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

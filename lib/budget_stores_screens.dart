@@ -43,9 +43,9 @@ class BudgetScreen extends ConsumerWidget {
     final chartAsync = ref.watch(dailySpendProvider);
     final cats = ref.watch(categoriesProvider).valueOrNull ?? [];
 
-    return GlassPage(
+    return AppPage(
       title: l10n.budgetTitle,
-      fab: GlowFab(label: ds.newExpense, onPressed: () => _expense(context, ref)),
+      fab: AppFab(label: ds.newExpense, onPressed: () => _expense(context, ref)),
       actions: [
         BarAction(
           icon: LucideIcons.slidersHorizontal,
@@ -58,7 +58,7 @@ class BudgetScreen extends ConsumerWidget {
         children: [
           sumAsync.when(
             loading: () => const SkeletonBlock(height: 230, glow: true),
-            error: (_, __) => GlassEmpty(icon: LucideIcons.alertCircle, message: l10n.errorGeneric),
+            error: (_, __) => AppEmpty(icon: LucideIcons.alertCircle, message: l10n.errorGeneric),
             data: (sum) {
               final active = sum.activeBudget;
               final ratio = (active != null && active.amount.minor > 0)
@@ -66,7 +66,7 @@ class BudgetScreen extends ConsumerWidget {
                   : 0.0;
               final barColor = sum.isExceeded ? context.sem.danger : (sum.isNearLimit ? context.sem.warning : Tk.accent);
               return Reveal(
-                child: GlassCard(
+                child: AppCard(
                   glow: true,
                   padding: const EdgeInsets.all(Tk.s16),
                   child: Column(
@@ -75,7 +75,7 @@ class BudgetScreen extends ConsumerWidget {
                       Row(
                         children: [
                           Expanded(child: CardEyebrow(l10n.currentBudget)),
-                          GlassPill(label: l10n.edit, icon: LucideIcons.slidersHorizontal, onTap: () => _setBudget(context, ref, active)),
+                          AppPill(label: l10n.edit, icon: LucideIcons.slidersHorizontal, onTap: () => _setBudget(context, ref, active)),
                         ],
                       ),
                       const SizedBox(height: 6),
@@ -91,7 +91,7 @@ class BudgetScreen extends ConsumerWidget {
                       ),
                       if (active != null) ...[
                         const SizedBox(height: Tk.s16),
-                        GlowBar(value: 1 - ratio, color: barColor),
+                        AppProgress(value: 1 - ratio, color: barColor),
                         const SizedBox(height: 8),
                         Text(
                           '${((1 - ratio) * 100).round()}% ${ds.leftPct}',
@@ -122,13 +122,13 @@ class BudgetScreen extends ConsumerWidget {
             },
           ),
           const SizedBox(height: Tk.s12),
-          GlassSection(ds.weekTitle),
+          AppSection(ds.weekTitle),
           chartAsync.when(
             loading: () => const SkeletonBlock(height: 150),
             error: (_, __) => const SizedBox.shrink(),
             data: (points) {
               final maxY = points.fold<double>(10, (m, p) => p.total.major > m ? p.total.major.toDouble() : m) * 1.2;
-              return GlassCard(
+              return AppCard(
                 padding: const EdgeInsets.fromLTRB(Tk.s16, Tk.s12, Tk.s16, Tk.s12),
                 child: SizedBox(
                   height: 160,
@@ -178,15 +178,15 @@ class BudgetScreen extends ConsumerWidget {
             },
           ),
           const SizedBox(height: Tk.s12),
-          GlassSection(l10n.analyticsTitle),
+          AppSection(l10n.analyticsTitle),
           expAsync.when(
             loading: () => const SkeletonList(count: 4, padding: EdgeInsets.zero),
-            error: (_, __) => GlassEmpty(icon: LucideIcons.alertCircle, message: l10n.errorGeneric),
+            error: (_, __) => AppEmpty(icon: LucideIcons.alertCircle, message: l10n.errorGeneric),
             data: (expenses) {
               if (expenses.isEmpty) {
                 return SizedBox(
                   height: 300,
-                  child: GlassEmpty(
+                  child: AppEmpty(
                     icon: LucideIcons.receipt,
                     message: l10n.noDataYet,
                     actionLabel: l10n.addExpense,
@@ -210,7 +210,7 @@ class BudgetScreen extends ConsumerWidget {
 
               return Column(
                 children: [
-                  GlassCard(
+                  AppCard(
                     child: Column(
                       children: entries.take(5).map((en) {
                         final share = total == 0 ? 0.0 : en.value / total;
@@ -225,7 +225,7 @@ class BudgetScreen extends ConsumerWidget {
                                 ],
                               ),
                               const SizedBox(height: 6),
-                              GlowBar(value: share, height: 8),
+                              AppProgress(value: share, height: 8),
                             ],
                           ),
                         );
@@ -237,7 +237,7 @@ class BudgetScreen extends ConsumerWidget {
                     for (final e in expenses)
                       BentoTile(
                         onTap: () => _expense(context, ref, existing: e),
-                        leading: const IconOrb(icon: LucideIcons.receipt, size: 44),
+                        leading: const IconBadge(icon: LucideIcons.receipt, size: 44),
                         title: formatMoney(e.amount, context),
                         subtitle: '${e.spentAt.substring(0, 10)}'
                             '${e.categoryCode != null ? ' • ${catName(e.categoryCode!)}' : ''}'
@@ -307,15 +307,15 @@ class StoresScreen extends ConsumerWidget {
     final l10n = AppL10n.of(context);
     final storesAsync = ref.watch(storesProvider);
 
-    return GlassPage(
+    return AppPage(
       title: l10n.storesTitle,
-      fab: GlowFab(label: l10n.addStore, onPressed: () => _open(context, ref)),
+      fab: AppFab(label: l10n.addStore, onPressed: () => _open(context, ref)),
       body: storesAsync.when(
         loading: () => const SkeletonList(count: 5),
-        error: (_, __) => GlassEmpty(icon: LucideIcons.alertCircle, message: l10n.errorGeneric),
+        error: (_, __) => AppEmpty(icon: LucideIcons.alertCircle, message: l10n.errorGeneric),
         data: (stores) {
           if (stores.isEmpty) {
-            return GlassEmpty(
+            return AppEmpty(
               icon: LucideIcons.store,
               message: l10n.noDataYet,
               actionLabel: l10n.addStore,
@@ -337,7 +337,7 @@ class StoresScreen extends ConsumerWidget {
               for (final s in stores)
                 BentoTile(
                   onTap: () => _open(context, ref, existing: s),
-                  leading: const IconOrb(icon: LucideIcons.store, size: 44),
+                  leading: const IconBadge(icon: LucideIcons.store, size: 44),
                   title: s.name,
                   subtitle: '${_typeLabel(s.type, l10n)}${s.area != null ? ' • ${s.area}' : ''}',
                   extra: s.delivers ? StatusTag(label: l10n.delivers, color: Tk.accent) : null,
@@ -501,16 +501,16 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
     // A category that disappeared (should not happen) must not hide everything.
     final activeCat = (_categoryId != null && catById.containsKey(_categoryId)) ? _categoryId : null;
 
-    return GlassPage(
+    return AppPage(
       title: l10n.productsTitle,
       subtitle: all.isEmpty ? null : tr(context, '${all.length} منتج', '${all.length} products'),
-      fab: GlowFab(label: l10n.add, onPressed: _add),
+      fab: AppFab(label: l10n.add, onPressed: _add),
       header: Padding(
         padding: const EdgeInsets.fromLTRB(Tk.s16, 4, Tk.s16, Tk.s8),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            GlassSearch(hint: l10n.search, onChanged: (v) => setState(() => _query = v)),
+            AppSearch(hint: l10n.search, onChanged: (v) => setState(() => _query = v)),
             const SizedBox(height: 8),
             const EstimatedPriceBadge(),
             const SizedBox(height: 8),
@@ -521,7 +521,7 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
                 children: [
                   Padding(
                     padding: const EdgeInsetsDirectional.only(end: 8),
-                    child: GlassPill(
+                    child: AppPill(
                       label: '${tr(context, 'الكل', 'All')} (${all.length})',
                       filled: activeCat == null,
                       onTap: () => setState(() => _categoryId = null),
@@ -530,7 +530,7 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
                   for (final c in cats)
                     Padding(
                       padding: const EdgeInsetsDirectional.only(end: 8),
-                      child: GlassPill(
+                      child: AppPill(
                         label: '${c.localizedName(lang)} (${counts[c.id] ?? 0})',
                         icon: _categoryIcon(c.code),
                         filled: activeCat == c.id,
@@ -545,7 +545,7 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
       ),
       body: prodsAsync.when(
         loading: () => const SkeletonList(count: 7, itemHeight: 70),
-        error: (_, __) => GlassEmpty(icon: LucideIcons.alertCircle, message: l10n.errorGeneric),
+        error: (_, __) => AppEmpty(icon: LucideIcons.alertCircle, message: l10n.errorGeneric),
         data: (items) {
           final filtered = items.where((p) {
             if (activeCat != null && p.categoryId != activeCat) return false;
@@ -554,7 +554,7 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
             return matchesQuery(_query, [p.nameAr, p.nameEn, cat?.nameAr, cat?.nameEn]);
           }).toList();
           if (filtered.isEmpty) {
-            return GlassEmpty(icon: LucideIcons.tag, message: ds.nothingFound);
+            return AppEmpty(icon: LucideIcons.tag, message: ds.nothingFound);
           }
 
           // Group by category in display order; uncategorised go last.
@@ -603,7 +603,7 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
                 else if (row is Product)
                   BentoTile(
                     onTap: () => _edit(row),
-                    leading: IconOrb(icon: _categoryIcon(catById[row.categoryId]?.code), size: 40),
+                    leading: IconBadge(icon: _categoryIcon(catById[row.categoryId]?.code), size: 40),
                     title: row.localizedName(lang),
                     subtitle: localizedUnit(row.unit, l10n),
                     trailing: Row(
@@ -655,7 +655,7 @@ class _ProductGroupHeader extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(4, 14, 4, 8),
       child: Row(
         children: [
-          IconOrb(icon: icon, size: 36),
+          IconBadge(icon: icon, size: 36),
           const SizedBox(width: 10),
           Expanded(
             child: Text(title, style: context.tt.titleMedium?.copyWith(fontWeight: FontWeight.w800)),

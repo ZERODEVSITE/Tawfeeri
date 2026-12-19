@@ -106,7 +106,7 @@ class RamadanScreen extends ConsumerWidget {
         );
 
     Widget shortcut(IconData icon, String title, String subtitle, String route) => BentoTile(
-          leading: IconOrb(icon: icon, size: 44),
+          leading: IconBadge(icon: icon, size: 44),
           title: title,
           subtitle: subtitle,
           trailing: Icon(Directionality.of(context) == TextDirection.rtl ? Icons.chevron_left_rounded : Icons.chevron_right_rounded),
@@ -114,18 +114,18 @@ class RamadanScreen extends ConsumerWidget {
           onTap: () => route == '/meals' ? context.go(route) : context.push(route),
         );
 
-    return GlassPage(
+    return AppPage(
       title: tr(context, 'وضع رمضان', 'Ramadan mode'),
       subtitle: status,
       body: bentoList(
         padding: const EdgeInsets.fromLTRB(Tk.s16, 4, Tk.s16, Tk.s32),
         children: [
-          GlassCard(
+          AppCard(
             glow: settings.ramadanMode,
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
             child: SwitchListTile(
               contentPadding: EdgeInsets.zero,
-              secondary: const IconOrb(icon: Icons.nights_stay_rounded, size: 44),
+              secondary: const IconBadge(icon: Icons.nights_stay_rounded, size: 44),
               title: Text(tr(context, 'تفعيل وضع رمضان', 'Turn on Ramadan mode'),
                   style: const TextStyle(fontWeight: FontWeight.w800)),
               subtitle: Text(tr(context, 'خطة إفطار وسحور، وصفات رمضان، وميزانية الشهر',
@@ -135,8 +135,8 @@ class RamadanScreen extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: Tk.s12),
-          GlassTile(
-            leading: const IconOrb(icon: Icons.calendar_month_rounded, size: 46),
+          AppTile(
+            leading: const IconBadge(icon: Icons.calendar_month_rounded, size: 46),
             title: tr(context, 'أول يوم في رمضان', 'First day of Ramadan'),
             subtitle: settings.ramadanStart.isEmpty
                 ? tr(context, '$startIso (تاريخ تقريبي، اضغط لتعديله)', '$startIso (approximate, tap to change)')
@@ -145,8 +145,8 @@ class RamadanScreen extends ConsumerWidget {
             onTap: () => _pickStart(context, ref, parsed),
           ),
           const SizedBox(height: Tk.s12),
-          GlassSection(tr(context, 'ميزانية رمضان', 'Ramadan budget')),
-          GlassCard(
+          AppSection(tr(context, 'ميزانية رمضان', 'Ramadan budget')),
+          AppCard(
             glow: hasBudget,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -158,7 +158,7 @@ class RamadanScreen extends ConsumerWidget {
                     style: context.tt.bodyMedium?.copyWith(height: 1.5),
                   )
                 else ...[
-                  GlowBar(value: ratio, height: 10, color: overBudget ? context.sem.danger : Tk.accent),
+                  AppProgress(value: ratio, height: 10, color: overBudget ? context.sem.danger : Tk.accent),
                   const SizedBox(height: Tk.s12),
                   stat(tr(context, 'الميزانية', 'Budget'), formatMoney(budget, context)),
                   stat(tr(context, 'المصروف منذ بداية رمضان', 'Spent since Ramadan began'), formatMoney(spent, context)),
@@ -197,7 +197,7 @@ class RamadanScreen extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: Tk.s12),
-          GlassSection(tr(context, 'اختصارات رمضان', 'Ramadan shortcuts')),
+          AppSection(tr(context, 'اختصارات رمضان', 'Ramadan shortcuts')),
           shortcut(Icons.auto_awesome_rounded, tr(context, 'خطة الإفطار والسحور', 'Iftar and suhoor plan'),
               tr(context, 'ولّد خطة تلقائية للأسبوع أو الشهر', 'Generate a weekly or monthly plan'), '/meals'),
           shortcut(Icons.nights_stay_rounded, tr(context, 'وصفات رمضان', 'Ramadan recipes'),
@@ -211,7 +211,7 @@ class RamadanScreen extends ConsumerWidget {
           shortcut(Icons.free_breakfast_rounded, tr(context, 'وجبات السحور', 'Suhoor meals'),
               tr(context, 'خفيفة ومشبعة', 'Light and filling'), '/recipes?tag=suhoor'),
           const SizedBox(height: Tk.s8),
-          GlassCard(
+          AppCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [

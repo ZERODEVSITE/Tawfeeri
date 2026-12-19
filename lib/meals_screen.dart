@@ -118,9 +118,9 @@ class _MealPlannerScreenState extends ConsumerState<MealPlannerScreen> {
       return recipe != null ? checker.checkRecipe(recipe) : checker.check([m.customTitle]);
     }
 
-    return GlassPage(
+    return AppPage(
       title: l10n.mealPlannerTitle,
-      fab: GlowFab(label: l10n.add, onPressed: () => _addMeal(planAsync.valueOrNull?.plan)),
+      fab: AppFab(label: l10n.add, onPressed: () => _addMeal(planAsync.valueOrNull?.plan)),
       actions: [
         BarAction(icon: LucideIcons.bookOpen, tooltip: l10n.recipesTitle, onTap: () => context.push('/recipes')),
         BarAction(icon: LucideIcons.chefHat, tooltip: l10n.whatCanICook, onTap: () => context.push('/smart-cook')),
@@ -129,7 +129,7 @@ class _MealPlannerScreenState extends ConsumerState<MealPlannerScreen> {
         padding: const EdgeInsets.fromLTRB(Tk.s16, 4, Tk.s16, Tk.s8),
         child: Column(
           children: [
-            GlassSegments<String>(
+            AppSegments<String>(
               value: _period,
               onChanged: (v) => setState(() => _period = v),
               items: [
@@ -162,7 +162,7 @@ class _MealPlannerScreenState extends ConsumerState<MealPlannerScreen> {
                 scrollDirection: Axis.horizontal,
                 children: [
                   if (ramadan) ...[
-                    GlassPill(
+                    AppPill(
                       label: tr(context, 'وضع رمضان', 'Ramadan mode'),
                       icon: Icons.nights_stay_rounded,
                       filled: true,
@@ -171,7 +171,7 @@ class _MealPlannerScreenState extends ConsumerState<MealPlannerScreen> {
                     const SizedBox(width: 8),
                   ],
                   for (final c in kRecipeCategories) ...[
-                    GlassPill(
+                    AppPill(
                       label: c.label(lang),
                       icon: c.icon,
                       onTap: () => context.push('/recipes?cat=${c.code}'),
@@ -186,10 +186,10 @@ class _MealPlannerScreenState extends ConsumerState<MealPlannerScreen> {
       ),
       body: planAsync.when(
         loading: () => const SkeletonList(count: 5, itemHeight: 92),
-        error: (_, __) => GlassEmpty(icon: LucideIcons.alertCircle, message: l10n.errorGeneric),
+        error: (_, __) => AppEmpty(icon: LucideIcons.alertCircle, message: l10n.errorGeneric),
         data: (data) {
           if (data.items.isEmpty) {
-            return GlassEmpty(
+            return AppEmpty(
               icon: LucideIcons.calendarDays,
               message: l10n.noMealPlanYet,
               actionLabel: l10n.generatePlan,
@@ -229,7 +229,7 @@ class _MealPlannerScreenState extends ConsumerState<MealPlannerScreen> {
                           ],
                         ),
                       ),
-                      GlassCard(
+                      AppCard(
                         glow: isToday,
                         radius: 24,
                         padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 6),
@@ -237,7 +237,7 @@ class _MealPlannerScreenState extends ConsumerState<MealPlannerScreen> {
                           children: dayItems.map((item) {
                             return ListTile(
                               contentPadding: const EdgeInsets.symmetric(horizontal: 10),
-                              leading: IconOrb(
+                              leading: IconBadge(
                                 icon: item.cooked ? LucideIcons.checkCircle2 : LucideIcons.utensils,
                                 size: 44,
                                 color: item.cooked ? context.sem.success : Tk.accent,

@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:tawfeeri/design_kit.dart';
 import 'package:tawfeeri/tokens.dart';
 
-/// Summary banner at the top of the management screens: a rippling
-/// liquid-glass panel with the main figure and optional small stats.
+/// Summary banner at the top of the management screens: a card with the
+/// main figure and optional small stats.
 class ManageHero extends StatelessWidget {
   const ManageHero({super.key, required this.icon, required this.label, required this.value, this.stats = const []});
   final IconData icon;
@@ -16,11 +16,8 @@ class ManageHero extends StatelessWidget {
     final tt = context.tt;
     return Padding(
       padding: const EdgeInsets.only(bottom: Tk.s8),
-      child: LiquidCard(
+      child: HeroCard(
         radius: 30,
-        amplitude: 2.6,
-        seed: 1.1,
-        beads: const [0.1, 0.66],
         padding: const EdgeInsets.all(Tk.s20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -42,7 +39,7 @@ class ManageHero extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 12),
-                IconOrb(icon: icon, size: 58),
+                IconBadge(icon: icon, size: 58),
               ],
             ),
             if (stats.isNotEmpty) ...[
@@ -52,7 +49,7 @@ class ManageHero extends StatelessWidget {
                   for (var i = 0; i < stats.length; i++) ...[
                     if (i > 0) const SizedBox(width: 8),
                     Expanded(
-                      child: GlassCard(
+                      child: AppCard(
                         radius: 18,
                         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                         child: Column(

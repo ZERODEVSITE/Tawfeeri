@@ -96,7 +96,7 @@ class FormSheetFrame extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: const BorderRadius.vertical(top: Radius.circular(34)),
             color: sheetColor(context),
-            border: Border(top: BorderSide(color: sem.glassRim.withValues(alpha: 0.6), width: 1.2)),
+            border: Border(top: BorderSide(color: sem.cardBorder.withValues(alpha: 0.6), width: 1.2)),
           ),
           child: Column(
             children: [
@@ -106,7 +106,7 @@ class FormSheetFrame extends StatelessWidget {
                 padding: const EdgeInsets.fromLTRB(20, 14, 12, 8),
                 child: Row(
                   children: [
-                    IconOrb(icon: icon, size: 46),
+                    IconBadge(icon: icon, size: 46),
                     const SizedBox(width: 12),
                     Expanded(child: Text(title, style: tt.titleLarge?.copyWith(fontWeight: FontWeight.w800))),
                     BarAction(icon: Icons.close_rounded, onTap: () => Navigator.of(context).pop()),
@@ -384,7 +384,7 @@ class AmountField extends StatelessWidget {
           Wrap(
             spacing: 8,
             runSpacing: 8,
-            children: quick.map((q) => GlassPill(label: '$q', onTap: () => controller.text = '$q')).toList(),
+            children: quick.map((q) => AppPill(label: '$q', onTap: () => controller.text = '$q')).toList(),
           ),
         ],
       ),
@@ -508,7 +508,7 @@ class _InventoryFormState extends ConsumerState<InventoryForm> {
           const SizedBox(height: 12),
         ],
         if (widget.existing == null && prods.isNotEmpty) ...[
-          GlassSection(ds.quickPick),
+          AppSection(ds.quickPick),
           SizedBox(
             height: 52,
             child: ListView.separated(
@@ -517,7 +517,7 @@ class _InventoryFormState extends ConsumerState<InventoryForm> {
               separatorBuilder: (_, __) => const SizedBox(width: 8),
               itemBuilder: (_, i) {
                 final p = prods[i];
-                return GlassPill(
+                return AppPill(
                   label: p.localizedName(lang),
                   onTap: () => setState(() {
                     _name.text = p.localizedName(lang);
@@ -532,7 +532,7 @@ class _InventoryFormState extends ConsumerState<InventoryForm> {
           ),
           const SizedBox(height: 16),
         ],
-        GlassSection(ds.basics),
+        AppSection(ds.basics),
         GField(
           controller: _name,
           label: l10n.productName,
@@ -549,14 +549,14 @@ class _InventoryFormState extends ConsumerState<InventoryForm> {
           ),
         QtyField(controller: _qty, label: l10n.quantity, step: 1, validator: (v) => (parseNum(v ?? '') ?? -1) < 0 ? l10n.invalidNumber : null),
         ChoiceWrap<Unit>(label: l10n.unit, value: _unit, items: _unitItems(l10n), onChanged: (u) => setState(() => _unit = u)),
-        GlassSection(ds.pricing),
+        AppSection(ds.pricing),
         GField(
           controller: _price,
           label: '${l10n.purchasePrice} (${l10n.optional})',
           icon: LucideIcons.coins,
           keyboard: const TextInputType.numberWithOptions(decimal: true),
         ),
-        GlassSection(ds.dates),
+        AppSection(ds.dates),
         GField(
           controller: _bought,
           label: l10n.purchaseDate,
@@ -579,16 +579,16 @@ class _InventoryFormState extends ConsumerState<InventoryForm> {
           spacing: 8,
           runSpacing: 8,
           children: [
-            GlassPill(label: ds.in3d, onTap: () => _quickExpiry(3)),
-            GlassPill(label: ds.in1w, onTap: () => _quickExpiry(7)),
-            GlassPill(label: ds.in1m, onTap: () => _quickExpiry(30)),
-            GlassPill(label: ds.in6m, onTap: () => _quickExpiry(180)),
+            AppPill(label: ds.in3d, onTap: () => _quickExpiry(3)),
+            AppPill(label: ds.in1w, onTap: () => _quickExpiry(7)),
+            AppPill(label: ds.in1m, onTap: () => _quickExpiry(30)),
+            AppPill(label: ds.in6m, onTap: () => _quickExpiry(180)),
           ],
         ),
         const SizedBox(height: 18),
-        GlassSection(ds.stockAlert),
+        AppSection(ds.stockAlert),
         QtyField(controller: _low, label: ds.lowAtHint, step: 0.5),
-        GlassSection(ds.moreDetails),
+        AppSection(ds.moreDetails),
         GField(controller: _notes, label: '${l10n.notes} (${l10n.optional})', icon: LucideIcons.fileText, maxLines: 3),
       ],
     );
@@ -764,8 +764,8 @@ class _BudgetFormState extends State<BudgetForm> {
       onSave: _save,
       saveLabel: l10n.save,
       children: [
-        GlassSection(ds.budgetPeriod),
-        GlassSegments<String>(
+        AppSection(ds.budgetPeriod),
+        AppSegments<String>(
           value: _period,
           onChanged: (v) => setState(() => _period = v),
           items: [
@@ -848,7 +848,7 @@ class _ShoppingItemFormState extends ConsumerState<ShoppingItemForm> {
         VoiceMicButton(onResult: _fromVoice),
         const SizedBox(height: 12),
         if (prods.isNotEmpty) ...[
-          GlassSection(ds.quickPick),
+          AppSection(ds.quickPick),
           SizedBox(
             height: 52,
             child: ListView.separated(
@@ -857,7 +857,7 @@ class _ShoppingItemFormState extends ConsumerState<ShoppingItemForm> {
               separatorBuilder: (_, __) => const SizedBox(width: 8),
               itemBuilder: (_, i) {
                 final p = prods[i];
-                return GlassPill(
+                return AppPill(
                   label: p.localizedName(lang),
                   onTap: () => setState(() {
                     _name.text = p.localizedName(lang);
@@ -870,7 +870,7 @@ class _ShoppingItemFormState extends ConsumerState<ShoppingItemForm> {
           ),
           const SizedBox(height: 16),
         ],
-        GlassSection(ds.basics),
+        AppSection(ds.basics),
         GField(
           controller: _name,
           label: l10n.productName,
@@ -880,7 +880,7 @@ class _ShoppingItemFormState extends ConsumerState<ShoppingItemForm> {
         ),
         QtyField(controller: _qty, label: l10n.quantity, step: 1, min: 0.25),
         ChoiceWrap<Unit>(label: l10n.unit, value: _unit, items: _unitItems(l10n), onChanged: (u) => setState(() => _unit = u)),
-        GlassSection(ds.pricing),
+        AppSection(ds.pricing),
         GField(
           controller: _price,
           label: '${l10n.estCost} (${l10n.optional})',
@@ -951,7 +951,7 @@ class _MealFormState extends ConsumerState<MealForm> {
       saveLabel: l10n.save,
       children: [
         if (recipes.isNotEmpty) ...[
-          GlassSection(ds.fromRecipes),
+          AppSection(ds.fromRecipes),
           SizedBox(
             height: 52,
             child: ListView.separated(
@@ -960,7 +960,7 @@ class _MealFormState extends ConsumerState<MealForm> {
               separatorBuilder: (_, __) => const SizedBox(width: 8),
               itemBuilder: (_, i) {
                 final r = recipes[i];
-                return GlassPill(
+                return AppPill(
                   label: r.localizedName(lang),
                   onTap: () => setState(() {
                     _picked = r;
@@ -973,7 +973,7 @@ class _MealFormState extends ConsumerState<MealForm> {
           ),
           const SizedBox(height: 16),
         ],
-        GlassSection(ds.basics),
+        AppSection(ds.basics),
         GField(
           controller: _title,
           label: ds.dishName,
@@ -1076,7 +1076,7 @@ class _MemberFormState extends State<MemberForm> {
       onSave: _save,
       saveLabel: l10n.save,
       children: [
-        GlassSection(ds.basics),
+        AppSection(ds.basics),
         GField(
           controller: _name,
           label: l10n.memberName,
@@ -1177,7 +1177,7 @@ class _StoreFormState extends State<StoreForm> {
       onSave: _save,
       saveLabel: l10n.save,
       children: [
-        GlassSection(ds.basics),
+        AppSection(ds.basics),
         GField(
           controller: _name,
           label: l10n.storeName,
@@ -1201,7 +1201,7 @@ class _StoreFormState extends State<StoreForm> {
         ),
         GField(controller: _area, label: '${l10n.storeArea} (${l10n.optional})', icon: LucideIcons.globe),
         GField(controller: _address, label: '${l10n.storeAddress} (${l10n.optional})', icon: LucideIcons.home, maxLines: 2),
-        GlassSection(ds.contactDelivery),
+        AppSection(ds.contactDelivery),
         GField(controller: _phone, label: '${l10n.storePhone} (${l10n.optional})', icon: LucideIcons.bell, keyboard: TextInputType.phone),
         GField(controller: _hours, label: '${l10n.openingHours} (${l10n.optional})', icon: LucideIcons.clock),
         Container(
@@ -1330,7 +1330,7 @@ class _ProductFormState extends ConsumerState<ProductForm> {
       onSave: _save,
       saveLabel: l10n.save,
       children: [
-        GlassSection(ds.basics),
+        AppSection(ds.basics),
         GField(
           controller: _ar,
           label: l10n.nameAr,
@@ -1355,7 +1355,7 @@ class _ProductFormState extends ConsumerState<ProductForm> {
             onChanged: (v) => setState(() => _cat = v),
           ),
         ChoiceWrap<Unit>(label: l10n.unit, value: _unit, items: _unitItems(l10n), onChanged: (u) => setState(() => _unit = u)),
-        GlassSection(ds.pricing),
+        AppSection(ds.pricing),
         GField(
           controller: _price,
           label: l10n.defaultEstPrice,
@@ -1531,7 +1531,7 @@ class _RecipeFormState extends State<RecipeForm> {
       onSave: _save,
       saveLabel: l10n.save,
       children: [
-        GlassSection(ds.basics),
+        AppSection(ds.basics),
         GField(
           controller: _ar,
           label: l10n.nameAr,
@@ -1568,7 +1568,7 @@ class _RecipeFormState extends State<RecipeForm> {
         QtyField(controller: _prep, label: ds.prepMin, step: 5, min: 0, max: 600),
         QtyField(controller: _cook, label: ds.cookMin, step: 5, min: 0, max: 600),
         QtyField(controller: _serv, label: ds.servingsLabel, step: 1, min: 1, max: 50),
-        GlassSection(l10n.ingredients),
+        AppSection(l10n.ingredients),
         ..._ings.asMap().entries.map((en) {
           final i = en.key;
           final r = en.value;
@@ -1650,10 +1650,10 @@ class _RecipeFormState extends State<RecipeForm> {
         }),
         Align(
           alignment: AlignmentDirectional.centerStart,
-          child: GlassPill(label: ds.addIngredient, icon: Icons.add_rounded, onTap: () => setState(() => _ings.add(_IngRow()))),
+          child: AppPill(label: ds.addIngredient, icon: Icons.add_rounded, onTap: () => setState(() => _ings.add(_IngRow()))),
         ),
         const SizedBox(height: 20),
-        GlassSection(l10n.steps),
+        AppSection(l10n.steps),
         ..._steps.asMap().entries.map((en) {
           final i = en.key;
           final c = en.value;
@@ -1691,7 +1691,7 @@ class _RecipeFormState extends State<RecipeForm> {
         }),
         Align(
           alignment: AlignmentDirectional.centerStart,
-          child: GlassPill(label: ds.addStep, icon: Icons.add_rounded, onTap: () => setState(() => _steps.add(TextEditingController()))),
+          child: AppPill(label: ds.addStep, icon: Icons.add_rounded, onTap: () => setState(() => _steps.add(TextEditingController()))),
         ),
       ],
     );

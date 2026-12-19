@@ -141,7 +141,7 @@ class _InvoiceScannerScreenState extends ConsumerState<InvoiceScannerScreen> wit
         : diff > 0
             ? '${tr(context, 'أكثر من الشهر السابق بـ', 'Up from last month by')} ${formatMoney(Money(diff), context)}'
             : '${tr(context, 'أقل من الشهر السابق بـ', 'Down from last month by')} ${formatMoney(Money(-diff), context)}';
-    return GlassCard(
+    return AppCard(
       padding: const EdgeInsets.all(Tk.s16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -187,7 +187,7 @@ class _InvoiceScannerScreenState extends ConsumerState<InvoiceScannerScreen> wit
     final shown = (_monthOnly ? _inMonth(_month) : _invoices)
         .where((i) => _filter == null || i.category == _filter)
         .toList();
-    return GlassPage(
+    return AppPage(
       title: l10n.invoiceScannerTitle,
       body: ListView(
         padding: const EdgeInsets.fromLTRB(Tk.s16, 4, Tk.s16, Tk.s32),

@@ -71,14 +71,14 @@ class EmptyStateCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GlassCard(
+    return AppCard(
       radius: 28,
       padding: const EdgeInsets.all(Tk.s24),
       child: Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            IconOrb(icon: icon, size: 64),
+            IconBadge(icon: icon, size: 64),
             const SizedBox(height: Tk.s12),
             Text(
               message,
@@ -87,7 +87,7 @@ class EmptyStateCard extends StatelessWidget {
             ),
             if (actionLabel != null && onAction != null) ...[
               const SizedBox(height: Tk.s16),
-              GlassPill(label: actionLabel!, filled: true, onTap: onAction),
+              AppPill(label: actionLabel!, filled: true, onTap: onAction),
             ],
           ],
         ),

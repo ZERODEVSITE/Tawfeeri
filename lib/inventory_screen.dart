@@ -38,17 +38,17 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
     final invAsync = ref.watch(inventoryListProvider);
     final count = invAsync.valueOrNull?.length;
 
-    return GlassPage(
+    return AppPage(
       title: l10n.inventoryTitle,
       subtitle: count == null ? null : '$count ${ds.itemsInList}',
-      fab: GlowFab(label: l10n.add, onPressed: () => _openForm()),
+      fab: AppFab(label: l10n.add, onPressed: () => _openForm()),
       header: Padding(
         padding: const EdgeInsets.fromLTRB(Tk.s16, 4, Tk.s16, Tk.s8),
         child: Column(
           children: [
-            GlassSearch(hint: l10n.search, onChanged: (v) => setState(() => _query = v)),
+            AppSearch(hint: l10n.search, onChanged: (v) => setState(() => _query = v)),
             const SizedBox(height: 10),
-            GlassSegments<String>(
+            AppSegments<String>(
               value: _filter,
               onChanged: (v) => setState(() => _filter = v),
               items: [
@@ -62,7 +62,7 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
       ),
       body: invAsync.when(
         loading: () => const SkeletonList(count: 6),
-        error: (_, __) => GlassEmpty(icon: LucideIcons.alertCircle, message: l10n.errorGeneric),
+        error: (_, __) => AppEmpty(icon: LucideIcons.alertCircle, message: l10n.errorGeneric),
         data: (all) {
           final q = _query.trim().toLowerCase();
           var items = q.isEmpty ? all : all.where((i) => i.name.toLowerCase().contains(q)).toList();
@@ -70,7 +70,7 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
           if (_filter == 'expiring') items = items.where((i) => i.isExpiringSoon() || i.isExpired()).toList();
 
           if (items.isEmpty) {
-            return GlassEmpty(
+            return AppEmpty(
               icon: LucideIcons.package,
               message: all.isEmpty ? l10n.noDataYet : ds.nothingFound,
               actionLabel: all.isEmpty ? l10n.addInventoryItem : null,
@@ -84,7 +84,7 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
               for (final item in items)
                 BentoTile(
                   onTap: () => _openForm(existing: item),
-                  leading: IconOrb(
+                  leading: IconBadge(
                     icon: LucideIcons.package,
                     size: 44,
                     color: item.isExpired() ? context.sem.danger : Tk.accent,
@@ -102,7 +102,7 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
                         ),
                       if (item.lowThreshold != null && item.lowThreshold! > 0) ...[
                         const SizedBox(height: 6),
-                        GlowBar(
+                        AppProgress(
                           value: (item.quantity / (item.lowThreshold! * 3)).clamp(0.04, 1.0),
                           color: item.isExpired() ? context.sem.danger : Tk.accent,
                           height: 6,

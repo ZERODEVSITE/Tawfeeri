@@ -79,9 +79,9 @@ class ShoppingScreen extends ConsumerWidget {
     final ds = DS.of(context);
     final shopAsync = ref.watch(activeShoppingListProvider);
 
-    return GlassPage(
+    return AppPage(
       title: l10n.shoppingTitle,
-      fab: GlowFab(label: l10n.add, onPressed: () => _addItem(context, ref, shopAsync.valueOrNull?.list)),
+      fab: AppFab(label: l10n.add, onPressed: () => _addItem(context, ref, shopAsync.valueOrNull?.list)),
       actions: [
         BarAction(
           icon: LucideIcons.scanLine,
@@ -101,10 +101,10 @@ class ShoppingScreen extends ConsumerWidget {
       ],
       body: shopAsync.when(
         loading: () => const SkeletonList(count: 6, itemHeight: 70),
-        error: (_, __) => GlassEmpty(icon: LucideIcons.alertCircle, message: l10n.errorGeneric),
+        error: (_, __) => AppEmpty(icon: LucideIcons.alertCircle, message: l10n.errorGeneric),
         data: (data) {
           if (data.items.isEmpty) {
-            return GlassEmpty(
+            return AppEmpty(
               icon: LucideIcons.shoppingCart,
               message: l10n.noDataYet,
               actionLabel: l10n.generateFromPlan,
@@ -120,7 +120,7 @@ class ShoppingScreen extends ConsumerWidget {
             padding: const EdgeInsets.fromLTRB(Tk.s16, 4, Tk.s16, 110),
             children: [
               Reveal(
-                child: GlassCard(
+                child: AppCard(
                   glow: true,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -132,7 +132,7 @@ class ShoppingScreen extends ConsumerWidget {
                         style: context.tt.headlineMedium?.copyWith(fontWeight: FontWeight.w800, color: context.sem.accentText),
                       ),
                       const SizedBox(height: Tk.s12),
-                      GlowBar(value: progress),
+                      AppProgress(value: progress),
                       const SizedBox(height: 8),
                       Text(
                         '$boughtCount / ${data.items.length} • ${l10n.bought}',
@@ -143,13 +143,13 @@ class ShoppingScreen extends ConsumerWidget {
                         spacing: 8,
                         runSpacing: 8,
                         children: [
-                          GlassPill(
+                          AppPill(
                             label: l10n.generateFromPlan,
                             icon: LucideIcons.sparkles,
                             onTap: () => _generateFromMealPlan(context, ref),
                           ),
                           if (boughtCount > 0)
-                            GlassPill(
+                            AppPill(
                               label: l10n.confirmPurchase,
                               icon: LucideIcons.check,
                               filled: true,
@@ -162,7 +162,7 @@ class ShoppingScreen extends ConsumerWidget {
                 ),
               ),
               const SizedBox(height: Tk.s16),
-              GlassSection(ds.itemsInList),
+              AppSection(ds.itemsInList),
               for (final item in data.items)
                 BentoTile(
                   onTap: () async {

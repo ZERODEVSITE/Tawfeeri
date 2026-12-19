@@ -113,13 +113,12 @@ class _AppShell extends StatelessWidget {
     return Scaffold(
       backgroundColor: Colors.transparent,
       body: shell,
-      // Floating water bar: the active destination rides in a raised droplet
-      // that springs between items and wobbles when it lands.
+      // Solid bottom bar; the active destination gets a petrol pill.
       bottomNavigationBar: SafeArea(
         top: false,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(Tk.s16, 4, Tk.s16, Tk.s8),
-          child: LiquidNavBar(
+          child: AppNavBar(
             items: items,
             index: shell.currentIndex,
             onTap: (i) => shell.goBranch(i, initialLocation: i == shell.currentIndex),

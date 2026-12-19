@@ -379,7 +379,7 @@ class _SupportScreenState extends ConsumerState<SupportScreen> {
       return matchesQuery(query, [f.qAr, f.qEn, f.aAr, f.aEn]);
     }).toList();
 
-    return GlassPage(
+    return AppPage(
       title: tr(context, 'الدعم الفني', 'Technical support'),
       body: bentoList(
         padding: const EdgeInsets.fromLTRB(Tk.s16, 4, Tk.s16, Tk.s32),
@@ -388,7 +388,7 @@ class _SupportScreenState extends ConsumerState<SupportScreen> {
           const SizedBox(height: Tk.s16),
 
           // ── Contact ──
-          GlassSection(tr(context, 'تواصل معنا', 'Contact us')),
+          AppSection(tr(context, 'تواصل معنا', 'Contact us')),
           _LinkTile(
             icon: Icons.support_agent_rounded,
             title: tr(context, 'مجموعة الدعم على تليجرام', 'Support group on Telegram'),
@@ -413,8 +413,8 @@ class _SupportScreenState extends ConsumerState<SupportScreen> {
           const SizedBox(height: Tk.s16),
 
           // ── Report ──
-          GlassSection(tr(context, 'بلّغ أو اقترح', 'Report or suggest')),
-          GlassCard(
+          AppSection(tr(context, 'بلّغ أو اقترح', 'Report or suggest')),
+          AppCard(
             glow: true,
             padding: const EdgeInsets.all(16),
             child: Column(
@@ -422,7 +422,7 @@ class _SupportScreenState extends ConsumerState<SupportScreen> {
               children: [
                 Row(
                   children: [
-                    const IconOrb(icon: Icons.bug_report_rounded, size: 44),
+                    const IconBadge(icon: Icons.bug_report_rounded, size: 44),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Text(
@@ -456,7 +456,7 @@ class _SupportScreenState extends ConsumerState<SupportScreen> {
           const SizedBox(height: Tk.s16),
 
           // ── FAQ ──
-          GlassSection(tr(context, 'الأسئلة الشائعة', 'Frequently asked questions')),
+          AppSection(tr(context, 'الأسئلة الشائعة', 'Frequently asked questions')),
           TextField(
             controller: _search,
             onChanged: (_) => setState(() {}),
@@ -501,7 +501,7 @@ class _SupportScreenState extends ConsumerState<SupportScreen> {
           ),
           const SizedBox(height: 10),
           if (faq.isEmpty)
-            GlassCard(
+            AppCard(
               padding: const EdgeInsets.all(18),
               child: Column(
                 children: [
@@ -534,15 +534,15 @@ class _SupportScreenState extends ConsumerState<SupportScreen> {
           const SizedBox(height: Tk.s8),
 
           // ── Self check ──
-          GlassSection(tr(context, 'فحص التطبيق', 'App self-check')),
-          GlassCard(
+          AppSection(tr(context, 'فحص التطبيق', 'App self-check')),
+          AppCard(
             padding: const EdgeInsets.all(16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
                   children: [
-                    const IconOrb(icon: Icons.health_and_safety_rounded, size: 44),
+                    const IconBadge(icon: Icons.health_and_safety_rounded, size: 44),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Text(
@@ -597,14 +597,14 @@ class _SupportScreenState extends ConsumerState<SupportScreen> {
           const SizedBox(height: Tk.s16),
 
           // ── App info ──
-          GlassSection(tr(context, 'معلومات التطبيق والجهاز', 'App and device info')),
+          AppSection(tr(context, 'معلومات التطبيق والجهاز', 'App and device info')),
           const _InfoCard(),
           const SizedBox(height: Tk.s16),
 
           // ── Legal ──
-          GlassSection(tr(context, 'القانونية', 'Legal')),
-          GlassTile(
-            leading: const IconOrb(icon: LucideIcons.shieldCheck, size: 44),
+          AppSection(tr(context, 'القانونية', 'Legal')),
+          AppTile(
+            leading: const IconBadge(icon: LucideIcons.shieldCheck, size: 44),
             title: tr(context, 'سياسة الخصوصية', 'Privacy policy'),
             subtitle: tr(context, 'اعرف إزاي بنحمي بياناتك', 'Learn how your data is protected'),
             trailing: const Icon(LucideIcons.chevronRight, size: 18),
@@ -635,12 +635,12 @@ class _HeaderCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final open = _supportIsOpen();
     final color = open ? context.sem.success : context.sem.warning;
-    return GlassCard(
+    return AppCard(
       glow: true,
       padding: const EdgeInsets.symmetric(vertical: 22, horizontal: 18),
       child: Column(
         children: [
-          const IconOrb(icon: Icons.support_agent_rounded, size: 60),
+          const IconBadge(icon: Icons.support_agent_rounded, size: 60),
           const SizedBox(height: 12),
           Text(
             tr(context, 'إحنا هنا عشان نساعدك', 'We are here to help'),
@@ -700,7 +700,7 @@ class _LinkTile extends StatelessWidget with BentoCell {
   @override
   Widget build(BuildContext context) {
     return BentoTile(
-      leading: IconOrb(icon: icon, size: 44),
+      leading: IconBadge(icon: icon, size: 44),
       title: title,
       subtitle: subtitle,
       trailing: Row(
@@ -728,7 +728,7 @@ class _FaqTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GlassCard(
+    return AppCard(
       radius: 20,
       padding: EdgeInsets.zero,
       child: Theme(
@@ -831,7 +831,7 @@ class _InfoCard extends StatelessWidget {
               ),
             );
         final loading = tr(context, 'جاري التحميل...', 'Loading...');
-        return GlassCard(
+        return AppCard(
           padding: const EdgeInsets.all(16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -1057,14 +1057,14 @@ class _ReportScreenState extends ConsumerState<_ReportScreen> {
   @override
   Widget build(BuildContext context) {
     final isAr = Localizations.localeOf(context).languageCode == 'ar';
-    return GlassPage(
+    return AppPage(
       title: tr(context, 'بلّغ أو اقترح', 'Report or suggest'),
       body: Form(
         key: _formKey,
         child: ListView(
           padding: const EdgeInsets.fromLTRB(Tk.s16, 4, Tk.s16, Tk.s32),
           children: [
-            GlassSection(tr(context, 'نوع الرسالة', 'Message type')),
+            AppSection(tr(context, 'نوع الرسالة', 'Message type')),
             Wrap(
               spacing: 8,
               runSpacing: 8,
@@ -1079,7 +1079,7 @@ class _ReportScreenState extends ConsumerState<_ReportScreen> {
               ],
             ),
             const SizedBox(height: Tk.s16),
-            GlassSection(tr(context, 'متعلقة بإيه؟', 'What is it about?')),
+            AppSection(tr(context, 'متعلقة بإيه؟', 'What is it about?')),
             Wrap(
               spacing: 8,
               runSpacing: 8,
@@ -1116,7 +1116,7 @@ class _ReportScreenState extends ConsumerState<_ReportScreen> {
                 maxLines: 4,
                 onChanged: (_) => _saveDraft(),
               ),
-            GlassCard(
+            AppCard(
               radius: 22,
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
               child: Column(
@@ -1141,7 +1141,7 @@ class _ReportScreenState extends ConsumerState<_ReportScreen> {
               ),
             ),
             const SizedBox(height: Tk.s12),
-            GlassCard(
+            AppCard(
               radius: 20,
               padding: const EdgeInsets.all(14),
               child: Row(
@@ -1176,7 +1176,7 @@ class _ReportScreenState extends ConsumerState<_ReportScreen> {
             if (_showPreview)
               FutureBuilder<String>(
                 future: _compose(),
-                builder: (context, snap) => GlassCard(
+                builder: (context, snap) => AppCard(
                   radius: 20,
                   padding: const EdgeInsets.all(14),
                   child: SelectableText(
