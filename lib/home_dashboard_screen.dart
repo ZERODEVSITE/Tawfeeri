@@ -1,10 +1,6 @@
-import 'dart:math' as math;
-
 import 'package:fl_chart/fl_chart.dart';
-import 'package:intl/intl.dart' show NumberFormat;
 import 'package:flutter/material.dart';
 import 'package:tawfeeri/allergy_widgets.dart';
-import 'package:tawfeeri/recommendation_engine.dart';
 import 'package:tawfeeri/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -15,30 +11,16 @@ import 'package:tawfeeri/tokens.dart';
 import 'package:tawfeeri/money.dart';
 import 'package:tawfeeri/models.dart';
 import 'package:tawfeeri/common_widgets.dart';
-import 'package:tawfeeri/budget_repository.dart';
 import 'package:tawfeeri/design_kit.dart';
 import 'package:tawfeeri/tr.dart';
 
-/// Recipes that the current kitchen stock can (mostly) cover, allergy-safe.
-final homeSuggestionsProvider = FutureProvider<List<ScoredRecipe>>((ref) async {
-  final recipes = await ref.watch(recipesProvider.future);
-  final inv = await ref.watch(inventoryListProvider.future);
-  final checker = await ref.watch(allergyCheckerProvider.future);
-  return ref.watch(recommendationEngineProvider).suggestFromAvailable(
-        recipes: recipes.where(checker.isSafe).toList(),
-        availableItems: inv,
-        householdServings: 4,
-      );
-});
-
-/// Home screen layout, top to bottom, in the order a person needs it:
-///  1. Greeting and the two top actions (scan, notifications).
-///  2. The money picture: how much is left this period.
-///  3. Four one-tap actions for the things people do daily.
-///  4. Today: meals planned for today.
-///  5. Needs attention: low, expiring and expired stock.
-///  6. Smart chef: one clear call to action.
-///  7. Last 7 days spending, then two summary shortcuts.
+/// Home screen (liquid glass), top to bottom:
+///  1. Glass header: profile, logo lens, date and the scan / notification actions.
+///  2. The money picture: a rippling water card with the budget slider.
+///  3. Four one-tap actions.
+///  4. AI meal generator with three suggested recipes.
+///  5. Stock and shopping: shortages and kitchen stock health.
+///  6. Today's meals, stock alerts, 7-day spending and shortcuts.
 class HomeDashboardScreen extends ConsumerWidget {
   const HomeDashboardScreen({super.key});
 
@@ -56,8 +38,8 @@ class HomeDashboardScreen extends ConsumerWidget {
     final planAsync = ref.watch(activeMealPlanProvider);
     final invAsync = ref.watch(inventoryListProvider);
     final chartAsync = ref.watch(dailySpendProvider);
-    final suggestionsAsync = ref.watch(homeSuggestionsProvider);
-    final shoppingAsync = ref.watch(activeShoppingListProvider);
+    final recipesAsync = ref.watch(recipesProvider);
+    final hasUnread = ref.watch(notificationsProvider).maybeWhen(data: (l) => l.any((n) => !n.isRead), orElse: () => false);
     final hasBudget = budgetAsync.valueOrNull?.activeBudget != null;
 
     final todayStr = DateTime.now().toIso8601String().substring(0, 10);
@@ -65,70 +47,121 @@ class HomeDashboardScreen extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: Colors.transparent,
-      body: AppBackdrop(
-        child: SafeArea(
-          bottom: false,
-          child: RefreshIndicator(
-            onRefresh: () async => refreshAllData(ref),
-            child: ListView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.fromLTRB(Tk.s16, Tk.s12, Tk.s16, Tk.s32),
-              children: _stagger([
-                // 1. Header: greeting, logo tab, Gregorian date, bell
-                AppHeader(
-                  greeting: _greeting(context),
-                  name: userName.isEmpty ? l10n.homeGreeting : userName,
-                  bellTooltip: l10n.notificationsTitle,
-                  unread: (ref.watch(notificationsProvider).valueOrNull ?? const <AppNotification>[]).any((n) => !n.isRead),
-                  onBell: () => context.push('/notifications'),
-                  avatar: ProfileAvatar(
-                    path: avatarPath,
-                    size: 46,
-                    initial: userName.isEmpty ? null : userName.characters.first.toUpperCase(),
-                    fallback: Padding(padding: const EdgeInsets.all(8), child: Image.asset('assets/logo_mark_gold.png')),
-                  ),
-                ),
-                const SizedBox(height: Tk.s16),
+      body: SafeArea(
+        bottom: false,
+        child: RefreshIndicator(
+          onRefresh: () async => refreshAllData(ref),
+          child: ListView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.fromLTRB(Tk.s12, Tk.s8, Tk.s12, Tk.s32),
+            children: _stagger([
+              // 1. Header
+              _Header(
+                greeting: _greeting(context),
+                name: userName.isEmpty ? l10n.homeGreeting : userName,
+                initial: userName.isEmpty ? null : userName.characters.first.toUpperCase(),
+                avatarPath: avatarPath,
+                dateLabel: _dateLabel(context),
+                hasUnread: hasUnread,
+                onBell: () => context.push('/notifications'),
+                onScan: () => context.push('/invoice-scanner'),
+                bellTip: l10n.notificationsTitle,
+                scanTip: l10n.invoiceScannerTitle,
+              ),
+              const SizedBox(height: Tk.s12),
 
-                // 2. Current food budget
-                _SectionTitle(tr(context, 'ميزانية الأكل الحالية', 'Current food budget')),
-                budgetAsync.when(
-                  loading: () => const SkeletonBlock(height: 250, glow: true),
-                  error: (_, __) => EmptyStateCard(icon: LucideIcons.alertCircle, message: l10n.errorGeneric),
-                  data: (sum) => _BudgetCard(sum: sum, onTap: () => context.push('/budget')),
-                ),
-                const SizedBox(height: Tk.s20),
+              // 2. Money
+              budgetAsync.when(
+                loading: () => const SkeletonBlock(height: 260, glow: true),
+                error: (_, __) => EmptyStateCard(icon: LucideIcons.alertCircle, message: l10n.errorGeneric),
+                data: (sum) {
+                  final active = sum.activeBudget;
+                  final ratio = (active != null && active.amount.minor > 0)
+                      ? (sum.spentInPeriod.minor / active.amount.minor).clamp(0.0, 1.0)
+                      : 0.0;
+                  final usedPct = (ratio * 100).round();
+                  final leftPct = 100 - usedPct;
+                  final statusColor = sum.isExceeded ? context.sem.danger : (sum.isNearLimit ? context.sem.warning : context.sem.success);
+                  final statusText = sum.isExceeded ? l10n.budgetExceededAlert : (sum.isNearLimit ? l10n.budgetNearAlert : ds.statusGood);
+                  final barColor = sum.isExceeded ? context.sem.danger : (sum.isNearLimit ? context.sem.warning : null);
+                  return LiquidCard(
+                    onTap: () => context.push('/budget'),
+                    padding: const EdgeInsets.fromLTRB(22, 26, 22, 22),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Text(ds.foodBudgetTitle,
+                            textAlign: TextAlign.center, style: context.tt.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+                        const SizedBox(height: 4),
+                        Text(l10n.remainingBudget,
+                            textAlign: TextAlign.center, style: context.tt.bodyMedium?.copyWith(color: context.sem.mutedText)),
+                        const SizedBox(height: Tk.s16),
+                        if (active != null) ...[
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              formatMoney(sum.remaining, context),
+                              style: context.tt.displaySmall?.copyWith(
+                                fontSize: 54,
+                                fontWeight: FontWeight.w900,
+                                color: sum.isExceeded ? context.sem.danger : context.cs.onSurface,
+                                height: 1.05,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            '${ds.remainingOf} ${formatMoney(active.amount, context)}  •  ${ds.leftPct} ${_nd(context, leftPct)}%',
+                            textAlign: TextAlign.center,
+                            style: context.tt.bodyMedium?.copyWith(color: context.sem.mutedText),
+                          ),
+                          const SizedBox(height: Tk.s20),
+                          Align(
+                            alignment: AlignmentDirectional.centerStart,
+                            child: Text('${_nd(context, usedPct)}% ${ds.consumed}',
+                                style: context.tt.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
+                          ),
+                          const SizedBox(height: 6),
+                          GlowBar(value: ratio, ticks: true, height: 14, color: barColor),
+                          const SizedBox(height: 6),
+                          Align(
+                            alignment: AlignmentDirectional.centerEnd,
+                            child: Text(
+                              '${ds.remainingWord} ${formatMoney(sum.remaining, context)}  •  ${_nd(context, _daysLeft(active.period))} ${ds.dayWord}',
+                              style: context.tt.bodySmall?.copyWith(color: context.sem.mutedText),
+                            ),
+                          ),
+                          const SizedBox(height: Tk.s16),
+                          Wrap(
+                            alignment: WrapAlignment.center,
+                            spacing: 10,
+                            runSpacing: 8,
+                            children: [
+                              GlassChip(
+                                icon: sum.isExceeded || sum.isNearLimit ? LucideIcons.alertTriangle : Icons.check_rounded,
+                                color: statusColor,
+                                label: '${ds.statusLabel}: $statusText',
+                              ),
+                              GlassChip(label: '${ds.dailySpend}: ${formatMoney(sum.avgDailySpend, context)}'),
+                            ],
+                          ),
+                        ] else ...[
+                          Text(l10n.noBudgetSet,
+                              textAlign: TextAlign.center, style: context.tt.bodyMedium?.copyWith(color: context.sem.mutedText, height: 1.5)),
+                          const SizedBox(height: Tk.s16),
+                          GlassPill(label: l10n.setBudgetNow, icon: LucideIcons.wallet, filled: true, onTap: () => context.push('/budget')),
+                        ],
+                      ],
+                    ),
+                  );
+                },
+              ),
+              const SizedBox(height: Tk.s12),
 
-                // 3. Meal generator
-                _SectionTitle(tr(context, 'توليد الوجبات بالذكاء الاصطناعي', 'AI meal generation')),
-                suggestionsAsync.when(
-                  loading: () => const SkeletonBlock(height: 260),
-                  error: (_, __) => const SizedBox.shrink(),
-                  data: (list) => _GeneratorCard(suggestions: list),
-                ),
-                const SizedBox(height: Tk.s20),
-
-                // 4. Inventory and purchases
-                _SectionTitle(tr(context, 'المخزون والمشتريات', 'Inventory & purchases')),
-                IntrinsicHeight(
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Expanded(child: _InventoryCard(items: invAsync.valueOrNull)),
-                      const SizedBox(width: 12),
-                      Expanded(child: _ShortagesCard(shopping: shoppingAsync.valueOrNull)),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 12),
-                _TodaySuggestion(
-                  planned: planAsync.valueOrNull?.items.where((m) => m.day == todayStr && !m.cooked).toList() ?? const <MealPlanItem>[],
-                  suggestions: suggestionsAsync.valueOrNull ?? const <ScoredRecipe>[],
-                ),
-                const SizedBox(height: Tk.s20),
-
-                // 3. One-tap actions
-                Row(
+              // 3. One-tap actions
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 7),
+                child: Row(
                   children: [
                     Expanded(
                       child: _QuickAction(
@@ -163,11 +196,165 @@ class HomeDashboardScreen extends ConsumerWidget {
                     ),
                   ],
                 ),
-                const SizedBox(height: _gap),
+              ),
+              const SizedBox(height: Tk.s12),
 
-                // 4. Today
-                SectionHeader(title: ds.mealsTitle, actionLabel: l10n.all, onAction: () => context.go('/meals')),
-                const SizedBox(height: Tk.s8),
+              // 4. AI meals
+              LiquidCard(
+                seed: 2.1,
+                beads: const [0.14, 0.52, 0.9],
+                padding: const EdgeInsets.fromLTRB(16, 24, 16, 16),
+                child: Column(
+                  children: [
+                    Text(ds.aiMealsTitle,
+                        textAlign: TextAlign.center, style: context.tt.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+                    const SizedBox(height: 4),
+                    Text(
+                      invAsync.maybeWhen(
+                        data: (l) => tr(context, 'عندك في المطبخ ${_nd(context, l.length)} صنف جاهز للطبخ', 'You have ${l.length} items ready to cook with'),
+                        orElse: () => ds.chefSub,
+                      ),
+                      textAlign: TextAlign.center,
+                      style: context.tt.bodyMedium?.copyWith(color: context.sem.mutedText),
+                    ),
+                    const SizedBox(height: Tk.s16),
+                    GlassPill(label: ds.generateNow, icon: LucideIcons.sparkles, onTap: () => context.push('/smart-cook')),
+                    const SizedBox(height: Tk.s16),
+                    recipesAsync.maybeWhen(
+                      data: (list) {
+                        final top = list.take(3).toList();
+                        if (top.isEmpty) return const SizedBox.shrink();
+                        return IntrinsicHeight(
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              for (var i = 0; i < top.length; i++) ...[
+                                if (i > 0) const SizedBox(width: 8),
+                                Expanded(
+                                  child: _RecipeTile(
+                                    name: lang == 'ar' ? top[i].nameAr : top[i].nameEn,
+                                    cost: '${ds.cost}: ${formatMoney(top[i].estimatedCost, context)}',
+                                    time: '${_nd(context, top[i].totalMinutes)} ${l10n.minutesShort}',
+                                    onTap: top[i].id != null ? () => context.push('/recipes/${top[i].id}') : () => context.push('/recipes'),
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
+                        );
+                      },
+                      orElse: () => const SizedBox.shrink(),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: Tk.s12),
+
+              // 5. Stock and shopping
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 7),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 4),
+                      child: Text(ds.stockAndShopping,
+                          textAlign: TextAlign.center, style: context.tt.titleMedium?.copyWith(fontWeight: FontWeight.w800, fontSize: 18)),
+                    ),
+                    const SizedBox(height: Tk.s8),
+                    invAsync.when(
+                      loading: () => const SkeletonBlock(height: 140),
+                      error: (_, __) => const SizedBox.shrink(),
+                      data: (items) {
+                        final alerts = items.where((i) => i.isExpiringSoon() || i.isExpired() || i.isLowStock).toList();
+                        final healthy = items.isEmpty ? 100 : (((items.length - alerts.length) / items.length) * 100).round();
+                        return IntrinsicHeight(
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Expanded(
+                                child: GlassCard(
+                                  radius: 24,
+                                  onTap: () => context.go('/inventory'),
+                                  padding: const EdgeInsets.all(14),
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Row(
+                                        children: [
+                                          Icon(LucideIcons.checkCircle2, size: 20, color: context.sem.accentText),
+                                          const SizedBox(width: 8),
+                                          Expanded(
+                                            child: Text(ds.shortagesTitle,
+                                                maxLines: 1, overflow: TextOverflow.ellipsis, style: context.tt.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
+                                          ),
+                                        ],
+                                      ),
+                                      const SizedBox(height: 8),
+                                      Text(
+                                        alerts.isEmpty ? ds.noShortages : '${_nd(context, alerts.length)} ${ds.itemsWord}',
+                                        style: context.tt.titleMedium?.copyWith(
+                                          fontWeight: FontWeight.w900,
+                                          color: alerts.isEmpty ? context.sem.success : context.sem.accentText,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 4),
+                                      for (final a in alerts.take(3))
+                                        Text('•  ${a.name}',
+                                            maxLines: 1, overflow: TextOverflow.ellipsis, style: context.tt.bodySmall?.copyWith(color: context.sem.mutedText)),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: GlassCard(
+                                  radius: 24,
+                                  onTap: () => context.go('/inventory'),
+                                  padding: const EdgeInsets.all(14),
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Row(
+                                        children: [
+                                          Icon(LucideIcons.package, size: 20, color: context.sem.accentText),
+                                          const SizedBox(width: 8),
+                                          Expanded(
+                                            child: Text(ds.kitchenStock,
+                                                maxLines: 1, overflow: TextOverflow.ellipsis, style: context.tt.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
+                                          ),
+                                        ],
+                                      ),
+                                      const SizedBox(height: 8),
+                                      Text('${_nd(context, healthy)}%',
+                                          style: context.tt.titleMedium?.copyWith(fontWeight: FontWeight.w900, color: context.sem.accentText)),
+                                      const SizedBox(height: 8),
+                                      GlowBar(value: healthy / 100, height: 7, color: healthy < 50 ? context.sem.warning : null),
+                                      const SizedBox(height: 8),
+                                      Text('${_nd(context, items.length)} ${ds.kitchenItems}',
+                                          maxLines: 2, overflow: TextOverflow.ellipsis, style: context.tt.bodySmall?.copyWith(color: context.sem.mutedText)),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        );
+                      },
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: _gap),
+
+              // 6. Today
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 7),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    SectionHeader(title: ds.mealsTitle, actionLabel: l10n.all, onAction: () => context.go('/meals')),
+                    const SizedBox(height: Tk.s8),
                 planAsync.when(
                   loading: () => const SkeletonBlock(height: 96),
                   error: (_, __) => const SizedBox.shrink(),
@@ -217,9 +404,9 @@ class HomeDashboardScreen extends ConsumerWidget {
                     );
                   },
                 ),
-                const SizedBox(height: _gap),
+                    const SizedBox(height: _gap),
 
-                // 5. Needs attention
+                    // 7. Needs attention
                 invAsync.when(
                   loading: () => const SkeletonBlock(height: 96),
                   error: (_, __) => const SizedBox.shrink(),
@@ -271,11 +458,11 @@ class HomeDashboardScreen extends ConsumerWidget {
                     );
                   },
                 ),
-                const SizedBox(height: _gap),
+                    const SizedBox(height: _gap),
 
-                // 7. Spending trend
-                SectionHeader(title: ds.weekTitle, actionLabel: l10n.analyticsTitle, onAction: () => context.push('/budget')),
-                const SizedBox(height: Tk.s8),
+                    // 8. Spending trend
+                    SectionHeader(title: ds.weekTitle, actionLabel: l10n.analyticsTitle, onAction: () => context.push('/budget')),
+                    const SizedBox(height: Tk.s8),
                 chartAsync.when(
                   loading: () => const SkeletonBlock(height: 200),
                   error: (_, __) => const SizedBox.shrink(),
@@ -345,7 +532,7 @@ class HomeDashboardScreen extends ConsumerWidget {
                     );
                   },
                 ),
-                const SizedBox(height: Tk.s16),
+                    const SizedBox(height: Tk.s16),
 
                 // Summary shortcuts
                 Row(
@@ -375,12 +562,29 @@ class HomeDashboardScreen extends ConsumerWidget {
                     ),
                   ],
                 ),
-              ]),
-            ),
+                  ],
+                ),
+              ),
+            ]),
           ),
         ),
       ),
     );
+  }
+
+  static int _daysLeft(String period) {
+    if (period == 'daily') return 1;
+    if (period == 'weekly') return 7;
+    final n = DateTime.now();
+    return DateTime(n.year, n.month + 1, 0).day - n.day + 1;
+  }
+
+  static String _dateLabel(BuildContext context) {
+    final n = DateTime.now();
+    const ar = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+    const en = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    final isAr = Localizations.localeOf(context).languageCode == 'ar';
+    return '${isAr ? ar[n.month - 1] : en[n.month - 1]} ${_nd(context, n.year)}';
   }
 
   static String _greeting(BuildContext context) {
@@ -452,6 +656,237 @@ class HomeDashboardScreen extends ConsumerWidget {
         refreshAllData(ref);
       }
     }
+  }
+}
+
+/// Western to Arabic-Indic digits when the app language is Arabic.
+String _nd(BuildContext context, Object n) {
+  final s = n.toString();
+  if (Localizations.localeOf(context).languageCode != 'ar') return s;
+  const a = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+  return s.replaceAllMapped(RegExp(r'[0-9]'), (m) => a[int.parse(m[0]!)]);
+}
+
+/// Glass header: profile (start), logo lens (center), date and actions (end).
+class _Header extends StatelessWidget {
+  const _Header({
+    required this.greeting,
+    required this.name,
+    required this.initial,
+    required this.avatarPath,
+    required this.dateLabel,
+    required this.hasUnread,
+    required this.onBell,
+    required this.onScan,
+    required this.bellTip,
+    required this.scanTip,
+  });
+  final String greeting, name, dateLabel, bellTip, scanTip;
+  final String? initial;
+  final String avatarPath;
+  final bool hasUnread;
+  final VoidCallback onBell, onScan;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 92,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Positioned(
+            left: 0,
+            right: 0,
+            top: 10,
+            child: LiquidCard(
+              radius: 34,
+              amplitude: 1.8,
+              seed: 0.7,
+              beads: const [],
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+              child: SizedBox(
+                height: 54,
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Row(
+                        children: [
+                          Stack(
+                            clipBehavior: Clip.none,
+                            children: [
+                              ProfileAvatar(
+                                path: avatarPath,
+                                size: 42,
+                                initial: initial,
+                                fallback: Padding(padding: const EdgeInsets.all(8), child: Image.asset('assets/logo_mark_gold.png')),
+                              ),
+                              PositionedDirectional(
+                                end: -1,
+                                bottom: -1,
+                                child: Container(
+                                  width: 12,
+                                  height: 12,
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    color: context.sem.success,
+                                    border: Border.all(color: Colors.white, width: 1.6),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(greeting,
+                                    maxLines: 1, overflow: TextOverflow.ellipsis, style: context.tt.labelSmall?.copyWith(color: context.sem.mutedText)),
+                                Text(name,
+                                    maxLines: 1, overflow: TextOverflow.ellipsis, style: context.tt.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 118),
+                    Expanded(
+                      child: Align(
+                        alignment: AlignmentDirectional.centerEnd,
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: AlignmentDirectional.centerEnd,
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: [
+                              Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  _HeaderIcon(icon: LucideIcons.scanLine, tooltip: scanTip, onTap: onScan),
+                                  const SizedBox(width: 6),
+                                  _HeaderIcon(icon: LucideIcons.bell, tooltip: bellTip, onTap: onBell, dot: hasUnread),
+                                ],
+                              ),
+                              const SizedBox(height: 2),
+                              Text(dateLabel, style: context.tt.labelSmall?.copyWith(color: context.sem.mutedText, fontWeight: FontWeight.w600)),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          Positioned(
+            left: 0,
+            right: 0,
+            top: 0,
+            child: Center(
+              child: SizedBox(
+                width: 130,
+                child: LiquidCard(
+                  radius: 30,
+                  amplitude: 1.6,
+                  seed: 2.4,
+                  beads: const [],
+                  padding: EdgeInsets.zero,
+                  child: SizedBox(
+                    height: 70,
+                    child: Center(
+                      child: Image.asset('assets/logo_mark_gold.png', height: 44, fit: BoxFit.contain),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _HeaderIcon extends StatelessWidget {
+  const _HeaderIcon({required this.icon, required this.tooltip, required this.onTap, this.dot = false});
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback onTap;
+  final bool dot;
+  @override
+  Widget build(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return Tooltip(
+      message: tooltip,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          DecoratedBox(
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: dark ? [Colors.white.withValues(alpha: 0.2), Colors.white.withValues(alpha: 0.05)] : [Colors.white, Colors.white.withValues(alpha: 0.5)],
+              ),
+              border: Border.all(color: context.sem.glassRim.withValues(alpha: dark ? 0.5 : 1), width: 1.1),
+            ),
+            child: Material(
+              type: MaterialType.transparency,
+              child: InkWell(
+                customBorder: const CircleBorder(),
+                onTap: onTap,
+                child: SizedBox(width: 38, height: 38, child: Icon(icon, size: 20, color: context.cs.onSurface)),
+              ),
+            ),
+          ),
+          if (dot)
+            PositionedDirectional(
+              top: 3,
+              end: 4,
+              child: Container(
+                width: 9,
+                height: 9,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: context.sem.danger,
+                  border: Border.all(color: Colors.white, width: 1.2),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A suggested recipe inside the AI card.
+class _RecipeTile extends StatelessWidget {
+  const _RecipeTile({required this.name, required this.cost, required this.time, required this.onTap});
+  final String name, cost, time;
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) {
+    return GlassCard(
+      radius: 20,
+      onTap: onTap,
+      padding: const EdgeInsets.all(10),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(LucideIcons.utensils, size: 18, color: context.sem.accentText),
+          const SizedBox(height: 6),
+          Text(name, maxLines: 2, overflow: TextOverflow.ellipsis, style: context.tt.labelLarge?.copyWith(fontWeight: FontWeight.w800, height: 1.25)),
+          const SizedBox(height: 4),
+          Text(cost, maxLines: 2, overflow: TextOverflow.ellipsis, style: context.tt.labelSmall?.copyWith(color: context.sem.mutedText)),
+          Text(time, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.tt.labelSmall?.copyWith(color: context.sem.mutedText)),
+        ],
+      ),
+    );
   }
 }
 
@@ -600,460 +1035,6 @@ class _ShortcutTile extends StatelessWidget {
       ),
     );
   }
-}
-
-String _num(BuildContext context, num v) =>
-    NumberFormat('#,##0', Localizations.localeOf(context).languageCode).format(v);
-
-String _qty(double q) => q == q.roundToDouble() ? q.toInt().toString() : q.toStringAsFixed(1);
-
-int _daysLeft(Budget b) {
-  final now = DateTime.now();
-  final today = DateTime(now.year, now.month, now.day);
-  final start = DateTime.tryParse(b.startDate) ?? today;
-  var end = b.endDate == null ? null : DateTime.tryParse(b.endDate!);
-  end ??= switch (b.period) {
-    'daily' => start.add(const Duration(days: 1)),
-    'weekly' => start.add(const Duration(days: 7)),
-    _ => DateTime(start.year, start.month + 1, start.day),
-  };
-  final d = DateTime(end.year, end.month, end.day).difference(today).inDays;
-  return d < 0 ? 0 : d;
-}
-
-/// Bold heading above each block of the home screen.
-class _SectionTitle extends StatelessWidget {
-  const _SectionTitle(this.text);
-  final String text;
-  @override
-  Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.fromLTRB(4, 0, 4, 10),
-        child: Semantics(
-          header: true,
-          child: Text(text, style: context.tt.titleMedium?.copyWith(fontWeight: FontWeight.w800, fontSize: 19, height: 1.3)),
-        ),
-      );
-}
-
-/// Small glass capsule used for status facts ("Status: safe", "Daily spend: 75").
-class _FactChip extends StatelessWidget {
-  const _FactChip({required this.label, required this.value, this.icon, this.color});
-  final String label, value;
-  final IconData? icon;
-  final Color? color;
-  @override
-  Widget build(BuildContext context) {
-    final c = color ?? context.cs.onSurface;
-    return DecoratedBox(
-      decoration: glassDecoration(context, radius: 22).copyWith(boxShadow: const []),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (icon != null) ...[Icon(icon, size: 16, color: c), const SizedBox(width: 6)],
-            Text('$label: ', style: context.tt.labelMedium?.copyWith(color: context.sem.mutedText, fontWeight: FontWeight.w600)),
-            Text(value, style: context.tt.labelMedium?.copyWith(color: c, fontWeight: FontWeight.w800)),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// Remaining budget: big figure, savings pill, liquid progress tube and two facts.
-class _BudgetCard extends StatelessWidget {
-  const _BudgetCard({required this.sum, required this.onTap});
-  final BudgetSummary sum;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppL10n.of(context);
-    final active = sum.activeBudget;
-    if (active == null) {
-      return GlassCard(
-        glow: true,
-        radius: 28,
-        onTap: onTap,
-        padding: const EdgeInsets.all(Tk.s20),
-        child: Column(
-          children: [
-            Text(l10n.noBudgetSet, textAlign: TextAlign.center, style: context.tt.bodyMedium?.copyWith(color: context.sem.mutedText, height: 1.5)),
-            const SizedBox(height: Tk.s16),
-            GlassPill(label: l10n.setBudgetNow, icon: LucideIcons.wallet, filled: true, onTap: onTap),
-          ],
-        ),
-      );
-    }
-    final total = active.amount.minor;
-    final spentRatio = total > 0 ? (sum.spentInPeriod.minor / total).clamp(0.0, 1.0) : 0.0;
-    final usedPct = (spentRatio * 100).round();
-    final savePct = 100 - usedPct;
-    final days = _daysLeft(active);
-    final periodWord = switch (active.period) {
-      'daily' => tr(context, 'لليوم', 'today'),
-      'weekly' => tr(context, 'للأسبوع', 'this week'),
-      _ => tr(context, 'للشهر', 'this month'),
-    };
-    final barColor = sum.isExceeded ? context.sem.danger : (sum.isNearLimit ? context.sem.warning : null);
-    final statusColor = sum.isExceeded ? context.sem.danger : (sum.isNearLimit ? context.sem.warning : context.sem.success);
-    final statusText = sum.isExceeded
-        ? tr(context, 'تجاوزت الميزانية', 'Over budget')
-        : (sum.isNearLimit ? tr(context, 'قريب من الحد', 'Near the limit') : tr(context, 'ممتاز وآمن', 'Great and safe'));
-    final statusIcon = sum.isExceeded || sum.isNearLimit ? LucideIcons.alertCircle : LucideIcons.checkCircle2;
-
-    return GlassCard(
-      glow: true,
-      radius: 30,
-      onTap: onTap,
-      padding: const EdgeInsets.fromLTRB(Tk.s16, Tk.s20, Tk.s16, Tk.s16),
-      child: Column(
-        children: [
-          Text(
-            tr(context, 'الميزانية المتبقية $periodWord', 'Budget left $periodWord'),
-            style: context.tt.bodyMedium?.copyWith(color: context.sem.mutedText, fontWeight: FontWeight.w600),
-          ),
-          const SizedBox(height: 6),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(
-              formatMoney(sum.remaining, context),
-              style: context.tt.displaySmall?.copyWith(
-                fontSize: 48,
-                fontWeight: FontWeight.w900,
-                height: 1.1,
-                color: sum.isExceeded ? context.sem.danger : context.cs.onSurface,
-              ),
-            ),
-          ),
-          const SizedBox(height: 10),
-          DecoratedBox(
-            decoration: glassDecoration(context, radius: 22).copyWith(boxShadow: const []),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 7),
-              child: Text.rich(
-                TextSpan(
-                  style: context.tt.labelLarge?.copyWith(color: context.sem.mutedText, fontWeight: FontWeight.w600),
-                  children: [
-                    TextSpan(text: '${tr(context, 'من أصل', 'of')} ${formatMoney(active.amount, context)}  •  '),
-                    TextSpan(
-                      text: '${tr(context, 'توفير', 'saved')} ${_num(context, savePct)}٪',
-                      style: TextStyle(color: context.cs.onSurface, fontWeight: FontWeight.w800),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(height: Tk.s20),
-          GlowBar(value: spentRatio, height: 12, color: barColor),
-          const SizedBox(height: 8),
-          Row(
-            children: [
-              Text('${_num(context, usedPct)}٪ ${tr(context, 'مستهلك', 'used')}',
-                  style: context.tt.labelLarge?.copyWith(fontWeight: FontWeight.w800)),
-              const Spacer(),
-              Flexible(
-                child: Text(
-                  '${tr(context, 'باقي', 'Left')} ${formatMoney(sum.remaining, context)}  •  ${_num(context, days)} ${tr(context, 'يوم', 'days')}',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: context.tt.labelLarge?.copyWith(color: context.sem.mutedText, fontWeight: FontWeight.w600),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: Tk.s16),
-          Wrap(
-            alignment: WrapAlignment.center,
-            spacing: 10,
-            runSpacing: 8,
-            children: [
-              _FactChip(label: tr(context, 'الوضع', 'Status'), value: statusText, icon: statusIcon, color: statusColor),
-              _FactChip(label: tr(context, 'المصروف اليومي', 'Daily spend'), value: formatMoney(sum.avgDailySpend, context)),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Smart meal generator: how many meals the kitchen can cover, one big button
-/// and the three most economical matches.
-class _GeneratorCard extends StatelessWidget {
-  const _GeneratorCard({required this.suggestions});
-  final List<ScoredRecipe> suggestions;
-
-  @override
-  Widget build(BuildContext context) {
-    final lang = Localizations.localeOf(context).languageCode;
-    final full = suggestions.where((s) => s.missingIngredients.isEmpty).length;
-    final count = full > 0 ? full : suggestions.length;
-    final top = [...suggestions.take(12)]..sort((a, b) => a.scaledCost.minor.compareTo(b.scaledCost.minor));
-    final picks = top.take(3).toList();
-    const tints = [Tk.tintGreen, Tk.tintTeal, Tk.tintAmber];
-    const icons = [LucideIcons.utensils, LucideIcons.chefHat, LucideIcons.sparkles];
-
-    return GlassCard(
-      radius: 30,
-      padding: const EdgeInsets.fromLTRB(Tk.s16, Tk.s20, Tk.s16, Tk.s16),
-      child: Column(
-        children: [
-          Text(tr(context, 'مولّد الوجبات الذكي', 'Smart meal generator'),
-              style: context.tt.titleLarge?.copyWith(fontWeight: FontWeight.w800, fontSize: 20)),
-          const SizedBox(height: 4),
-          Text(
-            count > 0
-                ? tr(context, 'عندك في المطبخ مكونات تكفي لـ ${_num(context, count)} وجبة', 'Your kitchen has enough for ${_num(context, count)} meals')
-                : tr(context, 'أضف مكونات لمخزونك لنقترح عليك وجبات', 'Add ingredients to your stock to get meal ideas'),
-            textAlign: TextAlign.center,
-            style: context.tt.bodyMedium?.copyWith(color: context.sem.mutedText),
-          ),
-          const SizedBox(height: Tk.s16),
-          GlassCard(
-            radius: 40,
-            onTap: () => context.push('/smart-cook'),
-            padding: const EdgeInsets.symmetric(vertical: 17, horizontal: 16),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(tr(context, 'توليد وجبة اقتصادية الآن', 'Generate a budget meal now'),
-                    style: context.tt.titleSmall?.copyWith(fontWeight: FontWeight.w800, fontSize: 16)),
-                const SizedBox(width: 8),
-                Icon(LucideIcons.sparkles, size: 22, color: context.sem.accentText),
-              ],
-            ),
-          ),
-          if (picks.isNotEmpty) ...[
-            const SizedBox(height: 12),
-            IntrinsicHeight(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  for (var i = 0; i < picks.length; i++) ...[
-                    if (i > 0) const SizedBox(width: 8),
-                    Expanded(
-                      child: GlassCard(
-                        radius: 20,
-                        tint: tints[i],
-                        padding: const EdgeInsets.fromLTRB(10, 10, 10, 10),
-                        onTap: picks[i].recipe.id == null ? null : () => context.push('/recipes/${picks[i].recipe.id}'),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Icon(icons[i], size: 20, color: context.cs.onSurface),
-                            const SizedBox(height: 6),
-                            Text(picks[i].recipe.localizedName(lang),
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                                style: context.tt.labelLarge?.copyWith(fontWeight: FontWeight.w800, height: 1.3)),
-                            const Spacer(),
-                            const SizedBox(height: 6),
-                            Text('${tr(context, 'تكلفة', 'Cost')}: ${formatMoney(picks[i].scaledCost, context)}',
-                                maxLines: 1, overflow: TextOverflow.ellipsis, style: context.tt.labelSmall?.copyWith(color: context.sem.mutedText)),
-                            Text(
-                              '${tr(context, 'متوفرة', 'In stock')} ${_num(context, picks[i].totalIngredients == 0 ? 0 : (picks[i].availableCount * 100 / picks[i].totalIngredients).round())}٪',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: context.tt.labelSmall?.copyWith(color: context.sem.mutedText),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-}
-
-/// Kitchen stock health with a liquid wave line.
-class _InventoryCard extends StatelessWidget {
-  const _InventoryCard({required this.items});
-  final List<InventoryItem>? items;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppL10n.of(context);
-    final list = items ?? const <InventoryItem>[];
-    final bad = list.where((i) => i.isExpired() || i.isExpiringSoon() || i.isLowStock).length;
-    final pct = list.isEmpty ? 0 : ((list.length - bad) * 100 / list.length).round();
-    final sample = list.take(3).map((i) => '${i.name}: ${_qty(i.quantity)} ${localizedUnit(i.unit, l10n)}').join('  •  ');
-    return GlassCard(
-      radius: 24,
-      onTap: () => context.go('/inventory'),
-      padding: const EdgeInsets.all(14),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text('${tr(context, 'مخزون المطبخ', 'Kitchen stock')} (${_num(context, pct)}٪)',
-              maxLines: 1, overflow: TextOverflow.ellipsis, style: context.tt.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
-          const SizedBox(height: 8),
-          SizedBox(
-            height: 34,
-            width: double.infinity,
-            child: CustomPaint(
-              painter: _WavePainter(
-                level: pct / 100,
-                color: context.sem.accentText,
-                track: context.sem.softBorder,
-                rtl: Directionality.of(context) == TextDirection.rtl,
-              ),
-            ),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            list.isEmpty ? tr(context, 'لا توجد عناصر بعد', 'No items yet') : sample,
-            maxLines: 3,
-            overflow: TextOverflow.ellipsis,
-            style: context.tt.bodySmall?.copyWith(color: context.sem.mutedText, height: 1.45),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Pending shopping items with an estimate and a bought-progress tube.
-class _ShortagesCard extends StatelessWidget {
-  const _ShortagesCard({required this.shopping});
-  final ({ShoppingList? list, List<ShoppingListItem> items})? shopping;
-
-  @override
-  Widget build(BuildContext context) {
-    final all = shopping?.items ?? const <ShoppingListItem>[];
-    final pending = all.where((i) => !i.isBought).toList();
-    final est = pending.fold<Money>(Money.zero, (a, i) => a + i.estPrice);
-    final boughtRatio = all.isEmpty ? 0.0 : (all.length - pending.length) / all.length;
-    final names = pending.take(4).map((i) => i.name).join('، ');
-    return GlassCard(
-      radius: 24,
-      onTap: () => context.go('/shopping'),
-      padding: const EdgeInsets.all(14),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            pending.isEmpty
-                ? tr(context, 'نواقص المشتريات', 'Shopping needs')
-                : '${tr(context, 'نواقص المشتريات', 'Shopping needs')} (${_num(context, pending.length)} ${tr(context, 'مواد', 'items')})',
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: context.tt.titleSmall?.copyWith(fontWeight: FontWeight.w800),
-          ),
-          const SizedBox(height: 8),
-          SizedBox(height: 34, child: Align(alignment: Alignment.center, child: GlowBar(value: boughtRatio, height: 8))),
-          const SizedBox(height: 6),
-          Text(
-            pending.isEmpty
-                ? tr(context, 'لا توجد نواقص حالياً', 'Nothing missing right now')
-                : '${tr(context, 'التقدير', 'Estimate')}: ${formatMoney(est, context)}  •  $names',
-            maxLines: 3,
-            overflow: TextOverflow.ellipsis,
-            style: context.tt.bodySmall?.copyWith(color: context.sem.mutedText, height: 1.45),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// One-line glass strip: today's planned meal, or the best suggestion.
-class _TodaySuggestion extends StatelessWidget {
-  const _TodaySuggestion({required this.planned, required this.suggestions});
-  final List<MealPlanItem> planned;
-  final List<ScoredRecipe> suggestions;
-
-  @override
-  Widget build(BuildContext context) {
-    final lang = Localizations.localeOf(context).languageCode;
-    String label, name, cost, extra = '';
-    VoidCallback onTap;
-    if (planned.isNotEmpty) {
-      final m = planned.first;
-      label = tr(context, 'وجبة اليوم', "Today's meal");
-      name = m.displayTitle(lang);
-      cost = formatMoney(m.estCost, context);
-      onTap = m.recipeId != null ? () => context.push('/recipes/${m.recipeId}') : () => context.go('/meals');
-    } else if (suggestions.isNotEmpty) {
-      final r = suggestions.first;
-      label = tr(context, 'اقتراح وجبة اليوم', "Today's suggestion");
-      name = r.recipe.localizedName(lang);
-      cost = formatMoney(r.scaledCost, context);
-      if (r.extraCost.minor > 0) extra = '  •  ${tr(context, 'تحتاج شراء', 'To buy')} ${formatMoney(r.extraCost, context)}';
-      onTap = r.recipe.id != null ? () => context.push('/recipes/${r.recipe.id}') : () => context.push('/smart-cook');
-    } else {
-      return const SizedBox.shrink();
-    }
-    return GlassCard(
-      radius: 22,
-      onTap: onTap,
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-      child: Text.rich(
-        TextSpan(
-          style: context.tt.bodyMedium?.copyWith(height: 1.5),
-          children: [
-            TextSpan(text: '$label: ', style: const TextStyle(fontWeight: FontWeight.w800)),
-            TextSpan(text: '$name  •  ${tr(context, 'التكلفة', 'Cost')}: $cost$extra', style: TextStyle(color: context.sem.mutedText)),
-          ],
-        ),
-        maxLines: 3,
-        overflow: TextOverflow.ellipsis,
-      ),
-    );
-  }
-}
-
-/// Liquid wave line: the filled part (level) is drawn in the brand colour.
-class _WavePainter extends CustomPainter {
-  _WavePainter({required this.level, required this.color, required this.track, required this.rtl});
-  final double level;
-  final Color color, track;
-  final bool rtl;
-
-  Path _wave(Size size, double phase) {
-    final path = Path();
-    final mid = size.height / 2;
-    for (double x = 0; x <= size.width; x += 2) {
-      final y = mid + math.sin((x / size.width) * math.pi * 3 + phase) * (size.height * 0.28);
-      x == 0 ? path.moveTo(x, y) : path.lineTo(x, y);
-    }
-    return path;
-  }
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (rtl) {
-      canvas.translate(size.width, 0);
-      canvas.scale(-1, 1);
-    }
-    final base = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeCap = StrokeCap.round
-      ..strokeWidth = 3.2;
-    canvas.drawPath(_wave(size, 0.6), base..color = track.withValues(alpha: 0.5));
-    canvas.drawPath(_wave(size, 0), base..color = track);
-    final w = size.width * level.clamp(0.0, 1.0);
-    if (w > 0) {
-      canvas.save();
-      canvas.clipRect(Rect.fromLTWH(0, 0, w, size.height));
-      canvas.drawPath(_wave(size, 0), base..color = color);
-      canvas.restore();
-      final y = size.height / 2 + math.sin((w / size.width) * math.pi * 3) * (size.height * 0.28);
-      canvas.drawCircle(Offset(w, y), 6, Paint()..color = color);
-      canvas.drawCircle(Offset(w - 1.5, y - 1.5), 2, Paint()..color = const Color(0xCCFFFFFF));
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _WavePainter o) => o.level != level || o.color != color || o.track != track || o.rtl != rtl;
 }
 
 List<Widget> _stagger(List<Widget> l) => [

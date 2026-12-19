@@ -179,7 +179,7 @@ class ShoppingScreen extends ConsumerWidget {
                       color: item.isBought ? Tk.accent : Colors.transparent,
                       border: Border.all(color: item.isBought ? Tk.accent : context.sem.softBorder, width: 2),
                     ),
-                    child: item.isBought ? const Icon(LucideIcons.check, size: 18, color: Colors.white) : null,
+                    child: item.isBought ? const Icon(LucideIcons.check, size: 18, color: Tk.onAccent) : null,
                   ),
                   title: item.name,
                   subtitle: '${fmtNum(item.quantity)} ${localizedUnit(item.unit, l10n)} • ${formatMoney(item.estPrice, context)}'

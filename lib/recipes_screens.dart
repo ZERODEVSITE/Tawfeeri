@@ -297,8 +297,8 @@ class _RecipeDetailScreenState extends ConsumerState<RecipeDetailScreen> {
                     color: Tk.accent,
                   ),
                   child: done
-                      ? const Icon(Icons.check_rounded, size: 20, color: Colors.white)
-                      : Text('${s.stepNo}', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800)),
+                      ? const Icon(Icons.check_rounded, size: 20, color: Tk.onAccent)
+                      : Text('${s.stepNo}', style: const TextStyle(color: Tk.onAccent, fontWeight: FontWeight.w800)),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -541,7 +541,7 @@ class _SmartCookScreenState extends ConsumerState<SmartCookScreen> {
                       p.localizedName(lang),
                       style: context.tt.labelLarge?.copyWith(
                         fontWeight: FontWeight.w700,
-                        color: selected ? Colors.white : null,
+                        color: selected ? Tk.onAccent : null,
                       ),
                     ),
                   ),

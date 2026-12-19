@@ -69,7 +69,7 @@ final appRouter = GoRouter(
 /// Fade-through with a gentle zoom: continues the splash animation.
 CustomTransitionPage<void> _fade(GoRouterState state, Widget child) => CustomTransitionPage<void>(
       key: state.pageKey,
-      child: AppBackdrop(child: child),
+      child: child,
       transitionDuration: const Duration(milliseconds: 520),
       reverseTransitionDuration: const Duration(milliseconds: 300),
       transitionsBuilder: (context, anim, secondary, child) {
@@ -84,7 +84,7 @@ CustomTransitionPage<void> _fade(GoRouterState state, Widget child) => CustomTra
 /// Fade + upward slide for pushed screens.
 CustomTransitionPage<void> _slide(GoRouterState state, Widget child) => CustomTransitionPage<void>(
       key: state.pageKey,
-      child: AppBackdrop(child: child),
+      child: child,
       transitionDuration: const Duration(milliseconds: 340),
       reverseTransitionDuration: const Duration(milliseconds: 260),
       transitionsBuilder: (context, anim, secondary, child) {
@@ -110,36 +110,19 @@ class _AppShell extends StatelessWidget {
       (icon: LucideIcons.package, label: l10n.navInventory),
       (icon: LucideIcons.settings, label: DS.of(context).navSettings),
     ];
-    final sem = Theme.of(context).extension<SemanticColors>()!;
-    final tt = Theme.of(context).textTheme;
     return Scaffold(
       backgroundColor: Colors.transparent,
       body: shell,
-      // Same five destinations and behavior; the bar is a frosted glass capsule
-      // and the selected item sits in a raised glass bubble.
+      // Floating liquid-glass bar: the active destination sits in a rippling
+      // water bubble that glides between items.
       bottomNavigationBar: SafeArea(
         top: false,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(Tk.s16, 4, Tk.s16, Tk.s12),
-          child: GlassBar(
-            height: 74,
-            radius: 34,
-            padding: const EdgeInsets.symmetric(horizontal: 6),
-            child: Row(
-              children: [
-                for (var i = 0; i < items.length; i++)
-                  Expanded(
-                    child: _NavItem(
-                      icon: items[i].icon,
-                      label: items[i].label,
-                      selected: shell.currentIndex == i,
-                      mutedColor: sem.mutedText,
-                      textStyle: tt.labelSmall,
-                      onTap: () => shell.goBranch(i, initialLocation: i == shell.currentIndex),
-                    ),
-                  ),
-              ],
-            ),
+          padding: const EdgeInsets.fromLTRB(Tk.s16, 6, Tk.s16, Tk.s12),
+          child: _GlassNavBar(
+            items: items,
+            index: shell.currentIndex,
+            onTap: (i) => shell.goBranch(i, initialLocation: i == shell.currentIndex),
           ),
         ),
       ),
@@ -147,68 +130,105 @@ class _AppShell extends StatelessWidget {
   }
 }
 
+class _GlassNavBar extends StatelessWidget {
+  const _GlassNavBar({required this.items, required this.index, required this.onTap});
+  final List<({IconData icon, String label})> items;
+  final int index;
+  final ValueChanged<int> onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final n = items.length;
+    final slotX = -1 + (2 * index + 1) / n;
+    return SizedBox(
+      height: 86,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          const Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            height: 72,
+            child: GlassCard(blur: true, radius: 36, padding: EdgeInsets.zero, child: SizedBox.expand()),
+          ),
+          Positioned.fill(
+            child: IgnorePointer(
+              child: AnimatedAlign(
+                duration: const Duration(milliseconds: 420),
+                curve: Curves.easeOutBack,
+                alignment: AlignmentDirectional(slotX, -1),
+                child: FractionallySizedBox(
+                  widthFactor: 1 / n,
+                  child: const Center(child: LiquidBubble(size: 64)),
+                ),
+              ),
+            ),
+          ),
+          Positioned.fill(
+            child: Row(
+              children: [
+                for (var i = 0; i < n; i++)
+                  Expanded(
+                    child: _NavItem(
+                      icon: items[i].icon,
+                      label: items[i].label,
+                      selected: index == i,
+                      onTap: () => onTap(i),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _NavItem extends StatelessWidget {
-  const _NavItem({
-    required this.icon,
-    required this.label,
-    required this.selected,
-    required this.mutedColor,
-    required this.textStyle,
-    required this.onTap,
-  });
+  const _NavItem({required this.icon, required this.label, required this.selected, required this.onTap});
   final IconData icon;
   final String label;
   final bool selected;
-  final Color mutedColor;
-  final TextStyle? textStyle;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
     final dark = Theme.of(context).brightness == Brightness.dark;
-    final fg = selected ? cs.onSurface : mutedColor;
+    final on = dark ? Tk.textDark : Tk.textLight;
+    final fg = selected ? on : context.sem.mutedText;
     return Semantics(
       button: true,
       selected: selected,
       label: label,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(28),
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
         onTap: onTap,
-        child: Center(
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 220),
-            curve: Curves.easeOut,
-            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
-            constraints: const BoxConstraints(minWidth: 62, minHeight: 56),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(28),
-              gradient: selected
-                  ? LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: dark ? const [Color(0x66FFFFFF), Color(0x1FFFFFFF)] : const [Color(0xFFFFFFFF), Color(0xFFE2E9F0)],
-                    )
-                  : null,
-              border: selected ? Border.all(color: dark ? const Color(0x66FFFFFF) : const Color(0xFFFFFFFF), width: 1.1) : null,
-              boxShadow: selected
-                  ? [BoxShadow(color: dark ? const Color(0x59000000) : const Color(0x263A4A5C), blurRadius: 12, offset: const Offset(0, 5))]
-                  : null,
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.end,
+          children: [
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 380),
+              curve: Curves.easeOutBack,
+              height: selected ? 42 : 30,
+              alignment: Alignment.center,
+              child: AnimatedScale(
+                duration: const Duration(milliseconds: 380),
+                curve: Curves.easeOutBack,
+                scale: selected ? 1.12 : 1,
+                child: Icon(icon, size: 24, color: fg),
+              ),
             ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(icon, size: 23, color: fg),
-                const SizedBox(height: 3),
-                Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: textStyle?.copyWith(color: fg, fontWeight: selected ? FontWeight.w800 : FontWeight.w600, fontSize: 11.5),
-                ),
-              ],
+            const SizedBox(height: 3),
+            Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(color: fg, fontWeight: selected ? FontWeight.w800 : FontWeight.w500, fontSize: 11.5, height: 1.3),
             ),
-          ),
+            const SizedBox(height: 11),
+          ],
         ),
       ),
     );

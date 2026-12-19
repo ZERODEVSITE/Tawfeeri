@@ -95,8 +95,8 @@ class FormSheetFrame extends StatelessWidget {
           height: sheetH,
           decoration: BoxDecoration(
             borderRadius: const BorderRadius.vertical(top: Radius.circular(34)),
-            color: Theme.of(context).colorScheme.surface,
-            border: Border(top: BorderSide(color: sem.softBorder, width: 1)),
+            color: sheetColor(context),
+            border: Border(top: BorderSide(color: sem.glassRim.withValues(alpha: 0.6), width: 1.2)),
           ),
           child: Column(
             children: [
@@ -133,7 +133,7 @@ class FormSheetFrame extends StatelessWidget {
                     onPressed: onSave,
                     style: FilledButton.styleFrom(
                       backgroundColor: Tk.accent,
-                      foregroundColor: Colors.white,
+                      foregroundColor: Tk.onAccent,
                       minimumSize: const Size(64, 58),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
                       textStyle: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
@@ -239,12 +239,12 @@ class ChoiceWrap<T> extends StatelessWidget {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      if (it.icon != null) ...[Icon(it.icon, size: 17, color: sel ? Colors.white : sem.accentText), const SizedBox(width: 6)],
+                      if (it.icon != null) ...[Icon(it.icon, size: 17, color: sel ? Tk.onAccent : sem.accentText), const SizedBox(width: 6)],
                       Text(
                         it.label,
                         style: tt.labelLarge?.copyWith(
                           fontWeight: FontWeight.w700,
-                          color: sel ? Colors.white : Theme.of(context).colorScheme.onSurface,
+                          color: sel ? Tk.onAccent : Theme.of(context).colorScheme.onSurface,
                         ),
                       ),
                     ],
@@ -322,7 +322,7 @@ class _RoundBtn extends StatelessWidget {
             HapticFeedback.selectionClick();
             onTap();
           },
-          child: SizedBox(width: 50, height: 50, child: Icon(icon, color: filled ? Colors.white : context.sem.accentText)),
+          child: SizedBox(width: 50, height: 50, child: Icon(icon, color: filled ? Tk.onAccent : context.sem.accentText)),
         ),
       );
 }
@@ -1634,7 +1634,7 @@ class _RecipeFormState extends State<RecipeForm> {
                                 ),
                                 child: Text(
                                   localizedUnit(u, l10n),
-                                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5, color: sel ? Colors.white : null),
+                                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5, color: sel ? Tk.onAccent : null),
                                 ),
                               ),
                             );
@@ -1668,7 +1668,7 @@ class _RecipeFormState extends State<RecipeForm> {
                   margin: const EdgeInsets.only(top: 10, left: 2, right: 2),
                   alignment: Alignment.center,
                   decoration: const BoxDecoration(shape: BoxShape.circle, color: Tk.accent),
-                  child: Text('${i + 1}', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800)),
+                  child: Text('${i + 1}', style: const TextStyle(color: Tk.onAccent, fontWeight: FontWeight.w800)),
                 ),
                 const SizedBox(width: 8),
                 Expanded(

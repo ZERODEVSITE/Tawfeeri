@@ -97,7 +97,7 @@ class ProfileAvatar extends StatelessWidget {
                 color: Tk.accent,
                 border: Border.all(color: Theme.of(context).colorScheme.surface, width: 2),
               ),
-              child: Icon(Icons.photo_camera_rounded, size: badgeSize * 0.55, color: Colors.white),
+              child: Icon(Icons.photo_camera_rounded, size: badgeSize * 0.55, color: Tk.onAccent),
             ),
           ),
       ],

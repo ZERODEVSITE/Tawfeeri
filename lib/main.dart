@@ -9,11 +9,11 @@ import 'package:tawfeeri/providers.dart';
 import 'package:tawfeeri/app_database.dart';
 import 'package:tawfeeri/auto_backup.dart';
 import 'package:tawfeeri/app_theme.dart';
-import 'package:tawfeeri/design_kit.dart';
 import 'package:tawfeeri/settings_repository.dart';
 import 'package:tawfeeri/notification_service.dart';
 import 'package:tawfeeri/app_router.dart';
 import 'package:tawfeeri/storage_service.dart';
+import 'package:tawfeeri/design_kit.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -79,12 +79,15 @@ class TawfeeriApp extends ConsumerWidget {
             data: mq.copyWith(textScaler: mq.textScaler.clamp(minScaleFactor: 0.9, maxScaleFactor: 1.3)),
             // Tablets, foldables and landscape: keep the content in one
             // comfortable reading column instead of stretching edge to edge.
-            child: AppBackdrop(
-              child: Center(
+            child: ColoredBox(
+              color: Theme.of(context).brightness == Brightness.dark ? const Color(0xFF0A1018) : const Color(0xFFE6ECF2),
+              child: AppBackdrop(
+                child: Center(
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 720),
                   child: child ?? const SizedBox.shrink(),
                 ),
+              ),
               ),
             ),
           ),

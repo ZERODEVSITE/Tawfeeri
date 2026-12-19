@@ -145,7 +145,7 @@ class _MealPlannerScreenState extends ConsumerState<MealPlannerScreen> {
                 onPressed: _generating ? null : _generatePlan,
                 style: FilledButton.styleFrom(
                   backgroundColor: Tk.accent,
-                  foregroundColor: Colors.white,
+                  foregroundColor: Tk.onAccent,
                   minimumSize: const Size(64, 54),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
                 ),

@@ -32,13 +32,13 @@ class AppTheme {
   static ThemeData _build(Brightness b, Locale l) {
     final isDark = b == Brightness.dark;
     final scheme = ColorScheme.fromSeed(seedColor: Tk.accent, brightness: b).copyWith(
-      primary: isDark ? Tk.accentOnDark : Tk.accent,
-      onPrimary: isDark ? Tk.bgDark : Colors.white,
+      primary: isDark ? Tk.accentOnDark : Tk.accentDeep,
+      onPrimary: Tk.onAccent,
       primaryContainer: Tk.accent,
-      onPrimaryContainer: Colors.white,
-      secondary: isDark ? Tk.accentOnDark : Tk.accent,
-      onSecondary: isDark ? Tk.bgDark : Colors.white,
-      tertiary: isDark ? Tk.accentOnDark : Tk.accent,
+      onPrimaryContainer: Tk.onAccent,
+      secondary: isDark ? Tk.accentOnDark : Tk.accentDeep,
+      onSecondary: Tk.onAccent,
+      tertiary: isDark ? Tk.accentOnDark : Tk.accentDeep,
       surface: isDark ? Tk.surfaceDark : Tk.surfaceLight,
       surfaceTint: Colors.transparent,
       onSurface: isDark ? Tk.textDark : Tk.textLight,
@@ -61,10 +61,9 @@ class AppTheme {
       visualDensity: VisualDensity.standard,
       materialTapTargetSize: MaterialTapTargetSize.padded,
     );
-    final radius = BorderRadius.circular(Tk.r16);
+    final radius = BorderRadius.circular(Tk.r20);
 
     return base.copyWith(
-      // Transparent: every route paints the glass backdrop (AppBackdrop) itself.
       scaffoldBackgroundColor: Colors.transparent,
       extensions: [sem],
       textTheme: base.textTheme
@@ -82,26 +81,26 @@ class AppTheme {
         titleTextStyle: TextStyle(fontFamily: font, fontSize: 20, fontWeight: FontWeight.w600, color: scheme.onSurface),
       ),
       cardTheme: CardThemeData(
-        color: scheme.surface, elevation: 0, margin: EdgeInsets.zero,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Tk.r28), side: BorderSide(color: isDark ? const Color(0x33FFFFFF) : const Color(0x99FFFFFF), width: 1.2)),
+        color: sem.glassFill, elevation: 0, margin: EdgeInsets.zero,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Tk.r28), side: BorderSide(color: sem.softBorder)),
       ),
       inputDecorationTheme: InputDecorationTheme(
-        filled: true, fillColor: isDark ? const Color(0x14FFFFFF) : const Color(0xB3FFFFFF),
+        filled: true, fillColor: sem.glassFill,
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
         hintStyle: TextStyle(fontFamily: font, color: sem.mutedText),
         labelStyle: TextStyle(fontFamily: font, color: sem.mutedText),
         floatingLabelStyle: TextStyle(fontFamily: font, color: sem.accentText, fontWeight: FontWeight.w600),
         errorStyle: TextStyle(fontFamily: font, color: scheme.error, fontSize: 12.5),
-        border: OutlineInputBorder(borderRadius: radius, borderSide: BorderSide(color: sem.softBorder)),
-        enabledBorder: OutlineInputBorder(borderRadius: radius, borderSide: BorderSide(color: sem.softBorder)),
+        border: OutlineInputBorder(borderRadius: radius, borderSide: BorderSide(color: sem.glassRim.withValues(alpha: 0.5))),
+        enabledBorder: OutlineInputBorder(borderRadius: radius, borderSide: BorderSide(color: sem.glassRim.withValues(alpha: 0.5))),
         focusedBorder: OutlineInputBorder(borderRadius: radius, borderSide: BorderSide(color: scheme.primary, width: 1.6)),
         errorBorder: OutlineInputBorder(borderRadius: radius, borderSide: BorderSide(color: scheme.error)),
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          backgroundColor: Tk.accent, foregroundColor: Colors.white,
+          backgroundColor: Tk.accent, foregroundColor: Tk.onAccent,
           disabledBackgroundColor: sem.raised, disabledForegroundColor: sem.mutedText,
-          minimumSize: const Size(64, 56),
+          minimumSize: const Size(64, 56), elevation: 0,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Tk.r28)),
           textStyle: TextStyle(fontFamily: font, fontWeight: FontWeight.w800, fontSize: 16),
         ),
@@ -110,47 +109,47 @@ class AppTheme {
         style: OutlinedButton.styleFrom(
           minimumSize: const Size(64, 56), shape: RoundedRectangleBorder(borderRadius: radius),
           foregroundColor: scheme.onSurface,
-          side: BorderSide(color: isDark ? Tk.mutedDark : Tk.mutedLight, width: 1.2),
+          side: BorderSide(color: sem.glassRim, width: 1.2),
           textStyle: TextStyle(fontFamily: font, fontWeight: FontWeight.w600, fontSize: 15),
         ),
       ),
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: Colors.transparent, surfaceTintColor: Colors.transparent,
-        indicatorColor: isDark ? const Color(0x26FFFFFF) : const Color(0x99FFFFFF), height: 72,
+        indicatorColor: Tk.accent, height: 72,
         labelTextStyle: WidgetStateProperty.resolveWith((st) => TextStyle(
           fontFamily: font, fontSize: 11.5,
           fontWeight: st.contains(WidgetState.selected) ? FontWeight.w700 : FontWeight.w500,
           color: st.contains(WidgetState.selected) ? scheme.onSurface : sem.mutedText,
         )),
         iconTheme: WidgetStateProperty.resolveWith((st) =>
-            IconThemeData(color: st.contains(WidgetState.selected) ? scheme.onSurface : sem.mutedText)),
+            IconThemeData(color: st.contains(WidgetState.selected) ? Tk.onAccent : sem.mutedText)),
       ),
       dialogTheme: DialogThemeData(
-        backgroundColor: scheme.surface,
+        backgroundColor: isDark ? const Color(0xF21A2330) : const Color(0xF2F4F8FC),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Tk.r28)),
       ),
       bottomSheetTheme: BottomSheetThemeData(
-        backgroundColor: scheme.surface, showDragHandle: true,
+        backgroundColor: isDark ? const Color(0xF2141C27) : const Color(0xF2F2F6FA), showDragHandle: true,
         shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(Tk.r28))),
       ),
       switchTheme: SwitchThemeData(
-        thumbColor: WidgetStateProperty.resolveWith((st) => st.contains(WidgetState.selected) ? Colors.white : sem.mutedText),
+        thumbColor: WidgetStateProperty.resolveWith((st) => st.contains(WidgetState.selected) ? Tk.onAccent : sem.mutedText),
         trackColor: WidgetStateProperty.resolveWith((st) => st.contains(WidgetState.selected) ? Tk.accent : sem.raised),
         trackOutlineColor: WidgetStateProperty.resolveWith(
             (st) => st.contains(WidgetState.selected) ? Colors.transparent : sem.mutedText),
       ),
       floatingActionButtonTheme: const FloatingActionButtonThemeData(
-        backgroundColor: Tk.accent, foregroundColor: Colors.white, elevation: 0, highlightElevation: 0,
+        backgroundColor: Tk.accent, foregroundColor: Tk.onAccent, elevation: 0, highlightElevation: 0,
       ),
       progressIndicatorTheme: const ProgressIndicatorThemeData(color: Tk.accent),
       chipTheme: base.chipTheme.copyWith(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Tk.r12)),
         side: BorderSide(color: sem.softBorder),
-        backgroundColor: isDark ? const Color(0x14FFFFFF) : const Color(0xB3FFFFFF),
+        backgroundColor: sem.glassFill,
         selectedColor: Tk.accent,
         labelStyle: TextStyle(fontFamily: font, color: scheme.onSurface),
-        secondaryLabelStyle: TextStyle(fontFamily: font, color: Colors.white),
-        checkmarkColor: Colors.white,
+        secondaryLabelStyle: TextStyle(fontFamily: font, color: Tk.onAccent),
+        checkmarkColor: Tk.onAccent,
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
@@ -166,12 +165,12 @@ class AppTheme {
       ),
       checkboxTheme: CheckboxThemeData(
         fillColor: WidgetStateProperty.resolveWith((st) => st.contains(WidgetState.selected) ? Tk.accent : Colors.transparent),
-        checkColor: WidgetStateProperty.all(Colors.white),
+        checkColor: WidgetStateProperty.all(Tk.onAccent),
         side: BorderSide(color: sem.mutedText, width: 1.6),
       ),
       listTileTheme: ListTileThemeData(iconColor: sem.mutedText, textColor: scheme.onSurface),
       iconTheme: IconThemeData(color: scheme.onSurface),
-      popupMenuTheme: PopupMenuThemeData(color: scheme.surface, surfaceTintColor: Colors.transparent),
+      popupMenuTheme: PopupMenuThemeData(color: isDark ? const Color(0xF21A2330) : const Color(0xF2F4F8FC), surfaceTintColor: Colors.transparent),
       dividerTheme: DividerThemeData(color: sem.softBorder, space: 1),
     );
   }

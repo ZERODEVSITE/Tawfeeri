@@ -76,9 +76,9 @@ class SettingsScreen extends ConsumerWidget {
             ),
             child: Column(
               children: [
-                Icon(icon, size: 26, color: sel ? Colors.white : context.sem.mutedText),
+                Icon(icon, size: 26, color: sel ? Tk.onAccent : context.sem.mutedText),
                 const SizedBox(height: 8),
-                Text(label, style: context.tt.labelMedium?.copyWith(fontWeight: FontWeight.w800, color: sel ? Colors.white : null)),
+                Text(label, style: context.tt.labelMedium?.copyWith(fontWeight: FontWeight.w800, color: sel ? Tk.onAccent : null)),
               ],
             ),
           ),
@@ -101,8 +101,9 @@ class SettingsScreen extends ConsumerWidget {
         children: [
           // ── Profile ──
           Reveal(
-            child: GlassCard(
-              glow: true,
+            child: LiquidCard(
+              seed: 0.4,
+              padding: const EdgeInsets.all(20),
               child: Row(
                 children: [
                   ProfileAvatar(
@@ -361,7 +362,7 @@ class HouseholdScreen extends ConsumerWidget {
                     alignment: Alignment.center,
                     decoration: const BoxDecoration(shape: BoxShape.circle, color: Tk.accent),
                     child: Text(m.name.isNotEmpty ? m.name.characters.first.toUpperCase() : '?',
-                        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 18)),
+                        style: const TextStyle(color: Tk.onAccent, fontWeight: FontWeight.w800, fontSize: 18)),
                   ),
                   title: m.name,
                   subtitle: '${switch (m.ageGroup) {

@@ -279,8 +279,8 @@ class _ReferenceScreenState extends State<ReferenceScreen> {
             padding: const EdgeInsets.symmetric(vertical: 10),
             decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(18)),
             child: Column(children: [
-              Text('${m['temp_c']}°C', style: context.tt.titleMedium?.copyWith(color: Colors.white, fontWeight: FontWeight.w900)),
-              Text('${m['temp_f']}°F', style: context.tt.labelSmall?.copyWith(color: Colors.white)),
+              Text('${m['temp_c']}°C', style: context.tt.titleMedium?.copyWith(color: Tk.onAccent, fontWeight: FontWeight.w900)),
+              Text('${m['temp_f']}°F', style: context.tt.labelSmall?.copyWith(color: Tk.onAccent)),
             ]),
           ),
           const SizedBox(width: 14),
@@ -402,17 +402,20 @@ class _ReferenceScreenState extends State<ReferenceScreen> {
 /// Solid brand banner that opens each kitchen guide.
 Widget _hero(BuildContext context, IconData icon, String title, String sub) => Container(
       padding: const EdgeInsets.all(Tk.s16),
-      decoration: tealGlassDecoration(Tk.r28),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(Tk.r28),
+        color: Tk.accent,
+      ),
       child: Row(children: [
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(title, style: context.tt.headlineSmall?.copyWith(color: Colors.white, fontWeight: FontWeight.w900, height: 1.3)),
+            Text(title, style: context.tt.headlineSmall?.copyWith(color: Tk.onAccent, fontWeight: FontWeight.w900, height: 1.3)),
             const SizedBox(height: 6),
-            Text(sub, style: context.tt.bodySmall?.copyWith(color: Colors.white, height: 1.5)),
+            Text(sub, style: context.tt.bodySmall?.copyWith(color: Tk.onAccent, height: 1.5)),
           ]),
         ),
         const SizedBox(width: 12),
-        Icon(icon, size: 56, color: Colors.white),
+        Icon(icon, size: 56, color: Tk.onAccent),
       ]),
     );
 
