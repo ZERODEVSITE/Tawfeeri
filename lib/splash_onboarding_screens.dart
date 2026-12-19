@@ -28,10 +28,10 @@ class SplashScreen extends ConsumerStatefulWidget {
 /// Intro: eight food-and-money icons spiral in from the edges of the screen,
 /// faster and faster, and collapse into one point. A petrol burst fires and
 /// the logo (the bowl, then its two leaves) grows out of that point.
-/// Exit: the logo splits down the middle and a petrol beam opens the screen.
+/// Exit: everything fades out and the app fades in.
 class _SplashScreenState extends ConsumerState<SplashScreen> with TickerProviderStateMixin {
-  late final AnimationController _ctrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 3600));
-  late final AnimationController _exit = AnimationController(vsync: this, duration: const Duration(milliseconds: 750));
+  late final AnimationController _ctrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 5400));
+  late final AnimationController _exit = AnimationController(vsync: this, duration: const Duration(milliseconds: 380));
   ui.Image? _img;
   bool _navigated = false;
 
@@ -78,7 +78,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with TickerProvider
       // Without the image the screen still shows the title, then moves on.
     }
     if (!mounted) return;
-    _ctrl.forward().whenComplete(() => Future.delayed(const Duration(milliseconds: 350), _navigate));
+    _ctrl.forward().whenComplete(() => Future.delayed(const Duration(milliseconds: 450), _navigate));
   }
 
   Future<void> _navigate() async {
@@ -104,15 +104,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with TickerProvider
     final l10n = AppL10n.of(context);
     return Scaffold(
       backgroundColor: Tk.bgDark,
-      body: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: () {
-          if (_navigated) return;
-          _ctrl.stop();
-          _ctrl.value = 1;
-          _navigate();
-        },
-        child: LayoutBuilder(
+      body: LayoutBuilder(
           builder: (context, c) {
             final w = c.maxWidth, h = c.maxHeight;
             final logoW = math.min(w * 0.7, 290.0);
@@ -122,11 +114,11 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with TickerProvider
               child: AnimatedBuilder(
                 animation: Listenable.merge([_ctrl, _exit]),
                 builder: (context, _) {
-                  final ex = Curves.easeInCubic.transform(_exit.value);
-                  final titleP = _t(0.64, 0.84, Curves.easeOutCubic);
-                  final tagP = _t(0.72, 0.9);
-                  final footP = _t(0.82, 1.0);
-                  final out = (1 - ex * 2.2).clamp(0.0, 1.0);
+                  final ex = Curves.easeIn.transform(_exit.value);
+                  final titleP = _t(0.72, 0.88, Curves.easeOutCubic);
+                  final tagP = _t(0.78, 0.93);
+                  final footP = _t(0.86, 1.0);
+                  final out = (1 - ex).clamp(0.0, 1.0);
                   return Stack(
                     fit: StackFit.expand,
                     children: [
@@ -195,7 +187,6 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with TickerProvider
             );
           },
         ),
-      ),
     );
   }
 }
@@ -208,7 +199,7 @@ class _SplashPainter extends CustomPainter {
   final double t, ex;
 
   /// Moment the icons collapse into one point (t-units).
-  static const double _lock = 0.5;
+  static const double _lock = 0.62;
 
   /// Where the leaves end and the bowl begins in splash_mark.png (309 px high).
   static const double _split = 88 / 309;
@@ -234,11 +225,11 @@ class _SplashPainter extends CustomPainter {
       final grow = Curves.easeIn.transform((t / _lock).clamp(0.0, 1.0));
       canvas.drawCircle(centre, (7 + 16 * grow) * pulse, petrol);
       for (var i = 0; i < glyphs.length; i++) {
-        final p = ((t - 0.02 - i * 0.014) / 0.44).clamp(0.0, 1.0);
+        final p = ((t - 0.02 - i * 0.02) / 0.56).clamp(0.0, 1.0);
         if (p <= 0) continue;
         // Fading trail along the spiral.
         for (var k = 7; k >= 1; k--) {
-          final pk = p - k * 0.016;
+          final pk = p - k * 0.012;
           if (pk <= 0) continue;
           canvas.drawCircle(_orbit(i, pk, size), 4.4 - k * 0.45, Paint()..color = Tk.accent.withValues(alpha: 0.55 * (1 - k / 8)));
         }
@@ -270,13 +261,13 @@ class _SplashPainter extends CustomPainter {
     }
 
     // 2. Burst at the moment of collapse.
-    final b = ((t - _lock) / 0.2).clamp(0.0, 1.0);
+    final b = ((t - _lock) / 0.14).clamp(0.0, 1.0);
     if (b > 0 && b < 1) {
       final e = Curves.easeOutCubic.transform(b);
       canvas.drawCircle(centre, rect.width * 0.55 * e, Paint()..color = Tk.accent.withValues(alpha: 0.9 * (1 - e)));
     }
     for (var n = 0; n < 2; n++) {
-      final k = ((t - (_lock + n * 0.05)) / 0.28).clamp(0.0, 1.0);
+      final k = ((t - (_lock + n * 0.04)) / 0.2).clamp(0.0, 1.0);
       if (k <= 0 || k >= 1) continue;
       final e = Curves.easeOutCubic.transform(k);
       canvas.drawCircle(
@@ -293,66 +284,45 @@ class _SplashPainter extends CustomPainter {
     final image = img;
     if (image != null && t >= _lock - 0.02) {
       final iw = image.width.toDouble(), ih = image.height.toDouble();
-      final qb = ((t - (_lock - 0.02)) / 0.2).clamp(0.0, 1.0);
-      final ql = ((t - (_lock + 0.07)) / 0.2).clamp(0.0, 1.0);
+      final qb = ((t - (_lock - 0.02)) / 0.14).clamp(0.0, 1.0);
+      final ql = ((t - (_lock + 0.05)) / 0.14).clamp(0.0, 1.0);
       final bowlScale = 0.25 + 0.75 * Curves.easeOutBack.transform(qb);
       final leafScale = Curves.easeOutBack.transform(ql);
-      final alpha = (1 - ex * 1.3).clamp(0.0, 1.0);
-      final shift = ex * size.width * 0.62;
+      final alpha = (1 - ex).clamp(0.0, 1.0);
       final bowlDst = Rect.fromLTRB(rect.left, rect.top + rect.height * _split, rect.right, rect.bottom);
       final leafDst = Rect.fromLTRB(rect.left, rect.top, rect.right, rect.top + rect.height * _split);
       final leafPivot = Offset(centre.dx, rect.top + rect.height * 0.2);
 
-      void parts(double dx) {
+      // Bowl.
+      canvas.save();
+      canvas.translate(centre.dx, centre.dy);
+      canvas.scale(bowlScale);
+      canvas.translate(-centre.dx, -centre.dy);
+      canvas.drawImageRect(
+        image,
+        Rect.fromLTRB(0, ih * _split, iw, ih),
+        bowlDst,
+        Paint()
+          ..filterQuality = FilterQuality.medium
+          ..color = Colors.white.withValues(alpha: (qb * 2).clamp(0.0, 1.0) * alpha),
+      );
+      canvas.restore();
+      // Leaves rise out of the bowl.
+      if (ql > 0) {
         canvas.save();
-        canvas.translate(dx, 0);
-        // Bowl.
-        canvas.save();
-        canvas.translate(centre.dx, centre.dy);
-        canvas.scale(bowlScale);
-        canvas.translate(-centre.dx, -centre.dy);
+        canvas.translate(leafPivot.dx, leafPivot.dy + (1 - ql) * rect.height * 0.3);
+        canvas.scale(leafScale);
+        canvas.translate(-leafPivot.dx, -leafPivot.dy);
         canvas.drawImageRect(
           image,
-          Rect.fromLTRB(0, ih * _split, iw, ih),
-          bowlDst,
+          Rect.fromLTRB(0, 0, iw, ih * _split),
+          leafDst,
           Paint()
             ..filterQuality = FilterQuality.medium
-            ..color = Colors.white.withValues(alpha: (qb * 2).clamp(0.0, 1.0) * alpha),
+            ..color = Colors.white.withValues(alpha: (ql * 3).clamp(0.0, 1.0) * alpha),
         );
         canvas.restore();
-        // Leaves rise out of the bowl.
-        if (ql > 0) {
-          canvas.save();
-          canvas.translate(leafPivot.dx, leafPivot.dy + (1 - ql) * rect.height * 0.3);
-          canvas.scale(leafScale);
-          canvas.translate(-leafPivot.dx, -leafPivot.dy);
-          canvas.drawImageRect(
-            image,
-            Rect.fromLTRB(0, 0, iw, ih * _split),
-            leafDst,
-            Paint()
-              ..filterQuality = FilterQuality.medium
-              ..color = Colors.white.withValues(alpha: (ql * 3).clamp(0.0, 1.0) * alpha),
-          );
-          canvas.restore();
-        }
-        canvas.restore();
       }
-
-      canvas.save();
-      canvas.clipRect(Rect.fromLTRB(0, 0, centre.dx + 0.5, size.height));
-      parts(-shift);
-      canvas.restore();
-      canvas.save();
-      canvas.clipRect(Rect.fromLTRB(centre.dx - 0.5, 0, size.width, size.height));
-      parts(shift);
-      canvas.restore();
-    }
-
-    // 4. Exit: a petrol beam opens from the seam until it fills the screen.
-    if (ex > 0) {
-      final bw = 4 + (size.width * 1.05) * ex * ex;
-      canvas.drawRect(Rect.fromCenter(center: Offset(size.width / 2, size.height / 2), width: bw, height: size.height), petrol);
     }
   }
 
