@@ -25,17 +25,41 @@ class SplashScreen extends ConsumerStatefulWidget {
   ConsumerState<SplashScreen> createState() => _SplashScreenState();
 }
 
-/// Intro: the logo arrives as dozens of petrol shards that fly in, spin and
-/// lock together with a shock-ring. Exit: the logo splits down the middle and
-/// a petrol beam opens across the screen.
+/// Intro: eight food-and-money icons spiral in from the edges of the screen,
+/// faster and faster, and collapse into one point. A petrol burst fires and
+/// the logo (the bowl, then its two leaves) grows out of that point.
+/// Exit: the logo splits down the middle and a petrol beam opens the screen.
 class _SplashScreenState extends ConsumerState<SplashScreen> with TickerProviderStateMixin {
-  late final AnimationController _ctrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 3400));
+  late final AnimationController _ctrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 3600));
   late final AnimationController _exit = AnimationController(vsync: this, duration: const Duration(milliseconds: 750));
   ui.Image? _img;
-  List<bool> _solid = const [];
   bool _navigated = false;
 
-  static const int _cols = 14, _rows = 9;
+  static const List<IconData> _icons = [
+    Icons.restaurant_rounded,
+    Icons.shopping_basket_rounded,
+    Icons.savings_rounded,
+    Icons.eco_rounded,
+    Icons.soup_kitchen_rounded,
+    Icons.egg_alt_rounded,
+    Icons.receipt_long_rounded,
+    Icons.local_grocery_store_rounded,
+  ];
+  late final List<TextPainter> _glyphs = [
+    for (var i = 0; i < _icons.length; i++)
+      TextPainter(
+        textDirection: TextDirection.ltr,
+        text: TextSpan(
+          text: String.fromCharCode(_icons[i].codePoint),
+          style: TextStyle(
+            fontFamily: _icons[i].fontFamily,
+            package: _icons[i].fontPackage,
+            fontSize: 30,
+            color: i.isEven ? Colors.white : Tk.accentOnDark,
+          ),
+        ),
+      )..layout(),
+  ];
 
   @override
   void initState() {
@@ -48,28 +72,8 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with TickerProvider
       final data = await rootBundle.load('assets/splash_mark.png');
       final codec = await ui.instantiateImageCodec(data.buffer.asUint8List());
       final img = (await codec.getNextFrame()).image;
-      final bytes = (await img.toByteData(format: ui.ImageByteFormat.rawRgba))!;
-      final tw = img.width / _cols, th = img.height / _rows;
-      final solid = <bool>[];
-      for (var r = 0; r < _rows; r++) {
-        for (var c = 0; c < _cols; c++) {
-          var any = false;
-          for (var y = (r * th).floor(); y < ((r + 1) * th).floor() && !any; y += 2) {
-            for (var x = (c * tw).floor(); x < ((c + 1) * tw).floor(); x += 2) {
-              if (bytes.getUint8((y * img.width + x) * 4 + 3) > 16) {
-                any = true;
-                break;
-              }
-            }
-          }
-          solid.add(any);
-        }
-      }
       if (!mounted) return;
-      setState(() {
-        _img = img;
-        _solid = solid;
-      });
+      setState(() => _img = img);
     } catch (_) {
       // Without the image the screen still shows the title, then moves on.
     }
@@ -111,7 +115,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with TickerProvider
         child: LayoutBuilder(
           builder: (context, c) {
             final w = c.maxWidth, h = c.maxHeight;
-            final logoW = math.min(w * 0.74, 300.0);
+            final logoW = math.min(w * 0.7, 290.0);
             final logoH = logoW * 309 / 512;
             final logoRect = Rect.fromLTWH((w - logoW) / 2, h * 0.5 - logoH * 0.5 - 30, logoW, logoH);
             return AppBackdropAlways(
@@ -119,15 +123,15 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with TickerProvider
                 animation: Listenable.merge([_ctrl, _exit]),
                 builder: (context, _) {
                   final ex = Curves.easeInCubic.transform(_exit.value);
-                  final titleP = _t(0.66, 0.86, Curves.easeOutCubic);
-                  final tagP = _t(0.74, 0.92);
-                  final footP = _t(0.84, 1.0);
+                  final titleP = _t(0.64, 0.84, Curves.easeOutCubic);
+                  final tagP = _t(0.72, 0.9);
+                  final footP = _t(0.82, 1.0);
                   final out = (1 - ex * 2.2).clamp(0.0, 1.0);
                   return Stack(
                     fit: StackFit.expand,
                     children: [
                       CustomPaint(
-                        painter: _SplashPainter(img: _img, solid: _solid, rect: logoRect, t: _ctrl.value, ex: ex, cols: _cols, rows: _rows),
+                        painter: _SplashPainter(img: _img, glyphs: _glyphs, rect: logoRect, t: _ctrl.value, ex: ex),
                       ),
                       Positioned(
                         left: 0,
@@ -196,99 +200,159 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with TickerProvider
   }
 }
 
-double _hash(int i, [double salt = 0]) => (math.sin(i * 12.9898 + salt * 78.233 + 4.1) * 43758.5453).abs() % 1.0;
-
 class _SplashPainter extends CustomPainter {
-  _SplashPainter({required this.img, required this.solid, required this.rect, required this.t, required this.ex, required this.cols, required this.rows});
+  _SplashPainter({required this.img, required this.glyphs, required this.rect, required this.t, required this.ex});
   final ui.Image? img;
-  final List<bool> solid;
+  final List<TextPainter> glyphs;
   final Rect rect;
   final double t, ex;
-  final int cols, rows;
 
-  /// Intro length in t-units: the last shard lands here.
-  static const double _lock = 0.68;
+  /// Moment the icons collapse into one point (t-units).
+  static const double _lock = 0.5;
+
+  /// Where the leaves end and the bowl begins in splash_mark.png (309 px high).
+  static const double _split = 88 / 309;
+
+  /// Position of icon [i] at orbit progress [p]: a spiral that tightens and speeds up.
+  Offset _orbit(int i, double p, Size size) {
+    final r0 = size.shortestSide * 0.5 + 40 + (i % 3) * 18;
+    final a0 = i * math.pi * 2 / glyphs.length;
+    final r = r0 * (1 - Curves.easeInOutCubic.transform(p));
+    final a = a0 + math.pi * 2 * 2.1 * Curves.easeInQuad.transform(p) + math.pi * 0.6 * p;
+    return rect.center + Offset(math.cos(a), math.sin(a)) * r;
+  }
 
   @override
   void paint(Canvas canvas, Size size) {
-    final image = img;
-    if (image == null || solid.length != cols * rows) return;
-    final iw = image.width.toDouble(), ih = image.height.toDouble();
-    final full = Rect.fromLTWH(0, 0, iw, ih);
     final centre = rect.center;
+    final petrol = Paint()..color = Tk.accent;
 
+    // 1. Icons spiralling in.
     if (t < _lock) {
-      final tw = rect.width / cols, th = rect.height / rows;
-      final sw = iw / cols, sh = ih / rows;
-      for (var r = 0; r < rows; r++) {
-        for (var c = 0; c < cols; c++) {
-          final i = r * cols + c;
-          if (!solid[i]) continue;
-          final delay = 0.02 + _hash(i, 1) * 0.30;
-          final p = ((t - delay) / 0.36).clamp(0.0, 1.0);
-          if (p <= 0) continue;
-          final e = Curves.easeOutQuart.transform(p);
-          final ang = _hash(i, 2) * math.pi * 2;
-          final dist = size.longestSide * (0.55 + _hash(i, 3) * 0.7);
-          final start = centre + Offset(math.cos(ang), math.sin(ang)) * dist;
-          final dst = rect.topLeft + Offset((c + 0.5) * tw, (r + 0.5) * th);
-          final pos = Offset.lerp(start, dst, e)!;
-          final rot = (1 - e) * (_hash(i, 4) - 0.5) * 7;
-          final scale = 1.9 - 0.9 * e;
-          final paint = Paint()
-            ..filterQuality = FilterQuality.medium
-            ..colorFilter = e < 1 ? ColorFilter.mode(Tk.accent.withValues(alpha: 1 - e), BlendMode.srcATop) : null
-            ..color = Colors.white.withValues(alpha: math.min(1.0, p * 3));
-          canvas.save();
-          canvas.translate(pos.dx, pos.dy);
-          canvas.rotate(rot);
-          canvas.scale(scale);
-          canvas.drawImageRect(image, Rect.fromLTWH(c * sw, r * sh, sw, sh), Rect.fromCenter(center: Offset.zero, width: tw + 0.8, height: th + 0.8), paint);
-          canvas.restore();
+      // The point they are heading for.
+      final pulse = 1 + 0.25 * math.sin(t * math.pi * 14);
+      final grow = Curves.easeIn.transform((t / _lock).clamp(0.0, 1.0));
+      canvas.drawCircle(centre, (7 + 16 * grow) * pulse, petrol);
+      for (var i = 0; i < glyphs.length; i++) {
+        final p = ((t - 0.02 - i * 0.014) / 0.44).clamp(0.0, 1.0);
+        if (p <= 0) continue;
+        // Fading trail along the spiral.
+        for (var k = 7; k >= 1; k--) {
+          final pk = p - k * 0.016;
+          if (pk <= 0) continue;
+          canvas.drawCircle(_orbit(i, pk, size), 4.4 - k * 0.45, Paint()..color = Tk.accent.withValues(alpha: 0.55 * (1 - k / 8)));
         }
-      }
-    } else {
-      // Locked: a quick punch, then the logo splits down the middle on exit.
-      final k = ((t - _lock) / 0.1).clamp(0.0, 1.0);
-      final punch = 1 + 0.07 * (1 - Curves.easeOut.transform(k));
-      final shift = ex * size.width * 0.62;
-      final alpha = (1 - ex * 1.3).clamp(0.0, 1.0);
-      final paint = Paint()
-        ..filterQuality = FilterQuality.medium
-        ..color = Colors.white.withValues(alpha: alpha);
-      void half(Rect clip, double dx) {
+        final pos = _orbit(i, p, size);
+        final alpha = (p * 8).clamp(0.0, 1.0) * (1 - ((p - 0.86) / 0.14).clamp(0.0, 1.0));
+        final scale = 1.15 - 0.55 * p;
         canvas.save();
-        canvas.clipRect(clip);
-        canvas.translate(centre.dx + dx, centre.dy);
-        canvas.scale(punch);
-        canvas.translate(-centre.dx, -centre.dy);
-        canvas.drawImageRect(image, full, rect, paint);
+        canvas.translate(pos.dx, pos.dy);
+        canvas.scale(scale);
+        canvas.drawCircle(Offset.zero, 29, Paint()..color = Tk.raisedDark.withValues(alpha: alpha));
+        canvas.drawCircle(
+          Offset.zero,
+          29,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 2.4
+            ..color = Tk.accent.withValues(alpha: alpha),
+        );
+        final g = glyphs[i];
+        if (alpha < 1) {
+          canvas.saveLayer(Rect.fromCircle(center: Offset.zero, radius: 32), Paint()..color = Colors.white.withValues(alpha: alpha));
+          g.paint(canvas, Offset(-g.width / 2, -g.height / 2));
+          canvas.restore();
+        } else {
+          g.paint(canvas, Offset(-g.width / 2, -g.height / 2));
+        }
         canvas.restore();
       }
-
-      half(Rect.fromLTRB(0, 0, centre.dx + 0.5, size.height), -shift);
-      half(Rect.fromLTRB(centre.dx - 0.5, 0, size.width, size.height), shift);
     }
 
-    // Shock-rings at the moment the shards lock together.
+    // 2. Burst at the moment of collapse.
+    final b = ((t - _lock) / 0.2).clamp(0.0, 1.0);
+    if (b > 0 && b < 1) {
+      final e = Curves.easeOutCubic.transform(b);
+      canvas.drawCircle(centre, rect.width * 0.55 * e, Paint()..color = Tk.accent.withValues(alpha: 0.9 * (1 - e)));
+    }
     for (var n = 0; n < 2; n++) {
-      final k = ((t - (_lock - 0.02 + n * 0.05)) / 0.28).clamp(0.0, 1.0);
+      final k = ((t - (_lock + n * 0.05)) / 0.28).clamp(0.0, 1.0);
       if (k <= 0 || k >= 1) continue;
       final e = Curves.easeOutCubic.transform(k);
       canvas.drawCircle(
         centre,
-        rect.width * 0.2 + size.longestSide * 0.62 * e,
+        14 + size.longestSide * 0.6 * e,
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = 5 * (1 - e) + 1
-          ..color = (n == 0 ? Tk.accent : Tk.gold).withValues(alpha: 0.9 * (1 - e)),
+          ..color = (n == 0 ? Tk.accent : Colors.white).withValues(alpha: 0.9 * (1 - e)),
       );
     }
 
-    // Exit: a petrol beam opens from the seam until it fills the screen.
+    // 3. The logo grows out of the burst: bowl first, then the two leaves.
+    final image = img;
+    if (image != null && t >= _lock - 0.02) {
+      final iw = image.width.toDouble(), ih = image.height.toDouble();
+      final qb = ((t - (_lock - 0.02)) / 0.2).clamp(0.0, 1.0);
+      final ql = ((t - (_lock + 0.07)) / 0.2).clamp(0.0, 1.0);
+      final bowlScale = 0.25 + 0.75 * Curves.easeOutBack.transform(qb);
+      final leafScale = Curves.easeOutBack.transform(ql);
+      final alpha = (1 - ex * 1.3).clamp(0.0, 1.0);
+      final shift = ex * size.width * 0.62;
+      final bowlDst = Rect.fromLTRB(rect.left, rect.top + rect.height * _split, rect.right, rect.bottom);
+      final leafDst = Rect.fromLTRB(rect.left, rect.top, rect.right, rect.top + rect.height * _split);
+      final leafPivot = Offset(centre.dx, rect.top + rect.height * 0.2);
+
+      void parts(double dx) {
+        canvas.save();
+        canvas.translate(dx, 0);
+        // Bowl.
+        canvas.save();
+        canvas.translate(centre.dx, centre.dy);
+        canvas.scale(bowlScale);
+        canvas.translate(-centre.dx, -centre.dy);
+        canvas.drawImageRect(
+          image,
+          Rect.fromLTRB(0, ih * _split, iw, ih),
+          bowlDst,
+          Paint()
+            ..filterQuality = FilterQuality.medium
+            ..color = Colors.white.withValues(alpha: (qb * 2).clamp(0.0, 1.0) * alpha),
+        );
+        canvas.restore();
+        // Leaves rise out of the bowl.
+        if (ql > 0) {
+          canvas.save();
+          canvas.translate(leafPivot.dx, leafPivot.dy + (1 - ql) * rect.height * 0.3);
+          canvas.scale(leafScale);
+          canvas.translate(-leafPivot.dx, -leafPivot.dy);
+          canvas.drawImageRect(
+            image,
+            Rect.fromLTRB(0, 0, iw, ih * _split),
+            leafDst,
+            Paint()
+              ..filterQuality = FilterQuality.medium
+              ..color = Colors.white.withValues(alpha: (ql * 3).clamp(0.0, 1.0) * alpha),
+          );
+          canvas.restore();
+        }
+        canvas.restore();
+      }
+
+      canvas.save();
+      canvas.clipRect(Rect.fromLTRB(0, 0, centre.dx + 0.5, size.height));
+      parts(-shift);
+      canvas.restore();
+      canvas.save();
+      canvas.clipRect(Rect.fromLTRB(centre.dx - 0.5, 0, size.width, size.height));
+      parts(shift);
+      canvas.restore();
+    }
+
+    // 4. Exit: a petrol beam opens from the seam until it fills the screen.
     if (ex > 0) {
       final bw = 4 + (size.width * 1.05) * ex * ex;
-      canvas.drawRect(Rect.fromCenter(center: Offset(size.width / 2, size.height / 2), width: bw, height: size.height), Paint()..color = Tk.accent);
+      canvas.drawRect(Rect.fromCenter(center: Offset(size.width / 2, size.height / 2), width: bw, height: size.height), petrol);
     }
   }
 
