@@ -18,9 +18,10 @@ import 'package:tawfeeri/tr.dart';
 ///  1. Header: profile, date, brand mark and notifications.
 ///  2. The money picture: the budget card with its progress bar.
 ///  3. Four one-tap actions.
-///  4. AI meal generator with three suggested recipes.
-///  5. Stock and shopping: shortages and kitchen stock health.
-///  6. Today's meals, stock alerts, 7-day spending and shortcuts.
+///  4. AI meal generator (one action, nothing pre-generated).
+///  5. Today's meals.
+///  6. Stock: shortages, kitchen health and the items that need attention.
+///  7. Recipe library, 7-day spending and shortcuts.
 class HomeDashboardScreen extends ConsumerWidget {
   const HomeDashboardScreen({super.key});
 
@@ -53,7 +54,7 @@ class HomeDashboardScreen extends ConsumerWidget {
           onRefresh: () async => refreshAllData(ref),
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.fromLTRB(Tk.s12, Tk.s8, Tk.s12, Tk.s32),
+            padding: const EdgeInsets.fromLTRB(Tk.s16, Tk.s8, Tk.s16, Tk.s32),
             children: _stagger([
               // 1. Header
               _Header(
@@ -66,7 +67,7 @@ class HomeDashboardScreen extends ConsumerWidget {
                 onBell: () => context.push('/notifications'),
                 bellTip: l10n.notificationsTitle,
               ),
-              const SizedBox(height: Tk.s12),
+              const SizedBox(height: _gap),
 
               // 2. Money
               budgetAsync.when(
@@ -84,68 +85,65 @@ class HomeDashboardScreen extends ConsumerWidget {
                   final barColor = sum.isExceeded ? context.sem.danger : (sum.isNearLimit ? context.sem.warning : null);
                   return HeroCard(
                     onTap: () => context.push('/budget'),
-                    padding: const EdgeInsets.fromLTRB(22, 26, 22, 24),
+                    padding: const EdgeInsets.all(20),
                     child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(ds.foodBudgetTitle,
-                            textAlign: TextAlign.center, style: context.tt.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
-                        const SizedBox(height: 4),
-                        Text(l10n.remainingBudget,
-                            textAlign: TextAlign.center, style: context.tt.bodyMedium?.copyWith(color: context.sem.mutedText)),
-                        const SizedBox(height: Tk.s16),
-                        if (active != null) ...[
-                          FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Text(
-                              formatMoney(sum.remaining, context),
-                              style: context.tt.displaySmall?.copyWith(
-                                fontSize: 54,
-                                fontWeight: FontWeight.w900,
-                                color: sum.isExceeded ? context.sem.danger : context.cs.onSurface,
-                                height: 1.05,
-                              ),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(ds.foodBudgetTitle, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.tt.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
                             ),
-                          ),
-                          const SizedBox(height: 6),
-                          Text(
-                            '${ds.remainingOf} ${formatMoney(active.amount, context)}  •  ${ds.leftPct} ${_nd(context, leftPct)}%',
-                            textAlign: TextAlign.center,
-                            style: context.tt.bodyMedium?.copyWith(color: context.sem.mutedText),
-                          ),
-                          const SizedBox(height: Tk.s20),
-                          Align(
-                            alignment: AlignmentDirectional.centerStart,
-                            child: Text('${_nd(context, usedPct)}% ${ds.consumed}',
-                                style: context.tt.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
-                          ),
-                          const SizedBox(height: 6),
-                          AppProgress(value: ratio, ticks: true, height: 14, color: barColor),
-                          const SizedBox(height: 6),
-                          Align(
-                            alignment: AlignmentDirectional.centerEnd,
-                            child: Text(
-                              '${ds.remainingWord} ${formatMoney(sum.remaining, context)}  •  ${_nd(context, _daysLeft(active.period))} ${ds.dayWord}',
-                              style: context.tt.bodySmall?.copyWith(color: context.sem.mutedText),
-                            ),
-                          ),
-                          const SizedBox(height: Tk.s16),
-                          Wrap(
-                            alignment: WrapAlignment.center,
-                            spacing: 10,
-                            runSpacing: 8,
-                            children: [
+                            if (active != null)
                               AppChip(
                                 icon: sum.isExceeded || sum.isNearLimit ? LucideIcons.alertTriangle : Icons.check_rounded,
                                 color: statusColor,
-                                label: '${ds.statusLabel}: $statusText',
+                                label: statusText,
                               ),
-                              AppChip(label: '${ds.dailySpend}: ${formatMoney(sum.avgDailySpend, context)}'),
-                            ],
+                          ],
+                        ),
+                        if (active != null) ...[
+                          const SizedBox(height: Tk.s16),
+                          Text(l10n.remainingBudget, style: context.tt.bodySmall?.copyWith(color: context.sem.mutedText)),
+                          const SizedBox(height: 2),
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: AlignmentDirectional.centerStart,
+                            child: Text(
+                              formatMoney(sum.remaining, context),
+                              style: context.tt.displaySmall?.copyWith(
+                                fontSize: 52,
+                                fontWeight: FontWeight.w900,
+                                color: sum.isExceeded ? context.sem.danger : context.cs.onSurface,
+                                height: 1.1,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            '${ds.remainingOf} ${formatMoney(active.amount, context)}  •  ${ds.leftPct} ${_nd(context, leftPct)}%',
+                            style: context.tt.bodySmall?.copyWith(color: context.sem.mutedText),
+                          ),
+                          const SizedBox(height: Tk.s16),
+                          AppProgress(value: ratio, height: 14, color: barColor),
+                          const SizedBox(height: 8),
+                          Text('${_nd(context, usedPct)}% ${ds.consumed}', style: context.tt.labelLarge?.copyWith(fontWeight: FontWeight.w800)),
+                          const SizedBox(height: Tk.s16),
+                          Container(height: 1, color: context.sem.softBorder),
+                          const SizedBox(height: Tk.s12),
+                          IntrinsicHeight(
+                            child: Row(
+                              children: [
+                                Expanded(child: _Stat(label: ds.dailySpend, value: formatMoney(sum.avgDailySpend, context))),
+                                Container(width: 1, color: context.sem.softBorder),
+                                const SizedBox(width: Tk.s16),
+                                Expanded(child: _Stat(label: tr(context, 'المتبقي من الفترة', 'Left in period'), value: '${_nd(context, _daysLeft(active.period))} ${ds.dayWord}')),
+                              ],
+                            ),
                           ),
                         ] else ...[
-                          Text(l10n.noBudgetSet,
-                              textAlign: TextAlign.center, style: context.tt.bodyMedium?.copyWith(color: context.sem.mutedText, height: 1.5)),
+                          const SizedBox(height: Tk.s12),
+                          Text(l10n.noBudgetSet, style: context.tt.bodyMedium?.copyWith(color: context.sem.mutedText, height: 1.5)),
                           const SizedBox(height: Tk.s16),
                           AppPill(label: l10n.setBudgetNow, icon: LucideIcons.wallet, filled: true, onTap: () => context.push('/budget')),
                         ],
@@ -157,200 +155,68 @@ class HomeDashboardScreen extends ConsumerWidget {
               const SizedBox(height: Tk.s12),
 
               // 3. One-tap actions
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 7),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: _QuickAction(
-                        icon: hasBudget ? LucideIcons.plus : LucideIcons.wallet,
-                        label: hasBudget ? tr(context, 'مصروف', 'Expense') : tr(context, 'ميزانية', 'Budget'),
-                        onTap: () => hasBudget ? _showQuickExpenseDialog(context, ref) : context.push('/budget'),
-                      ),
+              Row(
+                children: [
+                  Expanded(
+                    child: _QuickAction(
+                      primary: true,
+                      icon: hasBudget ? LucideIcons.plus : LucideIcons.wallet,
+                      label: hasBudget ? tr(context, 'مصروف', 'Expense') : tr(context, 'ميزانية', 'Budget'),
+                      onTap: () => hasBudget ? _showQuickExpenseDialog(context, ref) : context.push('/budget'),
                     ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: _QuickAction(
-                        icon: LucideIcons.shoppingCart,
-                        label: tr(context, 'التسوق', 'Shopping'),
-                        onTap: () => context.go('/shopping'),
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: _QuickAction(
-                        icon: LucideIcons.scanLine,
-                        label: tr(context, 'فاتورة', 'Receipt'),
-                        onTap: () => context.push('/invoice-scanner'),
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: _QuickAction(
-                        icon: LucideIcons.bookOpen,
-                        label: tr(context, 'وصفات', 'Recipes'),
-                        onTap: () => context.push('/recipes'),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: Tk.s12),
-
-              // 4. AI meals
-              HeroCard(
-                padding: const EdgeInsets.fromLTRB(16, 24, 16, 16),
-                child: Column(
-                  children: [
-                    Text(ds.aiMealsTitle,
-                        textAlign: TextAlign.center, style: context.tt.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
-                    const SizedBox(height: 4),
-                    Text(
-                      invAsync.maybeWhen(
-                        data: (l) => tr(context, 'عندك في المطبخ ${_nd(context, l.length)} صنف جاهز للطبخ', 'You have ${l.length} items ready to cook with'),
-                        orElse: () => ds.chefSub,
-                      ),
-                      textAlign: TextAlign.center,
-                      style: context.tt.bodyMedium?.copyWith(color: context.sem.mutedText),
-                    ),
-                    const SizedBox(height: Tk.s16),
-                    AppPill(label: ds.generateNow, icon: LucideIcons.sparkles, onTap: () => context.push('/smart-cook')),
-                    const SizedBox(height: Tk.s16),
-                    recipesAsync.maybeWhen(
-                      data: (list) {
-                        final top = list.take(3).toList();
-                        if (top.isEmpty) return const SizedBox.shrink();
-                        return IntrinsicHeight(
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              for (var i = 0; i < top.length; i++) ...[
-                                if (i > 0) const SizedBox(width: 8),
-                                Expanded(
-                                  child: _RecipeTile(
-                                    name: lang == 'ar' ? top[i].nameAr : top[i].nameEn,
-                                    cost: '${ds.cost}: ${formatMoney(top[i].estimatedCost, context)}',
-                                    time: '${_nd(context, top[i].totalMinutes)} ${l10n.minutesShort}',
-                                    onTap: top[i].id != null ? () => context.push('/recipes/${top[i].id}') : () => context.push('/recipes'),
-                                  ),
-                                ),
-                              ],
-                            ],
-                          ),
-                        );
-                      },
-                      orElse: () => const SizedBox.shrink(),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: Tk.s12),
-
-              // 5. Stock and shopping
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 7),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 4),
-                      child: Text(ds.stockAndShopping,
-                          textAlign: TextAlign.center, style: context.tt.titleMedium?.copyWith(fontWeight: FontWeight.w800, fontSize: 18)),
-                    ),
-                    const SizedBox(height: Tk.s8),
-                    invAsync.when(
-                      loading: () => const SkeletonBlock(height: 140),
-                      error: (_, __) => const SizedBox.shrink(),
-                      data: (items) {
-                        final alerts = items.where((i) => i.isExpiringSoon() || i.isExpired() || i.isLowStock).toList();
-                        final healthy = items.isEmpty ? 100 : (((items.length - alerts.length) / items.length) * 100).round();
-                        return IntrinsicHeight(
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              Expanded(
-                                child: AppCard(
-                                  radius: 24,
-                                  onTap: () => context.go('/inventory'),
-                                  padding: const EdgeInsets.all(14),
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Row(
-                                        children: [
-                                          Icon(LucideIcons.checkCircle2, size: 20, color: context.sem.accentText),
-                                          const SizedBox(width: 8),
-                                          Expanded(
-                                            child: Text(ds.shortagesTitle,
-                                                maxLines: 1, overflow: TextOverflow.ellipsis, style: context.tt.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
-                                          ),
-                                        ],
-                                      ),
-                                      const SizedBox(height: 8),
-                                      Text(
-                                        alerts.isEmpty ? ds.noShortages : '${_nd(context, alerts.length)} ${ds.itemsWord}',
-                                        style: context.tt.titleMedium?.copyWith(
-                                          fontWeight: FontWeight.w900,
-                                          color: alerts.isEmpty ? context.sem.success : context.sem.accentText,
-                                        ),
-                                      ),
-                                      const SizedBox(height: 4),
-                                      for (final a in alerts.take(3))
-                                        Text('•  ${a.name}',
-                                            maxLines: 1, overflow: TextOverflow.ellipsis, style: context.tt.bodySmall?.copyWith(color: context.sem.mutedText)),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: 10),
-                              Expanded(
-                                child: AppCard(
-                                  radius: 22,
-                                  onTap: () => context.go('/inventory'),
-                                  padding: const EdgeInsets.all(14),
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Row(
-                                        children: [
-                                          Icon(LucideIcons.package, size: 20, color: context.sem.accentText),
-                                          const SizedBox(width: 8),
-                                          Expanded(
-                                            child: Text(ds.kitchenStock,
-                                                maxLines: 1, overflow: TextOverflow.ellipsis, style: context.tt.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
-                                          ),
-                                        ],
-                                      ),
-                                      const SizedBox(height: 8),
-                                      Text('${_nd(context, healthy)}%',
-                                          style: context.tt.titleMedium?.copyWith(fontWeight: FontWeight.w900, color: context.sem.accentText)),
-                                      const SizedBox(height: 8),
-                                      AppProgress(value: healthy / 100, height: 7, color: healthy < 50 ? context.sem.warning : null),
-                                      const SizedBox(height: 8),
-                                      Text('${_nd(context, items.length)} ${ds.kitchenItems}',
-                                          maxLines: 2, overflow: TextOverflow.ellipsis, style: context.tt.bodySmall?.copyWith(color: context.sem.mutedText)),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        );
-                      },
-                    ),
-                  ],
-                ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(child: _QuickAction(icon: LucideIcons.shoppingCart, label: tr(context, 'التسوق', 'Shopping'), onTap: () => context.go('/shopping'))),
+                  const SizedBox(width: 10),
+                  Expanded(child: _QuickAction(icon: LucideIcons.scanLine, label: tr(context, 'فاتورة', 'Receipt'), onTap: () => context.push('/invoice-scanner'))),
+                  const SizedBox(width: 10),
+                  Expanded(child: _QuickAction(icon: LucideIcons.bookOpen, label: tr(context, 'وصفات', 'Recipes'), onTap: () => context.push('/recipes'))),
+                ],
               ),
               const SizedBox(height: _gap),
 
-              // 6. Today
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 7),
+              // 4. AI meal generator: one clear action, nothing pre-generated
+              AppCard(
+                radius: 24,
+                padding: const EdgeInsets.all(18),
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    SectionHeader(title: ds.mealsTitle, actionLabel: l10n.all, onAction: () => context.go('/meals')),
-                    const SizedBox(height: Tk.s8),
+                    Row(
+                      children: [
+                        const IconBadge(icon: LucideIcons.sparkles, size: 48),
+                        const SizedBox(width: 14),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(ds.aiMealsTitle, style: context.tt.titleMedium?.copyWith(fontWeight: FontWeight.w800, height: 1.3)),
+                              const SizedBox(height: 2),
+                              Text(
+                                invAsync.maybeWhen(
+                                  data: (l) => tr(context, 'عندك في المطبخ ${_nd(context, l.length)} صنف جاهز للطبخ', 'You have ${l.length} items ready to cook with'),
+                                  orElse: () => ds.chefSub,
+                                ),
+                                style: context.tt.bodySmall?.copyWith(color: context.sem.mutedText, height: 1.4),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: Tk.s16),
+                    SizedBox(
+                      width: double.infinity,
+                      child: AppPill(label: ds.generateNow, icon: LucideIcons.sparkles, filled: true, onTap: () => context.push('/smart-cook')),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: _gap + 4),
+
+              // 5. Today's meals
+              SectionHeader(title: ds.mealsTitle, actionLabel: l10n.all, onAction: () => context.go('/meals')),
+              const SizedBox(height: Tk.s8),
                 planAsync.when(
                   loading: () => const SkeletonBlock(height: 96),
                   error: (_, __) => const SizedBox.shrink(),
@@ -400,65 +266,150 @@ class HomeDashboardScreen extends ConsumerWidget {
                     );
                   },
                 ),
-                    const SizedBox(height: _gap),
+              const SizedBox(height: _gap + 4),
 
-                    // 7. Needs attention
-                invAsync.when(
-                  loading: () => const SkeletonBlock(height: 96),
-                  error: (_, __) => const SizedBox.shrink(),
-                  data: (items) {
-                    final alerts = items.where((i) => i.isExpiringSoon() || i.isExpired() || i.isLowStock).toList();
-                    return Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        SectionHeader(
-                          title: alerts.isEmpty ? ds.alertsTitle : '${l10n.productAlerts} (${alerts.length})',
-                          actionLabel: l10n.all,
-                          onAction: () => context.go('/inventory'),
-                        ),
-                        const SizedBox(height: Tk.s8),
-                        if (alerts.isEmpty)
-                          AppCard(
-                            padding: const EdgeInsets.all(Tk.s16),
-                            onTap: () => context.go('/inventory'),
-                            child: Row(
-                              children: [
-                                IconBadge(icon: LucideIcons.checkCircle2, size: 44, color: context.sem.success),
-                                const SizedBox(width: 12),
-                                Expanded(
+              // 6. Stock and shopping
+              SectionHeader(title: ds.stockAndShopping, actionLabel: l10n.all, onAction: () => context.go('/inventory')),
+              const SizedBox(height: Tk.s8),
+                    invAsync.when(
+                      loading: () => const SkeletonBlock(height: 140),
+                      error: (_, __) => const SizedBox.shrink(),
+                      data: (items) {
+                        final alerts = items.where((i) => i.isExpiringSoon() || i.isExpired() || i.isLowStock).toList();
+                        final healthy = items.isEmpty ? 100 : (((items.length - alerts.length) / items.length) * 100).round();
+                        return IntrinsicHeight(
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Expanded(
+                                child: AppCard(
+                                  radius: 24,
+                                  onTap: () => context.go('/inventory'),
+                                  padding: const EdgeInsets.all(14),
                                   child: Column(
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
-                                      Text(ds.allGood, style: context.tt.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
-                                      const SizedBox(height: 2),
-                                      Text(ds.allGoodSub, style: context.tt.bodySmall?.copyWith(color: context.sem.mutedText, height: 1.4)),
+                                      Row(
+                                        children: [
+                                          Icon(LucideIcons.alertTriangle, size: 20, color: context.sem.accentText),
+                                          const SizedBox(width: 8),
+                                          Expanded(
+                                            child: Text(ds.shortagesTitle,
+                                                maxLines: 1, overflow: TextOverflow.ellipsis, style: context.tt.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
+                                          ),
+                                        ],
+                                      ),
+                                      const SizedBox(height: 8),
+                                      Text(
+                                        alerts.isEmpty ? ds.noShortages : '${_nd(context, alerts.length)} ${ds.itemsWord}',
+                                        style: context.tt.titleMedium?.copyWith(
+                                          fontWeight: FontWeight.w900,
+                                          color: alerts.isEmpty ? context.sem.success : context.sem.accentText,
+                                        ),
+                                      ),
                                     ],
                                   ),
                                 ),
-                              ],
-                            ),
-                          )
-                        else
-                          AppCard(
-                            padding: EdgeInsets.zero,
-                            child: Column(
-                              children: [
-                                for (var i = 0; i < alerts.take(4).length; i++) ...[
-                                  if (i > 0) Container(height: 1, color: context.sem.softBorder),
-                                  _StockRow(item: alerts[i], l10n: l10n, onTap: () => context.go('/inventory')),
-                                ],
-                              ],
-                            ),
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: AppCard(
+                                  radius: 22,
+                                  onTap: () => context.go('/inventory'),
+                                  padding: const EdgeInsets.all(14),
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Row(
+                                        children: [
+                                          Icon(LucideIcons.package, size: 20, color: context.sem.accentText),
+                                          const SizedBox(width: 8),
+                                          Expanded(
+                                            child: Text(ds.kitchenStock,
+                                                maxLines: 1, overflow: TextOverflow.ellipsis, style: context.tt.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
+                                          ),
+                                        ],
+                                      ),
+                                      const SizedBox(height: 8),
+                                      Text('${_nd(context, healthy)}%',
+                                          style: context.tt.titleMedium?.copyWith(fontWeight: FontWeight.w900, color: context.sem.accentText)),
+                                      const SizedBox(height: 8),
+                                      AppProgress(value: healthy / 100, height: 7, color: healthy < 50 ? context.sem.warning : null),
+                                      const SizedBox(height: 8),
+                                      Text('${_nd(context, items.length)} ${ds.kitchenItems}',
+                                          maxLines: 2, overflow: TextOverflow.ellipsis, style: context.tt.bodySmall?.copyWith(color: context.sem.mutedText)),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
-                      ],
-                    );
-                  },
-                ),
-                    const SizedBox(height: _gap),
+                        );
+                      },
+                    ),
+              invAsync.maybeWhen(
+                data: (items) {
+                  final alerts = items.where((i) => i.isExpiringSoon() || i.isExpired() || i.isLowStock).toList();
+                  if (alerts.isEmpty) return const SizedBox.shrink();
+                  return Padding(
+                    padding: const EdgeInsets.only(top: Tk.s12),
+                    child: AppCard(
+                      padding: EdgeInsets.zero,
+                      child: Column(
+                        children: [
+                          for (var i = 0; i < alerts.take(4).length; i++) ...[
+                            if (i > 0) Container(height: 1, color: context.sem.softBorder),
+                            _StockRow(item: alerts[i], l10n: l10n, onTap: () => context.go('/inventory')),
+                          ],
+                        ],
+                      ),
+                    ),
+                  );
+                },
+                orElse: () => const SizedBox.shrink(),
+              ),
+              const SizedBox(height: _gap + 4),
 
-                    // 8. Spending trend
-                    SectionHeader(title: ds.weekTitle, actionLabel: l10n.analyticsTitle, onAction: () => context.push('/budget')),
-                    const SizedBox(height: Tk.s8),
+              // 7. Recipe library (honestly labelled: these are stored recipes, not generated ones)
+              recipesAsync.maybeWhen(
+                data: (list) {
+                  if (list.isEmpty) return const SizedBox.shrink();
+                  final sorted = [...list]..sort((a, b) => (b.isFavorite ? 1 : 0) - (a.isFavorite ? 1 : 0));
+                  final top = sorted.take(3).toList();
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      SectionHeader(title: tr(context, 'من مكتبة الوصفات', 'From your recipe library'), actionLabel: l10n.all, onAction: () => context.push('/recipes')),
+                      const SizedBox(height: Tk.s8),
+                      IntrinsicHeight(
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            for (var i = 0; i < top.length; i++) ...[
+                              if (i > 0) const SizedBox(width: 10),
+                              Expanded(
+                                child: _RecipeTile(
+                                  name: lang == 'ar' ? top[i].nameAr : top[i].nameEn,
+                                  cost: formatMoney(top[i].estimatedCost, context),
+                                  time: '${_nd(context, top[i].totalMinutes)} ${l10n.minutesShort}',
+                                  favorite: top[i].isFavorite,
+                                  onTap: top[i].id != null ? () => context.push('/recipes/${top[i].id}') : () => context.push('/recipes'),
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: _gap + 4),
+                    ],
+                  );
+                },
+                orElse: () => const SizedBox.shrink(),
+              ),
+
+              // 8. Spending trend
+              SectionHeader(title: ds.weekTitle, actionLabel: l10n.analyticsTitle, onAction: () => context.push('/budget')),
+              const SizedBox(height: Tk.s8),
                 chartAsync.when(
                   loading: () => const SkeletonBlock(height: 200),
                   error: (_, __) => const SizedBox.shrink(),
@@ -528,38 +479,32 @@ class HomeDashboardScreen extends ConsumerWidget {
                     );
                   },
                 ),
-                    const SizedBox(height: Tk.s16),
+              const SizedBox(height: _gap),
 
-                // Summary shortcuts
-                Row(
-                  children: [
-                    Expanded(
-                      child: _ShortcutTile(
-                        icon: LucideIcons.users,
-                        title: l10n.householdCount,
-                        value: membersAsync.maybeWhen(
-                          data: (m) => l10n.membersCount(m.isEmpty ? 1 : m.length),
-                          orElse: () => '...',
-                        ),
-                        onTap: () => context.push('/household'),
-                      ),
+              // 9. Shortcuts
+              Row(
+                children: [
+                  Expanded(
+                    child: _ShortcutTile(
+                      icon: LucideIcons.users,
+                      title: l10n.householdCount,
+                      value: membersAsync.maybeWhen(data: (m) => l10n.membersCount(m.isEmpty ? 1 : m.length), orElse: () => '...'),
+                      onTap: () => context.push('/household'),
                     ),
-                    const SizedBox(width: Tk.s12),
-                    Expanded(
-                      child: _ShortcutTile(
-                        icon: LucideIcons.package,
-                        title: l10n.inventoryStatus,
-                        value: invAsync.maybeWhen(
-                          data: (list) => l10n.itemsCount(list.length),
-                          orElse: () => '...',
-                        ),
-                        onTap: () => context.go('/inventory'),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: _ShortcutTile(
+                      icon: LucideIcons.wallet,
+                      title: tr(context, 'الميزانية', 'Budget'),
+                      value: budgetAsync.maybeWhen(
+                        data: (sum) => sum.activeBudget == null ? tr(context, 'غير محددة', 'Not set') : formatMoney(sum.remaining, context),
+                        orElse: () => '...',
                       ),
+                      onTap: () => context.push('/budget'),
                     ),
-                  ],
-                ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ]),
           ),
@@ -743,25 +688,34 @@ class _HeaderIcon extends StatelessWidget {
   }
 }
 
-/// A suggested recipe inside the AI card.
+/// A stored recipe from the library.
 class _RecipeTile extends StatelessWidget {
-  const _RecipeTile({required this.name, required this.cost, required this.time, required this.onTap});
+  const _RecipeTile({required this.name, required this.cost, required this.time, required this.onTap, this.favorite = false});
   final String name, cost, time;
+  final bool favorite;
   final VoidCallback onTap;
   @override
   Widget build(BuildContext context) {
     return AppCard(
       radius: 20,
       onTap: onTap,
-      padding: const EdgeInsets.all(10),
+      padding: const EdgeInsets.all(12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(LucideIcons.utensils, size: 18, color: context.sem.accentText),
-          const SizedBox(height: 6),
-          Text(name, maxLines: 2, overflow: TextOverflow.ellipsis, style: context.tt.labelLarge?.copyWith(fontWeight: FontWeight.w800, height: 1.25)),
-          const SizedBox(height: 4),
-          Text(cost, maxLines: 2, overflow: TextOverflow.ellipsis, style: context.tt.labelSmall?.copyWith(color: context.sem.mutedText)),
+          Row(
+            children: [
+              Icon(LucideIcons.utensils, size: 18, color: context.sem.accentText),
+              const Spacer(),
+              if (favorite) Icon(Icons.favorite_rounded, size: 16, color: context.sem.danger),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(name, maxLines: 2, overflow: TextOverflow.ellipsis, style: context.tt.labelLarge?.copyWith(fontWeight: FontWeight.w800, height: 1.3)),
+          const Spacer(),
+          const SizedBox(height: 8),
+          Text(cost, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.tt.labelMedium?.copyWith(fontWeight: FontWeight.w800, color: context.sem.accentText)),
+          const SizedBox(height: 2),
           Text(time, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.tt.labelSmall?.copyWith(color: context.sem.mutedText)),
         ],
       ),
@@ -769,27 +723,57 @@ class _RecipeTile extends StatelessWidget {
   }
 }
 
-/// Icon over a short label: one tap, no explanation needed.
+/// A figure with a small caption, used inside the budget card.
+class _Stat extends StatelessWidget {
+  const _Stat({required this.label, required this.value});
+  final String label, value;
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(end: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.tt.labelSmall?.copyWith(color: context.sem.mutedText)),
+          const SizedBox(height: 2),
+          Text(value, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.tt.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
+        ],
+      ),
+    );
+  }
+}
+
+/// Icon over a short label: one tap, no explanation needed. The primary
+/// action is solid petrol.
 class _QuickAction extends StatelessWidget {
-  const _QuickAction({required this.icon, required this.label, required this.onTap});
+  const _QuickAction({required this.icon, required this.label, required this.onTap, this.primary = false});
   final IconData icon;
   final String label;
   final VoidCallback onTap;
+  final bool primary;
   @override
   Widget build(BuildContext context) {
-    return AppCard(
-      radius: 22,
-      onTap: onTap,
+    final r = BorderRadius.circular(20);
+    final content = Padding(
       padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 4),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          IconBadge(icon: icon, size: 44),
+          primary ? Container(width: 44, height: 44, decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.22), borderRadius: BorderRadius.circular(14)), child: Icon(icon, color: Colors.white, size: 22)) : IconBadge(icon: icon, size: 44),
           const SizedBox(height: 8),
-          Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center,
-              style: context.tt.labelMedium?.copyWith(fontWeight: FontWeight.w700)),
+          Text(label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
+              style: context.tt.labelMedium?.copyWith(fontWeight: FontWeight.w800, color: primary ? Colors.white : null)),
         ],
       ),
+    );
+    if (!primary) return AppCard(radius: 20, onTap: onTap, padding: EdgeInsets.zero, child: content);
+    return Material(
+      color: Tk.accent,
+      borderRadius: r,
+      child: InkWell(borderRadius: r, onTap: onTap, child: content),
     );
   }
 }
