@@ -68,3 +68,8 @@ Every scanned invoice photo is saved in the first; backups are saved to (and res
 The microphone button in the add-item, add-to-inventory and add-expense forms understands phrases such as
 "لبن 2 لتر بـ 40 جنيه" or "bought 2 kg rice for 60". It asks Android for on-device recognition first; for fully
 offline use install the Arabic voice pack in the phone's voice settings.
+
+
+## Design (liquid glass)
+
+Dark and light themes follow the glass design: tokens in `lib/tokens.dart`, theme in `lib/app_theme.dart`, all shared components (GlassCard, GlassBar, GlowBar, AppHeader, ...) in `lib/design_kit.dart`. Every screen is built from those, so a visual change is made once there.
