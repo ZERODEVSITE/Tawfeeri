@@ -70,6 +70,13 @@ The microphone button in the add-item, add-to-inventory and add-expense forms un
 offline use install the Arabic voice pack in the phone's voice settings.
 
 
-## Design (liquid glass)
+## Design system: Liquid Glass
 
-Dark and light themes follow the glass design: tokens in `lib/tokens.dart`, theme in `lib/app_theme.dart`, all shared components (GlassCard, GlassBar, GlowBar, AppHeader, ...) in `lib/design_kit.dart`. Every screen is built from those, so a visual change is made once there.
+The whole UI uses one design language (light and dark), defined in three files:
+
+- `lib/tokens.dart`: palette taken from the reference artwork only (midnight slate, silver glass, gold, mint status green).
+- `lib/app_theme.dart`: Material theme built from those tokens (transparent scaffolds, glass inputs, gold primary buttons).
+- `lib/design_kit.dart`: the building blocks. `AppBackdrop` (painted once in `main.dart`), `GlassCard`, `LiquidCard` (rippling water rim with droplets), `LiquidBubble`, `GlowBar` (glass slider), `IconOrb`, `GlassPill`, `GlassChip`, `GlassPage`, `GlassTile`, `GlassSegments`.
+
+Home header, navigation bar (`app_router.dart`) and splash (`splash_onboarding_screens.dart`, water poured into the logo) are built on the same kit.
+Widget tests should set `LiquidMotion.enabled = false` so `pumpAndSettle` can finish.
