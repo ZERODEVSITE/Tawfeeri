@@ -113,122 +113,17 @@ class _AppShell extends StatelessWidget {
     return Scaffold(
       backgroundColor: Colors.transparent,
       body: shell,
-      // Floating liquid-glass bar: the active destination sits in a rippling
-      // water bubble that glides between items.
+      // Floating water bar: the active destination rides in a raised droplet
+      // that springs between items and wobbles when it lands.
       bottomNavigationBar: SafeArea(
         top: false,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(Tk.s16, 6, Tk.s16, Tk.s12),
-          child: _GlassNavBar(
+          padding: const EdgeInsets.fromLTRB(Tk.s16, 4, Tk.s16, Tk.s8),
+          child: LiquidNavBar(
             items: items,
             index: shell.currentIndex,
             onTap: (i) => shell.goBranch(i, initialLocation: i == shell.currentIndex),
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _GlassNavBar extends StatelessWidget {
-  const _GlassNavBar({required this.items, required this.index, required this.onTap});
-  final List<({IconData icon, String label})> items;
-  final int index;
-  final ValueChanged<int> onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final n = items.length;
-    final slotX = -1 + (2 * index + 1) / n;
-    return SizedBox(
-      height: 86,
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          const Positioned(
-            left: 0,
-            right: 0,
-            bottom: 0,
-            height: 72,
-            child: GlassCard(blur: true, radius: 36, padding: EdgeInsets.zero, child: SizedBox.expand()),
-          ),
-          Positioned.fill(
-            child: IgnorePointer(
-              child: AnimatedAlign(
-                duration: const Duration(milliseconds: 420),
-                curve: Curves.easeOutBack,
-                alignment: AlignmentDirectional(slotX, -1),
-                child: FractionallySizedBox(
-                  widthFactor: 1 / n,
-                  child: const Center(child: LiquidBubble(size: 64)),
-                ),
-              ),
-            ),
-          ),
-          Positioned.fill(
-            child: Row(
-              children: [
-                for (var i = 0; i < n; i++)
-                  Expanded(
-                    child: _NavItem(
-                      icon: items[i].icon,
-                      label: items[i].label,
-                      selected: index == i,
-                      onTap: () => onTap(i),
-                    ),
-                  ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _NavItem extends StatelessWidget {
-  const _NavItem({required this.icon, required this.label, required this.selected, required this.onTap});
-  final IconData icon;
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final dark = Theme.of(context).brightness == Brightness.dark;
-    final on = dark ? Tk.textDark : Tk.textLight;
-    final fg = selected ? on : context.sem.mutedText;
-    return Semantics(
-      button: true,
-      selected: selected,
-      label: label,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: onTap,
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.end,
-          children: [
-            AnimatedContainer(
-              duration: const Duration(milliseconds: 380),
-              curve: Curves.easeOutBack,
-              height: selected ? 42 : 30,
-              alignment: Alignment.center,
-              child: AnimatedScale(
-                duration: const Duration(milliseconds: 380),
-                curve: Curves.easeOutBack,
-                scale: selected ? 1.12 : 1,
-                child: Icon(icon, size: 24, color: fg),
-              ),
-            ),
-            const SizedBox(height: 3),
-            Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(color: fg, fontWeight: selected ? FontWeight.w800 : FontWeight.w500, fontSize: 11.5, height: 1.3),
-            ),
-            const SizedBox(height: 11),
-          ],
         ),
       ),
     );

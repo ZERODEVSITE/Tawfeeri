@@ -64,9 +64,7 @@ class HomeDashboardScreen extends ConsumerWidget {
                 dateLabel: _dateLabel(context),
                 hasUnread: hasUnread,
                 onBell: () => context.push('/notifications'),
-                onScan: () => context.push('/invoice-scanner'),
                 bellTip: l10n.notificationsTitle,
-                scanTip: l10n.invoiceScannerTitle,
               ),
               const SizedBox(height: Tk.s12),
 
@@ -86,7 +84,10 @@ class HomeDashboardScreen extends ConsumerWidget {
                   final barColor = sum.isExceeded ? context.sem.danger : (sum.isNearLimit ? context.sem.warning : null);
                   return LiquidCard(
                     onTap: () => context.push('/budget'),
-                    padding: const EdgeInsets.fromLTRB(22, 26, 22, 22),
+                    amplitude: 4.2,
+                    drips: const [0.18, 0.72],
+                    beads: const [0.05, 0.43, 0.8],
+                    padding: const EdgeInsets.fromLTRB(22, 26, 22, 24),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
@@ -202,6 +203,8 @@ class HomeDashboardScreen extends ConsumerWidget {
               // 4. AI meals
               LiquidCard(
                 seed: 2.1,
+                amplitude: 3.8,
+                drips: const [0.3, 0.84],
                 beads: const [0.14, 0.52, 0.9],
                 padding: const EdgeInsets.fromLTRB(16, 24, 16, 16),
                 child: Column(
@@ -308,8 +311,9 @@ class HomeDashboardScreen extends ConsumerWidget {
                               ),
                               const SizedBox(width: 10),
                               Expanded(
-                                child: GlassCard(
+                                child: WaterLevelCard(
                                   radius: 24,
+                                  level: (healthy / 100).clamp(0.08, 0.9),
                                   onTap: () => context.go('/inventory'),
                                   padding: const EdgeInsets.all(14),
                                   child: Column(
@@ -667,7 +671,7 @@ String _nd(BuildContext context, Object n) {
   return s.replaceAllMapped(RegExp(r'[0-9]'), (m) => a[int.parse(m[0]!)]);
 }
 
-/// Glass header: profile (start), logo lens (center), date and actions (end).
+/// Water header: profile (start), brand lens (center), bell and date (end).
 class _Header extends StatelessWidget {
   const _Header({
     required this.greeting,
@@ -677,35 +681,33 @@ class _Header extends StatelessWidget {
     required this.dateLabel,
     required this.hasUnread,
     required this.onBell,
-    required this.onScan,
     required this.bellTip,
-    required this.scanTip,
   });
-  final String greeting, name, dateLabel, bellTip, scanTip;
+  final String greeting, name, dateLabel, bellTip;
   final String? initial;
   final String avatarPath;
   final bool hasUnread;
-  final VoidCallback onBell, onScan;
+  final VoidCallback onBell;
 
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 92,
+      height: 100,
       child: Stack(
         clipBehavior: Clip.none,
         children: [
           Positioned(
             left: 0,
             right: 0,
-            top: 10,
+            top: 14,
             child: LiquidCard(
-              radius: 34,
-              amplitude: 1.8,
+              radius: 36,
+              amplitude: 2.0,
               seed: 0.7,
-              beads: const [],
+              beads: const [0.9],
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
               child: SizedBox(
-                height: 54,
+                height: 56,
                 child: Row(
                   children: [
                     Expanded(
@@ -716,7 +718,7 @@ class _Header extends StatelessWidget {
                             children: [
                               ProfileAvatar(
                                 path: avatarPath,
-                                size: 42,
+                                size: 44,
                                 initial: initial,
                                 fallback: Padding(padding: const EdgeInsets.all(8), child: Image.asset('assets/logo_mark_gold.png')),
                               ),
@@ -724,18 +726,19 @@ class _Header extends StatelessWidget {
                                 end: -1,
                                 bottom: -1,
                                 child: Container(
-                                  width: 12,
-                                  height: 12,
+                                  width: 13,
+                                  height: 13,
                                   decoration: BoxDecoration(
                                     shape: BoxShape.circle,
                                     color: context.sem.success,
-                                    border: Border.all(color: Colors.white, width: 1.6),
+                                    border: Border.all(color: Colors.white, width: 1.8),
+                                    boxShadow: [BoxShadow(color: context.sem.success.withValues(alpha: 0.6), blurRadius: 6)],
                                   ),
                                 ),
                               ),
                             ],
                           ),
-                          const SizedBox(width: 8),
+                          const SizedBox(width: 10),
                           Expanded(
                             child: Column(
                               mainAxisSize: MainAxisSize.min,
@@ -751,29 +754,23 @@ class _Header extends StatelessWidget {
                         ],
                       ),
                     ),
-                    const SizedBox(width: 118),
+                    const SizedBox(width: 132),
                     Expanded(
                       child: Align(
                         alignment: AlignmentDirectional.centerEnd,
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          alignment: AlignmentDirectional.centerEnd,
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            crossAxisAlignment: CrossAxisAlignment.end,
-                            children: [
-                              Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  _HeaderIcon(icon: LucideIcons.scanLine, tooltip: scanTip, onTap: onScan),
-                                  const SizedBox(width: 6),
-                                  _HeaderIcon(icon: LucideIcons.bell, tooltip: bellTip, onTap: onBell, dot: hasUnread),
-                                ],
-                              ),
-                              const SizedBox(height: 2),
-                              Text(dateLabel, style: context.tt.labelSmall?.copyWith(color: context.sem.mutedText, fontWeight: FontWeight.w600)),
-                            ],
-                          ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Flexible(
+                              child: Text(dateLabel,
+                                  maxLines: 2,
+                                  textAlign: TextAlign.end,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: context.tt.labelSmall?.copyWith(color: context.sem.mutedText, fontWeight: FontWeight.w600, height: 1.3)),
+                            ),
+                            const SizedBox(width: 8),
+                            _HeaderIcon(icon: LucideIcons.bell, tooltip: bellTip, onTap: onBell, dot: hasUnread),
+                          ],
                         ),
                       ),
                     ),
@@ -782,23 +779,44 @@ class _Header extends StatelessWidget {
               ),
             ),
           ),
+          // Brand lens that sits in the middle of the bar like a drop of water.
           Positioned(
             left: 0,
             right: 0,
             top: 0,
             child: Center(
               child: SizedBox(
-                width: 130,
+                width: 142,
                 child: LiquidCard(
-                  radius: 30,
-                  amplitude: 1.6,
+                  radius: 34,
+                  amplitude: 2.2,
                   seed: 2.4,
-                  beads: const [],
+                  beads: const [0.3],
+                  inset: 6,
                   padding: EdgeInsets.zero,
                   child: SizedBox(
-                    height: 70,
-                    child: Center(
-                      child: Image.asset('assets/logo_mark_gold.png', height: 44, fit: BoxFit.contain),
+                    height: 76,
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Image.asset('assets/logo_mark_gold.png', height: 30, fit: BoxFit.contain),
+                        const SizedBox(height: 3),
+                        Text(
+                          tr(context, 'توفيري', 'Tawfeeri'),
+                          style: context.tt.titleSmall?.copyWith(
+                            color: context.sem.accentText,
+                            fontWeight: FontWeight.w900,
+                            height: 1.1,
+                            shadows: [Shadow(color: Tk.accent.withValues(alpha: 0.45), blurRadius: 10)],
+                          ),
+                        ),
+                        Text(
+                          tr(context, 'ميزانية ومطبخ زمان', 'Budget & kitchen'),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: context.tt.labelSmall?.copyWith(color: context.sem.mutedText, fontSize: 9.5, height: 1.2),
+                        ),
+                      ],
                     ),
                   ),
                 ),
@@ -819,42 +837,24 @@ class _HeaderIcon extends StatelessWidget {
   final bool dot;
   @override
   Widget build(BuildContext context) {
-    final dark = Theme.of(context).brightness == Brightness.dark;
     return Tooltip(
       message: tooltip,
       child: Stack(
         clipBehavior: Clip.none,
         children: [
-          DecoratedBox(
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: dark ? [Colors.white.withValues(alpha: 0.2), Colors.white.withValues(alpha: 0.05)] : [Colors.white, Colors.white.withValues(alpha: 0.5)],
-              ),
-              border: Border.all(color: context.sem.glassRim.withValues(alpha: dark ? 0.5 : 1), width: 1.1),
-            ),
-            child: Material(
-              type: MaterialType.transparency,
-              child: InkWell(
-                customBorder: const CircleBorder(),
-                onTap: onTap,
-                child: SizedBox(width: 38, height: 38, child: Icon(icon, size: 20, color: context.cs.onSurface)),
-              ),
-            ),
-          ),
+          BarAction(icon: icon, onTap: onTap, tooltip: tooltip),
           if (dot)
             PositionedDirectional(
-              top: 3,
-              end: 4,
+              top: 4,
+              end: 5,
               child: Container(
-                width: 9,
-                height: 9,
+                width: 10,
+                height: 10,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   color: context.sem.danger,
-                  border: Border.all(color: Colors.white, width: 1.2),
+                  border: Border.all(color: Colors.white, width: 1.4),
+                  boxShadow: [BoxShadow(color: context.sem.danger.withValues(alpha: 0.6), blurRadius: 6)],
                 ),
               ),
             ),

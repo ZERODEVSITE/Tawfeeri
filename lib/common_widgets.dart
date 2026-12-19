@@ -5,12 +5,21 @@ import 'package:tawfeeri/lucide_icons.dart';
 import 'package:tawfeeri/tokens.dart';
 import 'package:tawfeeri/money.dart';
 import 'package:tawfeeri/units.dart';
+import 'package:tawfeeri/design_kit.dart';
 
 String formatMoney(Money m, BuildContext context) {
   final l10n = AppL10n.of(context);
   final locale = Localizations.localeOf(context).languageCode;
   final fmt = NumberFormat('#,##0.##', locale);
-  return '${fmt.format(m.major)} ${l10n.egpShort}';
+  return '${localizeDigits(fmt.format(m.major), locale)} ${l10n.egpShort}';
+}
+
+/// Western to Arabic-Indic digits when the app language is Arabic, so every
+/// figure on screen uses one numeral system.
+String localizeDigits(String s, String languageCode) {
+  if (languageCode != 'ar') return s;
+  const a = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+  return s.replaceAllMapped(RegExp(r'[0-9]'), (m) => a[int.parse(m[0]!)]);
 }
 
 String localizedUnit(Unit u, AppL10n l10n) => switch (u) {
@@ -62,26 +71,25 @@ class EmptyStateCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(Tk.s24),
-        child: Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(icon, size: 42, color: context.sem.mutedText),
-              const SizedBox(height: Tk.s12),
-              Text(
-                message,
-                textAlign: TextAlign.center,
-                style: context.tt.bodyMedium?.copyWith(color: context.sem.mutedText, fontWeight: FontWeight.w600),
-              ),
-              if (actionLabel != null && onAction != null) ...[
-                const SizedBox(height: Tk.s16),
-                FilledButton(onPressed: onAction, child: Text(actionLabel!)),
-              ],
+    return GlassCard(
+      radius: 28,
+      padding: const EdgeInsets.all(Tk.s24),
+      child: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            IconOrb(icon: icon, size: 64),
+            const SizedBox(height: Tk.s12),
+            Text(
+              message,
+              textAlign: TextAlign.center,
+              style: context.tt.bodyMedium?.copyWith(color: context.sem.mutedText, fontWeight: FontWeight.w600),
+            ),
+            if (actionLabel != null && onAction != null) ...[
+              const SizedBox(height: Tk.s16),
+              GlassPill(label: actionLabel!, filled: true, onTap: onAction),
             ],
-          ),
+          ],
         ),
       ),
     );

@@ -28,22 +28,17 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with TickerProvider
   late final AnimationController _exit;
   bool _navigated = false;
 
-  // Logo aspect (assets/splash_mark.png is 512x309).
-  static const double _logoW = 250;
-  static const double _logoH = _logoW * 309 / 512;
-
   @override
   void initState() {
     super.initState();
-    _ctrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 3000));
-    _exit = AnimationController(vsync: this, duration: const Duration(milliseconds: 750));
+    _ctrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 4200));
+    _exit = AnimationController(vsync: this, duration: const Duration(milliseconds: 900));
     _ctrl.forward().whenComplete(() {
-      Future.delayed(const Duration(milliseconds: 300), _navigate);
+      Future.delayed(const Duration(milliseconds: 250), _navigate);
     });
   }
 
-  /// Plays the exit "portal" so the animation flows into the next screen,
-  /// then navigates.
+  /// Plays the exit flood so the animation flows into the next screen, then navigates.
   Future<void> _navigate() async {
     if (!mounted || _navigated) return;
     _navigated = true;
@@ -60,33 +55,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with TickerProvider
     super.dispose();
   }
 
-  double _t(double begin, double end, [Curve curve = Curves.easeOut]) =>
-      Interval(begin, end, curve: curve).transform(_ctrl.value);
-
-  /// The mark is "poured" into existence: a faint empty vessel is filled from
-  /// the bottom by a rising, rippling water surface that reveals the gold logo.
-  Widget _logo() {
-    final fill = _t(0.26, 0.82, Curves.easeInOutCubic);
-    final settle = _t(0.80, 0.98, Curves.easeOutBack);
-    final phase = _ctrl.value * math.pi * 10;
-    final logo = Image.asset('assets/splash_mark.png', width: _logoW, height: _logoH, fit: BoxFit.contain);
-    return Transform.scale(
-      scale: 0.96 + 0.04 * settle.clamp(0.0, 1.2),
-      child: SizedBox(
-        width: _logoW,
-        height: _logoH,
-        child: Stack(
-          clipBehavior: Clip.none,
-          children: [
-            // Empty vessel (ghost of the logo).
-            Opacity(opacity: 0.16, child: logo),
-            // Water-filled logo.
-            ClipPath(clipper: _WaterClipper(level: fill, phase: phase), child: logo),
-          ],
-        ),
-      ),
-    );
-  }
+  double _t(double begin, double end, [Curve curve = Curves.easeOut]) => Interval(begin, end, curve: curve).transform(_ctrl.value);
 
   @override
   Widget build(BuildContext context) {
@@ -101,202 +70,359 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with TickerProvider
           _ctrl.value = 1;
           _navigate();
         },
-        child: Stack(
-          children: [
-            Positioned.fill(child: _splashBody(l10n)),
-            // Water pouring from the top of the screen into the logo.
-            Positioned.fill(
-              child: IgnorePointer(
-                child: AnimatedBuilder(
-                  animation: _ctrl,
-                  builder: (_, __) => CustomPaint(painter: _PourPainter(_ctrl.value)),
+        child: LayoutBuilder(
+          builder: (context, c) {
+            final w = c.maxWidth, h = c.maxHeight;
+            final logoW = math.min(w * 0.74, 300.0);
+            final logoH = logoW * 309 / 512;
+            final logoRect = Rect.fromLTWH((w - logoW) / 2, h * 0.5 - logoH * 0.5 - 30, logoW, logoH);
+            return Stack(
+              fit: StackFit.expand,
+              children: [
+                const AppBackdropAlways(child: SizedBox.expand()),
+                AnimatedBuilder(
+                  animation: Listenable.merge([_ctrl, _exit]),
+                  builder: (context, _) {
+                    final ex = Curves.easeIn.transform(_exit.value);
+                    final fill = _t(0.27, 0.80, Curves.easeInOutCubic);
+                    final land = _t(0.03, 0.22, Curves.easeInQuad);
+                    final pouring = land >= 1 && _ctrl.value < 0.9;
+                    final titleP = _t(0.74, 0.92);
+                    final tagP = _t(0.82, 0.98);
+                    final footP = _t(0.88, 1.0);
+                    final settle = _t(0.80, 1.0, Curves.easeOutBack);
+                    // The bowl shivers while water lands in it.
+                    final shake = pouring ? math.sin(_ctrl.value * math.pi * 150) * 1.1 : 0.0;
+                    final surface = _SplashGeo.surfaceY(logoRect, fill);
+                    return Opacity(
+                      opacity: (1 - ex).clamp(0.0, 1.0),
+                      child: Transform.scale(
+                        scale: 1 + 0.18 * ex,
+                        child: Stack(
+                          fit: StackFit.expand,
+                          children: [
+                            // Water inside the bowl.
+                            RepaintBoundary(
+                              child: CustomPaint(painter: _BowlPainter(t: _ctrl.value, rect: logoRect, fill: fill, poured: land >= 1)),
+                            ),
+                            // The gold bowl itself.
+                            Positioned(
+                              left: logoRect.left,
+                              top: logoRect.top,
+                              width: logoRect.width,
+                              height: logoRect.height,
+                              child: Transform.translate(
+                                offset: Offset(0, shake),
+                                child: Transform.scale(
+                                  scale: 0.97 + 0.03 * settle.clamp(0.0, 1.2),
+                                  child: Opacity(
+                                    opacity: 0.42 + 0.58 * _t(0.2, 0.85),
+                                    child: Image.asset('assets/splash_mark.png', fit: BoxFit.contain),
+                                  ),
+                                ),
+                              ),
+                            ),
+                            // The stream and the splash.
+                            RepaintBoundary(
+                              child: CustomPaint(
+                                painter: _StreamPainter(t: _ctrl.value, cx: logoRect.center.dx, impactY: surface),
+                              ),
+                            ),
+                            // Title.
+                            Positioned(
+                              left: 0,
+                              right: 0,
+                              top: logoRect.bottom + 34,
+                              child: Column(
+                                children: [
+                                  Opacity(
+                                    opacity: titleP,
+                                    child: Transform.translate(
+                                      offset: Offset(0, (1 - titleP) * 22),
+                                      child: ShaderMask(
+                                        shaderCallback: (r) {
+                                          final s = _t(0.78, 1.0) * 1.6 - 0.3;
+                                          return LinearGradient(
+                                            colors: const [Tk.accentOnDark, Colors.white, Tk.accentOnDark],
+                                            stops: [(s - 0.22).clamp(0.0, 1.0), s.clamp(0.0, 1.0), (s + 0.22).clamp(0.0, 1.0)],
+                                          ).createShader(r);
+                                        },
+                                        child: Text(
+                                          l10n.appTitle,
+                                          style: context.tt.headlineMedium?.copyWith(
+                                            color: Colors.white,
+                                            fontWeight: FontWeight.w800,
+                                            letterSpacing: (1 - titleP) * 8,
+                                            shadows: [Shadow(color: Tk.accent.withValues(alpha: 0.5), blurRadius: 18)],
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(height: Tk.s8),
+                                  Opacity(
+                                    opacity: tagP,
+                                    child: Transform.translate(
+                                      offset: Offset(0, (1 - tagP) * 14),
+                                      child: Text(l10n.appTagline, style: context.tt.bodyMedium?.copyWith(color: context.sem.accentText)),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            Align(
+                              alignment: Alignment.bottomCenter,
+                              child: SafeArea(
+                                child: Opacity(
+                                  opacity: footP,
+                                  child: Padding(
+                                    padding: const EdgeInsets.only(bottom: Tk.s24),
+                                    child: Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Text(l10n.poweredBy, style: context.tt.labelMedium?.copyWith(color: Tk.mutedDark)),
+                                        const SizedBox(height: 4),
+                                        Text(l10n.offlineBadge, style: context.tt.labelSmall?.copyWith(color: context.sem.accentText)),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  },
                 ),
-              ),
-            ),
-            Positioned.fill(
-              child: IgnorePointer(
-                child: AnimatedBuilder(
-                  animation: _exit,
-                  builder: (_, __) => CustomPaint(painter: _PortalPainter(Curves.easeInOutCubic.transform(_exit.value))),
+                // Exit: the screen floods with water and the app rises out of it.
+                IgnorePointer(
+                  child: AnimatedBuilder(
+                    animation: _exit,
+                    builder: (_, __) => CustomPaint(painter: _FloodPainter(Curves.easeInOutCubic.transform(_exit.value), _ctrl.value)),
+                  ),
                 ),
-              ),
-            ),
-          ],
+              ],
+            );
+          },
         ),
       ),
     );
   }
+}
 
-  Widget _splashBody(AppL10n l10n) {
-    return Builder(
-      builder: (context) => AppBackdropAlways(
-          child: SafeArea(
-            child: AnimatedBuilder(
-              animation: Listenable.merge([_ctrl, _exit]),
-              builder: (context, _) {
-                final titleP = _t(0.62, 0.86);
-                final tagP = _t(0.76, 0.96);
-                final footP = _t(0.86, 1.0);
-                final ex = Curves.easeIn.transform(_exit.value);
-                return Opacity(
-                  opacity: (1 - ex).clamp(0.0, 1.0),
-                  child: Transform.scale(
-                    scale: 1 + 0.35 * ex,
-                    child: Stack(
-                  children: [
-                    Align(
-                      alignment: Alignment.center,
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          SizedBox(
-                            width: 320,
-                            height: 260,
-                            child: Stack(
-                              alignment: Alignment.center,
-                              clipBehavior: Clip.none,
-                              children: [
-                                _logo(),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(height: Tk.s20),
-                          Opacity(
-                            opacity: titleP,
-                            child: Transform.translate(
-                              offset: Offset(0, (1 - titleP) * 18),
-                              child: Text(
-                                l10n.appTitle,
-                                style: context.tt.headlineMedium?.copyWith(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.w800,
-                                  letterSpacing: (1 - titleP) * 6,
-                                ),
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: Tk.s8),
-                          Opacity(
-                            opacity: tagP,
-                            child: Transform.translate(
-                              offset: Offset(0, (1 - tagP) * 12),
-                              child: Text(l10n.appTagline, style: context.tt.bodyMedium?.copyWith(color: context.sem.accentText)),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    Align(
-                      alignment: Alignment.bottomCenter,
-                      child: Opacity(
-                        opacity: footP,
-                        child: Padding(
-                          padding: const EdgeInsets.only(bottom: Tk.s24),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(l10n.poweredBy, style: context.tt.labelMedium?.copyWith(color: Tk.mutedDark)),
-                              const SizedBox(height: 4),
-                              Text(l10n.offlineBadge, style: context.tt.labelSmall?.copyWith(color: context.sem.accentText)),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                    ),
-                  ),
-                );
-              },
-            ),
-          ),
-        ),
-    );
+double _hash(int i, [double salt = 0]) => (math.sin(i * 12.9898 + salt * 78.233 + 4.1) * 43758.5453).abs() % 1.0;
+
+double _smooth(double a, double b, double x) {
+  final k = ((x - a) / (b - a)).clamp(0.0, 1.0);
+  return k * k * (3 - 2 * k);
+}
+
+/// Geometry of the bowl in splash_mark.png (512 x 309 source pixels).
+class _SplashGeo {
+  static Offset p(Rect r, double x, double y) => Offset(r.left + x * r.width / 512, r.top + y * r.height / 309);
+
+  /// The inside of the bowl: the opening ellipse plus the curved body.
+  static Path vessel(Rect r) {
+    final ell = Path()..addOval(Rect.fromPoints(p(r, 22, 106), p(r, 490, 200)));
+    final body = Path()
+      ..moveTo(p(r, 58, 186).dx, p(r, 58, 186).dy)
+      ..cubicTo(p(r, 92, 242).dx, p(r, 92, 242).dy, p(r, 128, 258).dx, p(r, 128, 258).dy, p(r, 152, 267).dx, p(r, 152, 267).dy)
+      ..lineTo(p(r, 360, 267).dx, p(r, 360, 267).dy)
+      ..cubicTo(p(r, 384, 258).dx, p(r, 384, 258).dy, p(r, 420, 242).dx, p(r, 420, 242).dy, p(r, 454, 186).dx, p(r, 454, 186).dy)
+      ..close();
+    return Path.combine(PathOperation.union, ell, body);
+  }
+
+  /// Water surface height for a fill level 0..1.
+  static double surfaceY(Rect r, double fill) {
+    final bottom = r.top + 267 * r.height / 309;
+    final top = r.top + 148 * r.height / 309;
+    return bottom - (bottom - top) * fill;
   }
 }
 
-/// Expanding dark disc with a mint rim that wipes the splash away.
-class _PortalPainter extends CustomPainter {
-  _PortalPainter(this.t);
-  final double t;
+/// Golden water that fills the bowl: two moving wave layers, a bright
+/// meniscus, rising bubbles, impact ripples and a final shock-ring.
+class _BowlPainter extends CustomPainter {
+  _BowlPainter({required this.t, required this.rect, required this.fill, required this.poured});
+  final double t, fill;
+  final Rect rect;
+  final bool poured;
 
   @override
   void paint(Canvas canvas, Size size) {
-    if (t <= 0) return;
-    final c = size.center(Offset.zero);
-    final maxR = (size.height > size.width ? size.height : size.width) * 0.95;
-    final r = maxR * t;
-    canvas.drawCircle(
-      c,
-      r,
-      Paint()
-        ..color = Tk.accent.withValues(alpha: 0.5 * (1 - t))
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 10,
-    );
-    canvas.drawCircle(c, r, Paint()..color = Tk.bgDark);
-  }
+    final vessel = _SplashGeo.vessel(rect);
+    final sy = rect.height / 309;
+    final y0 = _SplashGeo.surfaceY(rect, fill);
 
-  @override
-  bool shouldRepaint(covariant _PortalPainter old) => old.t != t;
-}
-
-/// Clips a child to the region below a gently moving water surface.
-class _WaterClipper extends CustomClipper<Path> {
-  const _WaterClipper({required this.level, required this.phase});
-  final double level; // 0 empty .. 1 full
-  final double phase;
-
-  @override
-  Path getClip(Size size) {
-    final path = Path();
-    if (level <= 0) return path;
-    final amp = level >= 1 ? 0.0 : 5.0 * math.sin(level * math.pi).clamp(0.2, 1.0);
-    final y0 = size.height * (1 - level) + (level >= 1 ? -2 : 0);
-    path.moveTo(0, size.height);
-    path.lineTo(0, y0);
-    const steps = 36;
-    for (var i = 0; i <= steps; i++) {
-      final x = size.width * i / steps;
-      final y = y0 + math.sin(i / steps * math.pi * 4 + phase) * amp + math.sin(i / steps * math.pi * 9 - phase * 1.3) * amp * 0.35;
-      path.lineTo(x, y);
+    // Warm glow that grows with the water.
+    if (fill > 0) {
+      final c = rect.center;
+      canvas.drawCircle(
+        c,
+        rect.width * 0.75,
+        Paint()
+          ..shader = RadialGradient(colors: [Tk.accent.withValues(alpha: 0.22 * fill), Tk.accent.withValues(alpha: 0)]).createShader(Rect.fromCircle(center: c, radius: rect.width * 0.75)),
+      );
     }
-    path.lineTo(size.width, size.height);
-    path.close();
-    return path;
+
+    if (fill > 0.001) {
+      final ph = t * math.pi * 2 * 9;
+      final amp = (fill < 1 ? 5.0 * math.sin(fill * math.pi).clamp(0.3, 1.0) : 1.6) * sy * 1.2 + (poured && fill < 1 ? 2.4 * sy : 0);
+      Path wave(double yy, double a, double phase, double freq) {
+        final p = Path()..moveTo(rect.left - 6, rect.bottom + 6);
+        for (double x = rect.left - 6; x <= rect.right + 6; x += 5) {
+          final u = (x - rect.left) / rect.width;
+          p.lineTo(x, yy + math.sin(u * math.pi * freq + phase) * a + math.sin(u * math.pi * freq * 2.3 - phase * 1.3) * a * 0.3);
+        }
+        p.lineTo(rect.right + 6, rect.bottom + 6);
+        p.close();
+        return p;
+      }
+
+      canvas.save();
+      canvas.clipPath(vessel);
+      final body = Rect.fromLTRB(rect.left, y0 - 12, rect.right, rect.bottom);
+      canvas.drawPath(wave(y0 - 3 * sy, amp, ph + 1.7, 3.0), Paint()..color = const Color(0x55FFE2A0));
+      canvas.drawPath(
+        wave(y0, amp * 0.85, -ph, 2.4),
+        Paint()
+          ..shader = const LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Color(0xB8FFE9B8), Color(0x99F2B84B), Color(0xB3D79A2B)],
+            stops: [0, 0.5, 1],
+          ).createShader(body),
+      );
+      // Bright meniscus.
+      final line = Path();
+      for (double x = rect.left; x <= rect.right; x += 4) {
+        final u = (x - rect.left) / rect.width;
+        final y = y0 + math.sin(u * math.pi * 2.4 - ph) * amp * 0.85 + math.sin(u * math.pi * 5.5 + ph * 1.3) * amp * 0.25;
+        x == rect.left ? line.moveTo(x, y) : line.lineTo(x, y);
+      }
+      canvas.drawPath(
+        line,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 3
+          ..strokeCap = StrokeCap.round
+          ..color = Colors.white.withValues(alpha: 0.9),
+      );
+      canvas.drawPath(
+        line,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 10
+          ..color = Colors.white.withValues(alpha: 0.22)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5),
+      );
+      // Glass gloss down the left wall of the water.
+      final gloss = Rect.fromLTWH(rect.left + rect.width * 0.1, y0, rect.width * 0.05, rect.bottom - y0);
+      canvas.drawRect(
+        gloss,
+        Paint()
+          ..color = Colors.white.withValues(alpha: 0.22)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4),
+      );
+      // Bubbles rising through the water.
+      for (var i = 0; i < 9; i++) {
+        final k = (t * 2.2 + _hash(i, 1)) % 1.0;
+        final x = rect.left + rect.width * (0.18 + 0.64 * _hash(i, 2)) + math.sin(k * math.pi * 4 + i) * 4;
+        final yb = rect.bottom - (rect.bottom - y0) * k;
+        final r = (1.6 + _hash(i, 3) * 2.8) * (rect.width / 300);
+        canvas.drawCircle(
+          Offset(x, yb),
+          r,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 1.1
+            ..color = Colors.white.withValues(alpha: 0.75 * (1 - k * 0.6)),
+        );
+        canvas.drawCircle(Offset(x - r * 0.3, yb - r * 0.3), r * 0.25, Paint()..color = Colors.white.withValues(alpha: 0.8));
+      }
+      // Ripples spreading from the point where the stream lands.
+      if (poured && t < 0.9) {
+        for (var k = 0; k < 3; k++) {
+          final p = ((t * 4.2) + k / 3) % 1.0;
+          final rr = Rect.fromCenter(center: Offset(rect.center.dx, y0), width: 30 + rect.width * 0.8 * p, height: 8 + rect.height * 0.22 * p);
+          canvas.drawOval(
+            rr,
+            Paint()
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = 2.2 * (1 - p) + 0.5
+              ..color = Colors.white.withValues(alpha: 0.8 * (1 - p)),
+          );
+        }
+      }
+      canvas.restore();
+    }
+
+    // Once full, the whole opening becomes a shining water surface.
+    final full = _smooth(0.88, 1.0, fill);
+    if (full > 0) {
+      final ell = Rect.fromPoints(_SplashGeo.p(rect, 30, 112), _SplashGeo.p(rect, 482, 196));
+      canvas.drawOval(
+        ell,
+        Paint()
+          ..shader = RadialGradient(
+            center: const Alignment(-0.3, -0.5),
+            colors: [Colors.white.withValues(alpha: 0.5 * full), const Color(0xFFF2B84B).withValues(alpha: 0.28 * full)],
+          ).createShader(ell),
+      );
+      canvas.drawOval(
+        ell,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2
+          ..color = Colors.white.withValues(alpha: 0.7 * full),
+      );
+    }
+
+    // Shock-ring when the bowl is full.
+    final ring = _smooth(0.80, 1.0, t);
+    if (ring > 0 && ring < 1) {
+      final e = Curves.easeOut.transform(ring);
+      canvas.drawOval(
+        Rect.fromCenter(center: rect.center.translate(0, rect.height * 0.12), width: rect.width * (1 + 1.1 * e), height: rect.height * (0.9 + 1.0 * e)),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 3 * (1 - e) + 0.5
+          ..color = Tk.accentOnDark.withValues(alpha: 0.55 * (1 - e)),
+      );
+    }
   }
 
   @override
-  bool shouldReclip(covariant _WaterClipper old) => old.level != level || old.phase != phase;
+  bool shouldRepaint(covariant _BowlPainter old) => old.t != t || old.fill != fill || old.rect != rect;
 }
 
-/// A stream of liquid glass that falls from the top edge to the logo, splashes
-/// with ripples while the logo fills, then drains away.
-class _PourPainter extends CustomPainter {
-  _PourPainter(this.t);
-  final double t; // 0..1 splash progress
+/// A thick stream of liquid glass that falls from the top edge into the bowl,
+/// splashes with a crown of ballistic droplets, then thins out and drains.
+class _StreamPainter extends CustomPainter {
+  _StreamPainter({required this.t, required this.cx, required this.impactY});
+  final double t, cx, impactY;
 
-  static const double _start = 0.04, _land = 0.26, _drain = 0.74, _gone = 0.86;
+  static const double _start = 0.03, _land = 0.22, _drain = 0.76, _gone = 0.9;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final cx = size.width / 2;
-    final impactY = size.height * 0.5 - 70;
     final land = ((t - _start) / (_land - _start)).clamp(0.0, 1.0);
     final headY = impactY * Curves.easeInQuad.transform(land);
     final drain = ((t - _drain) / (_gone - _drain)).clamp(0.0, 1.0);
     final tailY = impactY * Curves.easeInQuad.transform(drain);
     if (t < _start || tailY >= impactY - 1) return;
 
-    final ph = t * math.pi * 24;
-    double xAt(double y) => cx + math.sin(y * 0.035 + ph) * 3.2;
-    final taper = 1 - 0.35 * (1 - land);
-    double wAt(double y) => (9.5 + 2.2 * math.sin(y * 0.05 - ph * 1.4)) * taper;
+    final ph = t * math.pi * 26;
+    // Thinner while it drains, fatter when it is gushing.
+    final gush = 1 - 0.45 * drain;
+    double xAt(double y) => cx + math.sin(y * 0.03 + ph) * 3.0;
+    double wAt(double y) => (12 + 2.6 * math.sin(y * 0.045 - ph * 1.5)) * gush * (1 - 0.3 * (1 - land));
 
-    // Stream body.
     final left = <Offset>[];
     final right = <Offset>[];
-    const step = 8.0;
+    const step = 6.0;
     for (var y = tailY; y <= headY; y += step) {
       left.add(Offset(xAt(y) - wAt(y), y));
       right.add(Offset(xAt(y) + wAt(y), y));
@@ -309,87 +435,169 @@ class _PourPainter extends CustomPainter {
       body.lineTo(p.dx, p.dy);
     }
     final hw = wAt(headY);
-    body.arcToPoint(Offset(right.last.dx, right.last.dy), radius: Radius.circular(hw), clockwise: false);
+    body.arcToPoint(right.last, radius: Radius.circular(hw), clockwise: false);
     for (final p in right.reversed.skip(1)) {
       body.lineTo(p.dx, p.dy);
     }
     body.close();
-    final bounds = Rect.fromLTRB(cx - 30, tailY, cx + 30, headY + hw);
-    canvas.drawPath(
-      body,
-      Paint()
-        ..shader = const LinearGradient(
-          colors: [Color(0x66FFFFFF), Color(0x1FFFFFFF), Color(0x55FFFFFF)],
-          stops: [0, 0.5, 1],
-        ).createShader(bounds),
-    );
+    final bounds = Rect.fromLTRB(cx - 34, tailY, cx + 34, headY + hw);
+
+    // Glow.
     canvas.drawPath(
       body,
       Paint()
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.6
-        ..color = const Color(0xB3FFFFFF),
+        ..strokeWidth = 12
+        ..color = Colors.white.withValues(alpha: 0.18)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8),
     );
-    // Specular streak.
-    final streak = Path()..moveTo(xAt(tailY) - wAt(tailY) * 0.35, tailY);
+    // Refractive body: bright edges, clear middle.
+    canvas.drawPath(
+      body,
+      Paint()
+        ..shader = const LinearGradient(
+          colors: [Color(0xCCFFFFFF), Color(0x26BFD9FF), Color(0x14FFFFFF), Color(0x80FFFFFF)],
+          stops: [0, 0.3, 0.65, 1],
+        ).createShader(bounds),
+    );
+    canvas.save();
+    canvas.clipPath(body);
+    // Swells travelling down the stream.
+    for (var i = 0; i < 5; i++) {
+      final k = (t * 3.4 + i * 0.2) % 1.0;
+      final y = tailY + (headY - tailY) * k;
+      final r = wAt(y) * 1.25;
+      canvas.drawCircle(Offset(xAt(y), y), r, Paint()..color = Colors.white.withValues(alpha: 0.14));
+      canvas.drawCircle(
+        Offset(xAt(y), y),
+        r,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.2
+          ..color = Colors.white.withValues(alpha: 0.5),
+      );
+    }
+    // Inner shade on the right.
+    final shade = Path()..moveTo(xAt(tailY) + wAt(tailY) * 0.35, tailY);
     for (var y = tailY; y <= headY; y += step) {
-      streak.lineTo(xAt(y) - wAt(y) * 0.35, y);
+      shade.lineTo(xAt(y) + wAt(y) * 0.35, y);
+    }
+    canvas.drawPath(
+      shade,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 6
+        ..color = Colors.black.withValues(alpha: 0.16)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3),
+    );
+    canvas.restore();
+    // Rim and specular streak.
+    canvas.drawPath(
+      body,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.8
+        ..color = const Color(0xE6FFFFFF),
+    );
+    final streak = Path()..moveTo(xAt(tailY) - wAt(tailY) * 0.4, tailY);
+    for (var y = tailY; y <= headY - 4; y += step) {
+      streak.lineTo(xAt(y) - wAt(y) * 0.4, y);
     }
     canvas.drawPath(
       streak,
       Paint()
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 2
+        ..strokeWidth = 2.6
         ..strokeCap = StrokeCap.round
-        ..color = const Color(0xCCFFFFFF),
+        ..color = const Color(0xE6FFFFFF),
     );
 
-    // Droplets shaken off the stream.
-    for (var i = 0; i < 7; i++) {
-      final k = (t * 3.2 + i * 0.173) % 1.0;
+    // Droplets flung off the sides of the stream.
+    for (var i = 0; i < 8; i++) {
+      final k = (t * 3.2 + i * 0.137) % 1.0;
       final y = tailY + (headY - tailY) * k;
       final side = i.isEven ? -1.0 : 1.0;
-      final off = side * (wAt(y) + 6 + k * 12 + (i % 3) * 3);
-      final r = 1.8 + (i % 3) * 0.9;
-      final c = Offset(xAt(y) + off, y);
-      canvas.drawCircle(c, r, Paint()..color = const Color(0x40FFFFFF));
-      canvas.drawCircle(
-        c,
-        r,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1
-          ..color = const Color(0xCCFFFFFF),
-      );
+      final c = Offset(xAt(y) + side * (wAt(y) + 6 + k * 16 + (i % 3) * 3), y);
+      paintWaterBead(canvas, c, 1.8 + (i % 3) * 0.9, true, alpha: 0.9);
     }
 
-    // Impact: ripples and a crown of droplets while the stream is touching.
+    // Splash at the surface.
     if (land >= 1) {
-      final fade = (1 - drain).clamp(0.0, 1.0);
-      for (var k = 0; k < 3; k++) {
-        final p = ((t * 5.5) + k / 3) % 1.0;
-        final rect = Rect.fromCenter(center: Offset(cx, impactY), width: 40 + 170 * p, height: 12 + 40 * p);
+      final act = _smooth(0.22, 0.27, t) * (1 - _smooth(0.84, 0.9, t));
+      if (act > 0) {
+        // A bright lip where the stream meets the water.
         canvas.drawOval(
-          rect,
+          Rect.fromCenter(center: Offset(cx, impactY), width: 70 + 30 * math.sin(ph), height: 14),
           Paint()
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 2.2 * (1 - p) + 0.4
-            ..color = Colors.white.withValues(alpha: 0.75 * (1 - p) * fade),
+            ..color = Colors.white.withValues(alpha: 0.55 * act)
+            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5),
         );
-      }
-      for (var i = 0; i < 9; i++) {
-        final p = ((t * 4.0) + i * 0.111) % 1.0;
-        final dir = (i / 8) * math.pi - math.pi; // upward fan
-        final dist = 12 + 46 * p;
-        final pos = Offset(cx + math.cos(dir) * dist * 1.3, impactY + math.sin(dir) * dist + 60 * p * p);
-        final r = (1 - p) * 3.2 + 0.4;
-        canvas.drawCircle(pos, r, Paint()..color = Colors.white.withValues(alpha: 0.85 * (1 - p) * fade));
+        const air = 0.6;
+        for (var i = 0; i < 18; i++) {
+          final k = ((t - 0.22) / 0.06 + i / 18.0) % 1.0;
+          final a = -math.pi / 2 + (_hash(i, 5) - 0.5) * 2.0;
+          final v = 120 + _hash(i, 6) * 150;
+          final tt = k * air;
+          final pos = Offset(cx + math.cos(a) * v * tt, impactY + math.sin(a) * v * tt + 0.5 * 420 * tt * tt);
+          final r = (1.6 + _hash(i, 7) * 2.6) * (1 - 0.5 * k);
+          paintWaterBead(canvas, pos, r, true, alpha: (1 - k * k) * act);
+        }
       }
     }
   }
 
   @override
-  bool shouldRepaint(covariant _PourPainter old) => old.t != t;
+  bool shouldRepaint(covariant _StreamPainter old) => old.t != t || old.impactY != impactY || old.cx != cx;
+}
+
+/// Exit: a wall of water rises from the bottom and covers the screen.
+class _FloodPainter extends CustomPainter {
+  _FloodPainter(this.p, this.t);
+  final double p, t;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (p <= 0) return;
+    final ph = (t + p) * math.pi * 14;
+    final base = size.height * (1 - p) - 30 * p;
+    final path = Path()..moveTo(0, size.height + 4);
+    path.lineTo(0, base);
+    for (double x = 0; x <= size.width + 6; x += 6) {
+      final u = x / size.width;
+      path.lineTo(x, base + math.sin(u * math.pi * 3 + ph) * 16 * (1 - p * 0.6) + math.sin(u * math.pi * 7 - ph * 1.4) * 5);
+    }
+    path.lineTo(size.width, size.height + 4);
+    path.close();
+    final rect = Rect.fromLTWH(0, base - 30, size.width, size.height - base + 40);
+    canvas.drawPath(path.shift(const Offset(0, -10)), Paint()..color = Tk.accent.withValues(alpha: 0.18 * (1 - p)));
+    canvas.drawPath(
+      path,
+      Paint()
+        ..shader = const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0xFF26364A), Tk.bgDark],
+          stops: [0, 0.35],
+        ).createShader(rect),
+    );
+    canvas.drawPath(
+      path,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 3
+        ..color = Colors.white.withValues(alpha: 0.75 * (1 - p * 0.7)),
+    );
+    // Foam bubbles along the crest.
+    for (var i = 0; i < 12; i++) {
+      final x = size.width * (i + _hash(i, 9)) / 12;
+      final u = x / size.width;
+      final y = base + math.sin(u * math.pi * 3 + ph) * 16 * (1 - p * 0.6) - 6 - (_hash(i, 4) * 26) * p;
+      paintWaterBead(canvas, Offset(x, y), 2 + _hash(i, 8) * 4, true, alpha: 0.85 * (1 - p * 0.6));
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _FloodPainter old) => old.p != p || old.t != t;
 }
 
 /// First-run flow: 1) name + profile photo, 2) budget, 3) household members,

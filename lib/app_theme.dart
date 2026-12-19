@@ -101,6 +101,8 @@ class AppTheme {
           backgroundColor: Tk.accent, foregroundColor: Tk.onAccent,
           disabledBackgroundColor: sem.raised, disabledForegroundColor: sem.mutedText,
           minimumSize: const Size(64, 56), elevation: 0,
+          shadowColor: Tk.accent,
+          side: BorderSide(color: Colors.white.withValues(alpha: 0.7), width: 1.2),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Tk.r28)),
           textStyle: TextStyle(fontFamily: font, fontWeight: FontWeight.w800, fontSize: 16),
         ),
@@ -126,11 +128,21 @@ class AppTheme {
       ),
       dialogTheme: DialogThemeData(
         backgroundColor: isDark ? const Color(0xF21A2330) : const Color(0xF2F4F8FC),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Tk.r28)),
+        elevation: 24,
+        shadowColor: isDark ? Colors.black : const Color(0xFF90A4BA),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(Tk.r28 + 4),
+          side: BorderSide(color: sem.glassRim.withValues(alpha: isDark ? 0.55 : 1), width: 1.4),
+        ),
       ),
       bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: isDark ? const Color(0xF2141C27) : const Color(0xF2F2F6FA), showDragHandle: true,
-        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(Tk.r28))),
+        elevation: 24,
+        shadowColor: isDark ? Colors.black : const Color(0xFF90A4BA),
+        shape: RoundedRectangleBorder(
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(Tk.r28 + 6)),
+          side: BorderSide(color: sem.glassRim.withValues(alpha: isDark ? 0.55 : 1), width: 1.4),
+        ),
       ),
       switchTheme: SwitchThemeData(
         thumbColor: WidgetStateProperty.resolveWith((st) => st.contains(WidgetState.selected) ? Tk.onAccent : sem.mutedText),
@@ -161,7 +173,7 @@ class AppTheme {
         behavior: SnackBarBehavior.floating,
         backgroundColor: isDark ? Tk.textDark : Tk.textLight,
         contentTextStyle: TextStyle(fontFamily: font, color: isDark ? Tk.textLight : Tk.textDark, fontSize: 14),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Tk.r16)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Tk.r20), side: BorderSide(color: Colors.white.withValues(alpha: 0.35))),
       ),
       checkboxTheme: CheckboxThemeData(
         fillColor: WidgetStateProperty.resolveWith((st) => st.contains(WidgetState.selected) ? Tk.accent : Colors.transparent),
@@ -170,7 +182,11 @@ class AppTheme {
       ),
       listTileTheme: ListTileThemeData(iconColor: sem.mutedText, textColor: scheme.onSurface),
       iconTheme: IconThemeData(color: scheme.onSurface),
-      popupMenuTheme: PopupMenuThemeData(color: isDark ? const Color(0xF21A2330) : const Color(0xF2F4F8FC), surfaceTintColor: Colors.transparent),
+      popupMenuTheme: PopupMenuThemeData(
+        color: isDark ? const Color(0xF21A2330) : const Color(0xF2F4F8FC),
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Tk.r20), side: BorderSide(color: sem.glassRim.withValues(alpha: 0.5))),
+      ),
       dividerTheme: DividerThemeData(color: sem.softBorder, space: 1),
     );
   }
