@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:tawfeeri/design_kit.dart';
 import 'package:tawfeeri/tokens.dart';
 
 /// Summary banner at the top of the management screens. One solid app colour
@@ -16,7 +17,7 @@ class ManageHero extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: Tk.s12),
       padding: const EdgeInsets.all(Tk.s16),
-      decoration: BoxDecoration(color: Tk.accent, borderRadius: BorderRadius.circular(Tk.r28)),
+      decoration: tealGlassDecoration(Tk.r28),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

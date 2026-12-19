@@ -1,17 +1,58 @@
+import 'dart:ui' as ui;
+
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:tawfeeri/app_theme.dart';
 import 'package:tawfeeri/tokens.dart';
 
-/// Visual building blocks for the flat TAWFEERI design (solid colours only).
+/// Visual building blocks for the TAWFEERI "liquid glass" design.
 /// Design only: no data or business logic lives here.
 
-/// Page background: one flat colour. No washes, no gradients.
+bool _isDark(BuildContext c) => Theme.of(c).brightness == Brightness.dark;
+
+/// Page background: deep blue-black (dark) or cool pearl (light) with two soft
+/// light pools so the glass surfaces have something to refract.
 class AppBackdrop extends StatelessWidget {
   const AppBackdrop({super.key, required this.child});
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => ColoredBox(color: Theme.of(context).scaffoldBackgroundColor, child: child);
+  Widget build(BuildContext context) => _Backdrop(dark: _isDark(context), child: child);
+}
+
+class _Backdrop extends StatelessWidget {
+  const _Backdrop({required this.dark, required this.child});
+  final bool dark;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: dark ? Tk.bgDark : Tk.bgLight,
+        gradient: RadialGradient(
+          center: const Alignment(0.0, -1.05),
+          radius: 1.25,
+          colors: dark
+              ? const [Color(0xFF16222C), Color(0xFF0A0F15), Color(0xFF06090D)]
+              : const [Color(0xFFFFFFFF), Color(0xFFF1F4F8), Color(0xFFE4EAF0)],
+          stops: const [0.0, 0.55, 1.0],
+        ),
+      ),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: RadialGradient(
+            center: const Alignment(0.9, 1.0),
+            radius: 0.9,
+            colors: dark
+                ? const [Color(0x2216464C), Color(0x0016464C)]
+                : const [Color(0x40B7DCE0), Color(0x00B7DCE0)],
+          ),
+        ),
+        child: child,
+      ),
+    );
+  }
 }
 
 /// Same backdrop but always dark (splash screen).
@@ -19,16 +60,82 @@ class AppBackdropAlways extends StatelessWidget {
   const AppBackdropAlways({super.key, required this.child});
   final Widget child;
   @override
-  Widget build(BuildContext context) =>
-      Theme(data: AppTheme.dark(Localizations.localeOf(context)), child: ColoredBox(color: Tk.bgDark, child: child));
+  Widget build(BuildContext context) => Theme(
+        data: AppTheme.dark(Localizations.localeOf(context)),
+        child: _Backdrop(dark: true, child: child),
+      );
 }
 
 /// Picks the brand colour variant that reads well as text or an icon on the
 /// current surface; every other colour passes through unchanged.
 Color readableOn(BuildContext context, Color c) => c == Tk.accent ? context.sem.accentText : c;
 
-/// Flat card: solid surface + 1px border. [glow] only strengthens the border
-/// with the accent color (no halo, no gradient).
+/// Teal liquid-glass fill for hero banners (white text sits on top).
+BoxDecoration tealGlassDecoration(double radius) => BoxDecoration(
+      borderRadius: BorderRadius.circular(radius),
+      gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF2FA3AB), Tk.accent, Color(0xFF14595F)]),
+      border: Border.all(color: const Color(0x80BFF3EE), width: 1.2),
+      boxShadow: const [BoxShadow(color: Color(0x4D1B7A82), blurRadius: 22, offset: Offset(0, 10))],
+    );
+
+/// Translucent glass fill for small inline containers (chips, fields, rows).
+Color glassFill(BuildContext context) => _isDark(context) ? const Color(0x1AFFFFFF) : const Color(0xB3FFFFFF);
+
+/// Paints the bright rim of a glass surface: light on the top edge, fading to a
+/// faint line at the bottom, like light catching a bevelled pane.
+class _RimPainter extends CustomPainter {
+  _RimPainter({required this.radius, required this.dark, this.tint, this.width = 1.3});
+  final double radius;
+  final bool dark;
+  final Color? tint;
+  final double width;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = (Offset.zero & size).deflate(width / 2);
+    final rr = RRect.fromRectAndRadius(rect, Radius.circular(radius));
+    final top = tint != null ? tint!.withValues(alpha: dark ? 0.85 : 0.9) : (dark ? const Color(0x99FFFFFF) : const Color(0xFFFFFFFF));
+    final bottom = tint != null
+        ? tint!.withValues(alpha: dark ? 0.35 : 0.45)
+        : (dark ? const Color(0x24FFFFFF) : const Color(0x66A9B6C4));
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = width
+      ..shader = ui.Gradient.linear(rect.topLeft, rect.bottomRight, [top, bottom, top.withValues(alpha: top.a * 0.55)], [0.0, 0.55, 1.0]);
+    canvas.drawRRect(rr, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _RimPainter o) => o.radius != radius || o.dark != dark || o.tint != tint || o.width != width;
+}
+
+/// Frosted-glass decoration shared by every surface.
+BoxDecoration glassDecoration(BuildContext context, {double radius = 24, Color? tint, bool strong = false}) {
+  final dark = _isDark(context);
+  final base = dark
+      ? [Color.fromARGB(strong ? 70 : 46, 255, 255, 255), Color.fromARGB(strong ? 26 : 14, 255, 255, 255)]
+      : [Color.fromARGB(strong ? 255 : 230, 255, 255, 255), Color.fromARGB(strong ? 200 : 140, 255, 255, 255)];
+  return BoxDecoration(
+    borderRadius: BorderRadius.circular(radius),
+    gradient: LinearGradient(
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+      colors: tint == null
+          ? base
+          : [Color.alphaBlend(tint.withValues(alpha: dark ? 0.34 : 0.28), base[0]), Color.alphaBlend(tint.withValues(alpha: dark ? 0.12 : 0.10), base[1])],
+    ),
+    boxShadow: [
+      BoxShadow(
+        color: dark ? const Color(0x59000000) : const Color(0x1F3A4A5C),
+        blurRadius: dark ? 26 : 28,
+        offset: const Offset(0, 12),
+      ),
+    ],
+  );
+}
+
+/// Glass card: frosted gradient fill, bright rim, soft drop shadow.
+/// [glow] adds a teal rim; [tint] colours the glass (meal categories).
 class GlassCard extends StatelessWidget {
   const GlassCard({
     super.key,
@@ -37,23 +144,97 @@ class GlassCard extends StatelessWidget {
     this.glow = false,
     this.padding = const EdgeInsets.all(Tk.s16),
     this.radius = 24,
+    this.tint,
+    this.blur = false,
   });
   final Widget child;
   final VoidCallback? onTap;
   final bool glow;
   final EdgeInsetsGeometry padding;
   final double radius;
+  final Color? tint;
+  final bool blur;
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
+    final dark = _isDark(context);
     final br = BorderRadius.circular(radius);
-    final edge = glow ? Tk.accent : context.sem.softBorder;
-    return Material(
-      color: cs.surface,
-      shape: RoundedRectangleBorder(borderRadius: br, side: BorderSide(color: edge, width: glow ? 2 : 1.5)),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(onTap: onTap, child: Padding(padding: padding, child: child)),
+    final rimTint = tint ?? (glow ? (dark ? Tk.accentOnDark : Tk.accent) : null);
+    Widget inner = Material(
+      type: MaterialType.transparency,
+      child: InkWell(
+        borderRadius: br,
+        onTap: onTap,
+        child: Padding(padding: padding, child: child),
+      ),
+    );
+    if (blur) {
+      inner = ClipRRect(borderRadius: br, child: BackdropFilter(filter: ui.ImageFilter.blur(sigmaX: 18, sigmaY: 18), child: inner));
+    }
+    return DecoratedBox(
+      decoration: glassDecoration(context, radius: radius, tint: tint),
+      child: CustomPaint(
+        foregroundPainter: _RimPainter(radius: radius, dark: dark, tint: rimTint),
+        child: inner,
+      ),
+    );
+  }
+}
+
+/// A glass capsule bar (header, nav bar, page title bar) with real background blur.
+class GlassBar extends StatelessWidget {
+  const GlassBar({super.key, required this.child, this.height, this.radius = 32, this.padding = EdgeInsets.zero});
+  final Widget child;
+  final double? height;
+  final double radius;
+  final EdgeInsetsGeometry padding;
+
+  @override
+  Widget build(BuildContext context) {
+    final dark = _isDark(context);
+    final br = BorderRadius.circular(radius);
+    return DecoratedBox(
+      decoration: glassDecoration(context, radius: radius, strong: true),
+      child: CustomPaint(
+        foregroundPainter: _RimPainter(radius: radius, dark: dark),
+        child: ClipRRect(
+          borderRadius: br,
+          child: BackdropFilter(
+            filter: ui.ImageFilter.blur(sigmaX: 22, sigmaY: 22),
+            child: Container(height: height, padding: padding, child: child),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Round glass button / holder.
+class GlassCircle extends StatelessWidget {
+  const GlassCircle({super.key, required this.child, this.size = 46, this.onTap, this.tint});
+  final Widget child;
+  final double size;
+  final VoidCallback? onTap;
+  final Color? tint;
+
+  @override
+  Widget build(BuildContext context) {
+    final dark = _isDark(context);
+    return DecoratedBox(
+      decoration: glassDecoration(context, radius: size, tint: tint, strong: true).copyWith(
+        boxShadow: [BoxShadow(color: dark ? const Color(0x40000000) : const Color(0x1A3A4A5C), blurRadius: 12, offset: const Offset(0, 5))],
+      ),
+      child: CustomPaint(
+        foregroundPainter: _RimPainter(radius: size, dark: dark, tint: tint),
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            customBorder: const CircleBorder(),
+            onTap: onTap,
+            child: SizedBox(width: size, height: size, child: Center(child: child)),
+          ),
+        ),
+      ),
     );
   }
 }
@@ -73,43 +254,89 @@ class CardEyebrow extends StatelessWidget {
       );
 }
 
-/// Flat progress bar: neutral track + one solid fill color.
+/// Liquid progress tube: a glass channel, a glossy fill and a glass bead at the
+/// end of the fill, as in the design.
 class GlowBar extends StatelessWidget {
-  const GlowBar({super.key, required this.value, this.color, this.height = 14});
+  const GlowBar({super.key, required this.value, this.color, this.height = 14, this.bead = true});
   final double value; // 0..1 filled
   final Color? color;
   final double height;
+  final bool bead;
 
   @override
   Widget build(BuildContext context) {
-    final c = color ?? Tk.accent;
+    final dark = _isDark(context);
     final v = value.clamp(0.0, 1.0);
-    final sem = Theme.of(context).extension<SemanticColors>()!;
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(height),
-      child: SizedBox(
-        height: height,
-        child: Stack(
+    final c = color;
+    final knob = bead ? height * 1.7 : height;
+    final fillTop = c ?? (dark ? const Color(0xE6FFFFFF) : const Color(0xFFFFFFFF));
+    final fillBottom = c != null ? c.withValues(alpha: 0.65) : (dark ? const Color(0x66FFFFFF) : const Color(0xFFB9C4D0));
+    return SizedBox(
+      height: knob,
+      child: LayoutBuilder(builder: (context, box) {
+        final w = box.maxWidth;
+        final fillW = (w * v).clamp(0.0, w);
+        final knobStart = (fillW - knob / 2).clamp(0.0, w - knob);
+        final dir = Directionality.of(context);
+        return Stack(
+          clipBehavior: Clip.none,
           children: [
-            Positioned.fill(child: ColoredBox(color: sem.softBorder)),
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: FractionallySizedBox(
-                widthFactor: v,
-                heightFactor: 1,
-                child: DecoratedBox(
-                  decoration: BoxDecoration(color: c, borderRadius: BorderRadius.circular(height)),
+            Positioned.directional(
+              textDirection: dir,
+              start: 0,
+              end: 0,
+              top: (knob - height) / 2,
+              height: height,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(height),
+                  color: dark ? const Color(0x24FFFFFF) : const Color(0x33FFFFFF),
+                  border: Border.all(color: dark ? const Color(0x40FFFFFF) : const Color(0xCCFFFFFF), width: 1),
+                  boxShadow: [BoxShadow(color: dark ? const Color(0x66000000) : const Color(0x26536478), blurRadius: 6, offset: const Offset(0, 2))],
+                ),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(height),
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: Container(
+                      width: fillW,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(height),
+                        gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [fillTop, fillBottom]),
+                      ),
+                    ),
+                  ),
                 ),
               ),
             ),
+            if (bead)
+              Positioned.directional(
+                textDirection: dir,
+                start: knobStart,
+                top: 0,
+                width: knob,
+                height: knob,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: RadialGradient(
+                      center: const Alignment(-0.35, -0.4),
+                      colors: dark
+                          ? const [Color(0xFFFFFFFF), Color(0xFFC6D2DC), Color(0xFF7D8C9A)]
+                          : const [Color(0xFFFFFFFF), Color(0xFFE3EAF1), Color(0xFFA9B7C5)],
+                    ),
+                    boxShadow: const [BoxShadow(color: Color(0x55000000), blurRadius: 6, offset: Offset(0, 2))],
+                  ),
+                ),
+              ),
           ],
-        ),
-      ),
+        );
+      }),
     );
   }
 }
 
-/// Round icon holder: neutral disc with a solid icon colour.
+/// Round icon holder: glass disc with a solid icon colour.
 class IconOrb extends StatelessWidget {
   const IconOrb({super.key, required this.icon, this.size = 48, this.color});
   final IconData icon;
@@ -118,16 +345,26 @@ class IconOrb extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = readableOn(context, color ?? Tk.accent);
+    final dark = _isDark(context);
     return Container(
       width: size,
       height: size,
-      decoration: BoxDecoration(shape: BoxShape.circle, color: context.sem.raised),
-      child: Icon(icon, size: size * 0.54, color: c),
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: dark ? const [Color(0x40FFFFFF), Color(0x0FFFFFFF)] : const [Color(0xFFFFFFFF), Color(0xB3E3EAF1)],
+        ),
+        border: Border.all(color: dark ? const Color(0x38FFFFFF) : const Color(0xFFFFFFFF), width: 1.2),
+        boxShadow: [BoxShadow(color: dark ? const Color(0x40000000) : const Color(0x1A3A4A5C), blurRadius: 10, offset: const Offset(0, 4))],
+      ),
+      child: Icon(icon, size: size * 0.5, color: c),
     );
   }
 }
 
-/// Pill chip: neutral when idle, solid brand colour when [filled].
+/// Pill chip: glass when idle, tinted teal glass when [filled].
 class GlassPill extends StatelessWidget {
   const GlassPill({super.key, required this.label, this.icon, this.onTap, this.filled = false});
   final String label;
@@ -137,34 +374,40 @@ class GlassPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tt = Theme.of(context).textTheme;
+    final dark = _isDark(context);
     final fg = filled ? Colors.white : Theme.of(context).colorScheme.onSurface;
     final r = BorderRadius.circular(40);
-    return Material(
-      color: Colors.transparent,
-      borderRadius: r,
-      child: Ink(
-        decoration: BoxDecoration(
-          color: filled ? Tk.accent : context.sem.raised,
-          borderRadius: r,
-          border: filled ? null : Border.all(color: context.sem.softBorder),
-        ),
-        child: InkWell(
-          borderRadius: r,
-          onTap: onTap,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 44),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              child: Center(
-                widthFactor: 1,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (icon != null) ...[Icon(icon, size: 18, color: fg), const SizedBox(width: 6)],
-                    Flexible(
-                      child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: tt.labelLarge?.copyWith(color: fg, fontWeight: FontWeight.w700, height: 1.3)),
-                    ),
-                  ],
+    return DecoratedBox(
+      decoration: filled
+          ? BoxDecoration(
+              borderRadius: r,
+              gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF2A9AA3), Tk.accent]),
+              boxShadow: const [BoxShadow(color: Color(0x401B7A82), blurRadius: 14, offset: Offset(0, 6))],
+            )
+          : glassDecoration(context, radius: 40, strong: true).copyWith(
+              boxShadow: [BoxShadow(color: dark ? const Color(0x33000000) : const Color(0x143A4A5C), blurRadius: 10, offset: const Offset(0, 4))]),
+      child: CustomPaint(
+        foregroundPainter: _RimPainter(radius: 40, dark: dark, tint: filled ? const Color(0xFFBFF3EE) : null, width: 1.1),
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            borderRadius: r,
+            onTap: onTap,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 44),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                child: Center(
+                  widthFactor: 1,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (icon != null) ...[Icon(icon, size: 18, color: fg), const SizedBox(width: 6)],
+                      Flexible(
+                        child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: tt.labelLarge?.copyWith(color: fg, fontWeight: FontWeight.w700, height: 1.3)),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -360,7 +603,10 @@ class SkeletonBox extends StatelessWidget {
     return Container(
       width: width,
       height: height,
-      decoration: BoxDecoration(color: context.sem.softBorder, borderRadius: BorderRadius.circular(radius)),
+      decoration: BoxDecoration(
+        color: _isDark(context) ? const Color(0x26FFFFFF) : const Color(0x33536478),
+        borderRadius: BorderRadius.circular(radius),
+      ),
     );
   }
 }
@@ -449,7 +695,7 @@ class SkeletonBlock extends StatelessWidget {
   }
 }
 
-/// Standard page with the flat backdrop and a custom top bar.
+/// Standard page: glass backdrop and a glass title capsule.
 class GlassPage extends StatelessWidget {
   const GlassPage({
     super.key,
@@ -473,7 +719,7 @@ class GlassPage extends StatelessWidget {
     final sem = Theme.of(context).extension<SemanticColors>()!;
     final canBack = Navigator.of(context).canPop();
     return Scaffold(
-      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      backgroundColor: Colors.transparent,
       floatingActionButton: fab,
       body: AppBackdrop(
         // Bottom inset is kept so content never hides behind the system
@@ -483,27 +729,32 @@ class GlassPage extends StatelessWidget {
             children: [
               Padding(
                 padding: const EdgeInsets.fromLTRB(Tk.s16, Tk.s12, Tk.s16, Tk.s12),
-                child: Row(
-                  children: [
-                    if (canBack) ...[
-                      _BarButton(icon: Icons.arrow_back_ios_new_rounded, onTap: () => Navigator.of(context).maybePop()),
-                      const SizedBox(width: 12),
-                    ],
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Semantics(
-                            header: true,
-                            child: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: tt.titleLarge?.copyWith(fontWeight: FontWeight.w800, fontSize: 22, height: 1.3)),
-                          ),
-                          if (subtitle != null)
-                            Text(subtitle!, maxLines: 1, overflow: TextOverflow.ellipsis, style: tt.bodySmall?.copyWith(color: sem.mutedText)),
-                        ],
+                child: GlassBar(
+                  radius: 30,
+                  padding: const EdgeInsetsDirectional.fromSTEB(8, 8, 8, 8),
+                  child: Row(
+                    children: [
+                      if (canBack) ...[
+                        _BarButton(icon: Icons.arrow_back_ios_new_rounded, onTap: () => Navigator.of(context).maybePop()),
+                        const SizedBox(width: 12),
+                      ] else
+                        const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Semantics(
+                              header: true,
+                              child: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: tt.titleLarge?.copyWith(fontWeight: FontWeight.w800, fontSize: 21, height: 1.3)),
+                            ),
+                            if (subtitle != null)
+                              Text(subtitle!, maxLines: 1, overflow: TextOverflow.ellipsis, style: tt.bodySmall?.copyWith(color: sem.mutedText)),
+                          ],
+                        ),
                       ),
-                    ),
-                    ...actions.expand((a) => [const SizedBox(width: 8), a]),
-                  ],
+                      ...actions.expand((a) => [const SizedBox(width: 8), a]),
+                    ],
+                  ),
                 ),
               ),
               if (header != null) header!,
@@ -521,21 +772,10 @@ class _BarButton extends StatelessWidget {
   final IconData icon;
   final VoidCallback onTap;
   @override
-  Widget build(BuildContext context) {
-    final sem = Theme.of(context).extension<SemanticColors>()!;
-    return Material(
-      color: Theme.of(context).colorScheme.surface,
-      shape: CircleBorder(side: BorderSide(color: sem.softBorder)),
-      child: InkWell(
-        customBorder: const CircleBorder(),
-        onTap: onTap,
-        child: SizedBox(width: 48, height: 48, child: Icon(icon, size: 20)),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => GlassCircle(size: 46, onTap: onTap, child: Icon(icon, size: 19));
 }
 
-/// Round icon button for page-bar actions.
+/// Round glass icon button for page-bar actions.
 class BarAction extends StatelessWidget {
   const BarAction({super.key, required this.icon, required this.onTap, this.tooltip, this.color});
   final IconData icon;
@@ -544,23 +784,14 @@ class BarAction extends StatelessWidget {
   final Color? color;
   @override
   Widget build(BuildContext context) {
-    final sem = Theme.of(context).extension<SemanticColors>()!;
     return Tooltip(
       message: tooltip ?? '',
-      child: Material(
-        color: Theme.of(context).colorScheme.surface,
-        shape: CircleBorder(side: BorderSide(color: sem.softBorder)),
-        child: InkWell(
-          customBorder: const CircleBorder(),
-          onTap: onTap,
-          child: SizedBox(width: 48, height: 48, child: Icon(icon, size: 22, color: color)),
-        ),
-      ),
+      child: GlassCircle(size: 46, onTap: onTap, child: Icon(icon, size: 22, color: color)),
     );
   }
 }
 
-/// Flat "add" button used on every list screen.
+/// Glass "add" button used on every list screen.
 class GlowFab extends StatelessWidget {
   const GlowFab({super.key, required this.label, required this.onPressed, this.icon = Icons.add_rounded});
   final String label;
@@ -568,17 +799,34 @@ class GlowFab extends StatelessWidget {
   final IconData icon;
   @override
   Widget build(BuildContext context) {
-    return FloatingActionButton.extended(
-      onPressed: onPressed,
-      elevation: 0,
-      focusElevation: 0,
-      hoverElevation: 0,
-      highlightElevation: 0,
-      backgroundColor: Tk.accent,
-      foregroundColor: Colors.white,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
-      icon: Icon(icon, size: 24),
-      label: Text(label, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16)),
+    final r = BorderRadius.circular(30);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: r,
+        gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF2A9AA3), Tk.accent]),
+        boxShadow: const [BoxShadow(color: Color(0x661B7A82), blurRadius: 20, offset: Offset(0, 8))],
+      ),
+      child: CustomPaint(
+        foregroundPainter: _RimPainter(radius: 30, dark: _isDark(context), tint: const Color(0xFFBFF3EE), width: 1.2),
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            borderRadius: r,
+            onTap: onPressed,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(icon, size: 24, color: Colors.white),
+                  const SizedBox(width: 10),
+                  Text(label, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16, color: Colors.white)),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
@@ -658,7 +906,7 @@ class MiniAction extends StatelessWidget {
   }
 }
 
-/// Status chip ("low stock", "expired", ...): outline and text share one solid colour.
+/// Status chip ("low stock", "expired", ...): tinted glass with a solid-colour outline.
 class StatusTag extends StatelessWidget {
   const StatusTag({super.key, required this.label, required this.color});
   final String label;
@@ -667,17 +915,18 @@ class StatusTag extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = readableOn(context, color);
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 4),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: c, width: 1.5),
+        color: c.withValues(alpha: _isDark(context) ? 0.16 : 0.10),
+        border: Border.all(color: c.withValues(alpha: 0.85), width: 1.2),
       ),
       child: Text(label, style: Theme.of(context).textTheme.labelMedium?.copyWith(color: c, fontWeight: FontWeight.w800)),
     );
   }
 }
 
-/// Pill-style segmented control replacing SegmentedButton.
+/// Pill-style segmented control: a glass channel with a glass bead selector.
 class GlassSegments<T> extends StatelessWidget {
   const GlassSegments({super.key, required this.items, required this.value, required this.onChanged});
   final List<({T value, String label})> items;
@@ -687,12 +936,13 @@ class GlassSegments<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     final sem = Theme.of(context).extension<SemanticColors>()!;
     final tt = Theme.of(context).textTheme;
+    final dark = _isDark(context);
     return Container(
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(22),
-        color: Theme.of(context).colorScheme.surface,
-        border: Border.all(color: sem.softBorder, width: 1.5),
+        borderRadius: BorderRadius.circular(24),
+        color: dark ? const Color(0x1AFFFFFF) : const Color(0x80FFFFFF),
+        border: Border.all(color: dark ? const Color(0x33FFFFFF) : const Color(0xFFFFFFFF), width: 1.2),
       ),
       child: Row(
         children: items.map((it) {
@@ -706,8 +956,16 @@ class GlassSegments<T> extends StatelessWidget {
                 curve: Curves.easeOut,
                 padding: const EdgeInsets.symmetric(vertical: 13),
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(18),
-                  color: sel ? Tk.accent : Colors.transparent,
+                  borderRadius: BorderRadius.circular(20),
+                  gradient: sel
+                      ? LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: dark ? const [Color(0x59FFFFFF), Color(0x1FFFFFFF)] : const [Color(0xFFFFFFFF), Color(0xFFE6ECF2)],
+                        )
+                      : null,
+                  border: sel ? Border.all(color: dark ? const Color(0x59FFFFFF) : const Color(0xFFFFFFFF), width: 1) : null,
+                  boxShadow: sel ? [BoxShadow(color: dark ? const Color(0x40000000) : const Color(0x203A4A5C), blurRadius: 8, offset: const Offset(0, 3))] : null,
                 ),
                 alignment: Alignment.center,
                 child: Text(
@@ -716,7 +974,7 @@ class GlassSegments<T> extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: tt.labelLarge?.copyWith(
                     fontWeight: FontWeight.w800,
-                    color: sel ? Colors.white : sem.mutedText,
+                    color: sel ? Theme.of(context).colorScheme.onSurface : sem.mutedText,
                   ),
                 ),
               ),
@@ -763,10 +1021,8 @@ class GlassEmpty extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
-              width: 88,
-              height: 88,
-              decoration: BoxDecoration(shape: BoxShape.circle, color: sem.raised),
+            GlassCircle(
+              size: 88,
               child: Icon(icon, size: 42, color: sem.accentText),
             ),
             const SizedBox(height: Tk.s12),
@@ -909,4 +1165,162 @@ Widget bentoList({required EdgeInsetsGeometry padding, required List<Widget> chi
       );
     },
   );
+}
+
+
+// ─────────────────────────────────────────────────────────────────────────
+// Brand header
+// ─────────────────────────────────────────────────────────────────────────
+
+/// The app logo (gold bowl with leaves).
+class BrandLogo extends StatelessWidget {
+  const BrandLogo({super.key, this.height = 44});
+  final double height;
+  @override
+  Widget build(BuildContext context) => Image.asset('assets/logo_mark_gold.png', height: height, fit: BoxFit.contain, semanticLabel: 'Tawfeeri');
+}
+
+/// Gregorian date for the header, e.g. "١٩ ديسمبر ٢٠٢٦" / "19 December 2026".
+String gregorianDate(BuildContext context, [DateTime? now]) {
+  final lang = Localizations.localeOf(context).languageCode;
+  final d = DateFormat('d MMMM yyyy', lang).format(now ?? DateTime.now());
+  if (lang != 'ar') return d;
+  const west = '0123456789';
+  const east = '٠١٢٣٤٥٦٧٨٩';
+  return d.split('').map((ch) {
+    final i = west.indexOf(ch);
+    return i < 0 ? ch : east[i];
+  }).join();
+}
+
+/// Top bar of the design: greeting + avatar on one side, date + bell on the
+/// other, and the logo hanging from the centre in its own glass tab.
+class AppHeader extends StatelessWidget {
+  const AppHeader({
+    super.key,
+    required this.greeting,
+    required this.name,
+    required this.avatar,
+    required this.onBell,
+    this.unread = false,
+    this.bellTooltip = '',
+  });
+  final String greeting, name;
+  final Widget avatar;
+  final VoidCallback onBell;
+  final bool unread;
+  final String bellTooltip;
+
+  @override
+  Widget build(BuildContext context) {
+    final tt = Theme.of(context).textTheme;
+    final sem = context.sem;
+    final cs = Theme.of(context).colorScheme;
+    return SizedBox(
+      height: 84,
+      child: Stack(
+        clipBehavior: Clip.none,
+        alignment: Alignment.topCenter,
+        children: [
+          Positioned.fill(
+            bottom: 12,
+            child: GlassBar(
+              radius: 34,
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: Row(
+                children: [
+                  // Start side: bell + Gregorian date.
+                  Expanded(
+                    child: Row(
+                      children: [
+                        Tooltip(
+                          message: bellTooltip,
+                          child: GlassCircle(
+                            size: 44,
+                            onTap: onBell,
+                            child: Stack(
+                              clipBehavior: Clip.none,
+                              children: [
+                                Icon(Icons.notifications_none_rounded, size: 23, color: cs.onSurface),
+                                if (unread)
+                                  PositionedDirectional(
+                                    end: 1,
+                                    top: 0,
+                                    child: Container(
+                                      width: 9,
+                                      height: 9,
+                                      decoration: BoxDecoration(color: sem.accentText, shape: BoxShape.circle, border: Border.all(color: cs.surface, width: 1.4)),
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Flexible(
+                          child: Text(
+                            gregorianDate(context),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: tt.labelLarge?.copyWith(color: cs.onSurface, fontWeight: FontWeight.w700, fontSize: 12.5),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 118),
+                  // End side: greeting + avatar with online dot.
+                  Expanded(
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        Flexible(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: [
+                              Text(greeting, maxLines: 1, overflow: TextOverflow.ellipsis, style: tt.labelMedium?.copyWith(color: sem.mutedText, fontSize: 12)),
+                              Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w800, fontSize: 14.5, height: 1.25)),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Stack(
+                          clipBehavior: Clip.none,
+                          children: [
+                            avatar,
+                            PositionedDirectional(
+                              end: 0,
+                              bottom: 0,
+                              child: Container(
+                                width: 12,
+                                height: 12,
+                                decoration: BoxDecoration(color: sem.success, shape: BoxShape.circle, border: Border.all(color: cs.surface, width: 2)),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          // Centre tab: the logo, hanging below the bar.
+          Positioned(
+            top: 0,
+            child: SizedBox(
+              width: 112,
+              height: 84,
+              child: GlassBar(
+                radius: 30,
+                child: Center(child: BrandLogo(height: 44)),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }

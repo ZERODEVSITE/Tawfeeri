@@ -604,7 +604,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         counterText: '',
         prefixIcon: Icon(icon, color: context.sem.accentText),
         filled: true,
-        fillColor: context.cs.surface,
+        fillColor: glassFill(context),
         contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(24),
@@ -757,7 +757,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
-        color: context.cs.surface,
+        color: glassFill(context),
         borderRadius: BorderRadius.circular(22),
         border: Border.all(color: count > 0 ? Tk.accent : context.sem.softBorder, width: count > 0 ? 1.6 : 1),
       ),

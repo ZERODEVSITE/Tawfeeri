@@ -65,7 +65,8 @@ class AppTheme {
     final radius = BorderRadius.circular(Tk.r16);
 
     return base.copyWith(
-      scaffoldBackgroundColor: bg,
+      // Transparent: every route paints the glass backdrop (AppBackdrop) itself.
+      scaffoldBackgroundColor: Colors.transparent,
       extensions: [sem],
       textTheme: base.textTheme
           .apply(bodyColor: scheme.onSurface, displayColor: scheme.onSurface, fontFamily: font)
@@ -76,17 +77,17 @@ class AppTheme {
             labelLarge: base.textTheme.labelLarge?.copyWith(fontSize: 14, height: 1.3),
           ),
       appBarTheme: AppBarTheme(
-        backgroundColor: bg, foregroundColor: scheme.onSurface, elevation: 0, scrolledUnderElevation: 0,
+        backgroundColor: Colors.transparent, foregroundColor: scheme.onSurface, elevation: 0, scrolledUnderElevation: 0,
         centerTitle: false,
         systemOverlayStyle: overlayFor(b),
         titleTextStyle: TextStyle(fontFamily: font, fontSize: 20, fontWeight: FontWeight.w600, color: scheme.onSurface),
       ),
       cardTheme: CardThemeData(
         color: scheme.surface, elevation: 0, margin: EdgeInsets.zero,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Tk.r28), side: BorderSide(color: sem.softBorder)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Tk.r28), side: BorderSide(color: isDark ? const Color(0x33FFFFFF) : const Color(0x99FFFFFF), width: 1.2)),
       ),
       inputDecorationTheme: InputDecorationTheme(
-        filled: true, fillColor: scheme.surface,
+        filled: true, fillColor: isDark ? const Color(0x14FFFFFF) : const Color(0xB3FFFFFF),
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
         hintStyle: TextStyle(fontFamily: font, color: sem.mutedText),
         labelStyle: TextStyle(fontFamily: font, color: sem.mutedText),
@@ -115,15 +116,15 @@ class AppTheme {
         ),
       ),
       navigationBarTheme: NavigationBarThemeData(
-        backgroundColor: scheme.surface, surfaceTintColor: Colors.transparent,
-        indicatorColor: Tk.accent, height: 72,
+        backgroundColor: Colors.transparent, surfaceTintColor: Colors.transparent,
+        indicatorColor: isDark ? const Color(0x26FFFFFF) : const Color(0x99FFFFFF), height: 72,
         labelTextStyle: WidgetStateProperty.resolveWith((st) => TextStyle(
           fontFamily: font, fontSize: 11.5,
           fontWeight: st.contains(WidgetState.selected) ? FontWeight.w700 : FontWeight.w500,
           color: st.contains(WidgetState.selected) ? scheme.onSurface : sem.mutedText,
         )),
         iconTheme: WidgetStateProperty.resolveWith((st) =>
-            IconThemeData(color: st.contains(WidgetState.selected) ? Colors.white : sem.mutedText)),
+            IconThemeData(color: st.contains(WidgetState.selected) ? scheme.onSurface : sem.mutedText)),
       ),
       dialogTheme: DialogThemeData(
         backgroundColor: scheme.surface,
@@ -146,7 +147,7 @@ class AppTheme {
       chipTheme: base.chipTheme.copyWith(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Tk.r12)),
         side: BorderSide(color: sem.softBorder),
-        backgroundColor: scheme.surface,
+        backgroundColor: isDark ? const Color(0x14FFFFFF) : const Color(0xB3FFFFFF),
         selectedColor: Tk.accent,
         labelStyle: TextStyle(fontFamily: font, color: scheme.onSurface),
         secondaryLabelStyle: TextStyle(fontFamily: font, color: Colors.white),

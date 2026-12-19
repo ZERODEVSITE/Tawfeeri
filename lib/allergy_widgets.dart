@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:tawfeeri/design_kit.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:tawfeeri/allergy.dart';
 import 'package:tawfeeri/app_localizations.dart';
@@ -21,7 +22,7 @@ class AllergyWarning extends ConsumerWidget {
       margin: const EdgeInsets.only(top: 16),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: context.cs.surface,
+        color: glassFill(context),
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: color, width: 1.6),
       ),

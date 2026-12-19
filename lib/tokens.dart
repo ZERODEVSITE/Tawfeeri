@@ -1,42 +1,48 @@
 import 'package:flutter/material.dart';
 
-/// Design tokens for TAWFEERI.
+/// Design tokens for TAWFEERI: the "liquid glass" system.
 ///
 /// Rules of the system:
-///  * One brand colour ([accent]) used as a solid fill, never as a gradient.
-///  * Every surface is a flat neutral. No tints of the brand colour are
-///    laid over a neutral, so two shades of one hue never sit together.
-///  * Dark mode is a calm graphite, not pure black, so text does not glare.
+///  * Surfaces are frosted glass: a soft white-to-transparent gradient with a
+///    bright rim on the top edge and a faint one at the bottom.
+///  * Dark mode is a deep blue-black, light mode is a cool pearl white.
+///  * Teal [accent] is the only brand colour; green / amber / blue tints are
+///    used only to tell categories apart (meal cards, status).
 class Tk {
   Tk._();
 
   /// Brand fill. White text on it passes AA in both themes.
-  static const accent = Color(0xFF2D5BE3);
+  static const accent = Color(0xFF1B7A82);
 
   /// Brand colour when used as text or an icon on a dark surface.
-  static const accentOnDark = Color(0xFF7B9BFF);
+  static const accentOnDark = Color(0xFF8CE6DC);
 
   static const gold = Color(0xFFB8913F); // logo gold (logo only)
   static const onAccent = Color(0xFFFFFFFF);
 
-  static const bgLight = Color(0xFFF2F3F6);
-  static const bgDark = Color(0xFF0A0B0E);
-  static const surfaceLight = Color(0xFFFFFFFF);
-  static const surfaceDark = Color(0xFF14161A);
-  static const raisedLight = Color(0xFFE9EBF0);
-  static const raisedDark = Color(0xFF1D2026);
-  static const borderLight = Color(0xFFD3D7DF);
-  static const borderDark = Color(0xFF2B2F37);
-  static const textLight = Color(0xFF0E1116);
-  static const textDark = Color(0xFFEEF0F4);
-  static const mutedLight = Color(0xFF4F5664);
-  static const mutedDark = Color(0xFFA0A7B3);
+  static const bgLight = Color(0xFFEDF1F5);
+  static const bgDark = Color(0xFF06090D);
+  static const surfaceLight = Color(0xFFF7F9FB);
+  static const surfaceDark = Color(0xFF131920);
+  static const raisedLight = Color(0xFFE3E9EF);
+  static const raisedDark = Color(0xFF1C242D);
+  static const borderLight = Color(0xFFC3CCD6);
+  static const borderDark = Color(0xFF3A4551);
+  static const textLight = Color(0xFF0B1118);
+  static const textDark = Color(0xFFF3F6F9);
+  static const mutedLight = Color(0xFF3F4A57);
+  static const mutedDark = Color(0xFFB4BDC8);
 
-  static const success = Color(0xFF1E8A4C);
-  static const warning = Color(0xFFB97800);
-  static const error = Color(0xFFC93A32);
+  static const success = Color(0xFF18803F);
+  static const warning = Color(0xFFA86A00);
+  static const error = Color(0xFFC0352D);
 
   static const logoBackground = Color(0xFF05070D);
+
+  // Category tints used on meal cards (same three hues as the design).
+  static const tintGreen = Color(0xFF7DA35A);
+  static const tintTeal = Color(0xFF3FA7A0);
+  static const tintAmber = Color(0xFFD08B4C);
 
   static const r8 = 8.0, r12 = 12.0, r16 = 16.0, r20 = 20.0, r28 = 28.0;
   static const s4 = 4.0, s8 = 8.0, s12 = 12.0, s16 = 16.0, s20 = 20.0, s24 = 24.0, s32 = 32.0;
@@ -73,8 +79,8 @@ class SemanticColors extends ThemeExtension<SemanticColors> {
     raised: Tk.raisedLight, accentText: Tk.accent,
   );
   static const dark = SemanticColors(
-    success: Color(0xFF4CC585), warning: Color(0xFFF0B93E), danger: Color(0xFFF2786F),
-    info: Tk.accentOnDark, gold: Color(0xFFD6B062), softBorder: Tk.borderDark, mutedText: Tk.mutedDark,
+    success: Color(0xFF5FE0A0), warning: Color(0xFFFFC95C), danger: Color(0xFFFF8A80),
+    info: Tk.accentOnDark, gold: Color(0xFFE6C078), softBorder: Tk.borderDark, mutedText: Tk.mutedDark,
     raised: Tk.raisedDark, accentText: Tk.accentOnDark,
   );
 

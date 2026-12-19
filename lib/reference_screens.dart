@@ -402,10 +402,7 @@ class _ReferenceScreenState extends State<ReferenceScreen> {
 /// Solid brand banner that opens each kitchen guide.
 Widget _hero(BuildContext context, IconData icon, String title, String sub) => Container(
       padding: const EdgeInsets.all(Tk.s16),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(Tk.r28),
-        color: Tk.accent,
-      ),
+      decoration: tealGlassDecoration(Tk.r28),
       child: Row(children: [
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
