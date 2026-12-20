@@ -31,7 +31,7 @@ class SplashScreen extends ConsumerStatefulWidget {
 /// the logo (the bowl, then its two leaves) grows out of that point.
 /// Exit: everything fades out and the app fades in.
 class _SplashScreenState extends ConsumerState<SplashScreen> with TickerProviderStateMixin {
-  late final AnimationController _ctrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 5400));
+  late final AnimationController _ctrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 6600));
   late final AnimationController _exit = AnimationController(vsync: this, duration: const Duration(milliseconds: 380));
   ui.Image? _img;
   bool _navigated = false;
@@ -120,9 +120,9 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with TickerProvider
                 animation: Listenable.merge([_ctrl, _exit]),
                 builder: (context, _) {
                   final ex = Curves.easeIn.transform(_exit.value);
-                  final titleP = _t(0.72, 0.88, Curves.easeOutCubic);
-                  final tagP = _t(0.78, 0.93);
-                  final footP = _t(0.86, 1.0);
+                  final titleP = _t(0.711, 0.842, Curves.easeOutCubic);
+                  final tagP = _t(0.76, 0.882);
+                  final footP = _t(0.825, 0.97);
                   final out = (1 - ex).clamp(0.0, 1.0);
                   return Stack(
                     fit: StackFit.expand,
@@ -205,7 +205,7 @@ class _SplashPainter extends CustomPainter {
   final double t, ex;
 
   /// Moment the icons collapse into one point (t-units).
-  static const double _lock = 0.62;
+  static const double _lock = 0.629;
 
   /// Where the leaves end and the bowl begins in splash_mark.png (309 px high).
   static const double _split = 88 / 309;
@@ -214,12 +214,12 @@ class _SplashPainter extends CustomPainter {
   double _ringR(Size size) => size.shortestSide * 0.34;
 
   /// How far the ring has collapsed at time [tt]: 0 = full ring, 1 = a point.
-  double _collapse(double tt) => Curves.easeInCubic.transform(((tt - 0.46) / (_lock - 0.46)).clamp(0.0, 1.0));
+  double _collapse(double tt) => Curves.easeInCubic.transform(((tt - 0.47) / (_lock - 0.47)).clamp(0.0, 1.0));
 
   /// Position of icon [i] at time [tt]: an even ring that spins, then tightens into the centre.
   Offset _orbit(int i, double tt, Size size) {
-    final u = ((tt - 0.02) / 0.6).clamp(0.0, 1.0);
-    final spin = math.pi * 2 * (0.8 * u + 1.4 * u * u * u);
+    final u = ((tt - 0.02) / 0.609).clamp(0.0, 1.0);
+    final spin = math.pi * 2 * (0.9 * u + 0.35 * u * u * u);
     final a = i * math.pi * 2 / glyphs.length + spin;
     final r = _ringR(size) * (1 - _collapse(tt));
     return rect.center + Offset(math.cos(a), math.sin(a)) * r;
@@ -283,13 +283,13 @@ class _SplashPainter extends CustomPainter {
     }
 
     // 2. Burst at the moment of collapse.
-    final b = ((t - _lock) / 0.14).clamp(0.0, 1.0);
+    final b = ((t - _lock) / 0.115).clamp(0.0, 1.0);
     if (b > 0 && b < 1) {
       final e = Curves.easeOutCubic.transform(b);
       canvas.drawCircle(centre, rect.width * 0.55 * e, Paint()..color = Tk.accent.withValues(alpha: 0.9 * (1 - e)));
     }
     for (var n = 0; n < 2; n++) {
-      final k = ((t - (_lock + n * 0.04)) / 0.2).clamp(0.0, 1.0);
+      final k = ((t - (_lock + n * 0.033)) / 0.164).clamp(0.0, 1.0);
       if (k <= 0 || k >= 1) continue;
       final e = Curves.easeOutCubic.transform(k);
       canvas.drawCircle(
@@ -304,10 +304,10 @@ class _SplashPainter extends CustomPainter {
 
     // 3. The logo grows out of the burst: bowl first, then the two leaves.
     final image = img;
-    if (image != null && t >= _lock - 0.02) {
+    if (image != null && t >= _lock - 0.016) {
       final iw = image.width.toDouble(), ih = image.height.toDouble();
-      final qb = ((t - (_lock - 0.02)) / 0.14).clamp(0.0, 1.0);
-      final ql = ((t - (_lock + 0.05)) / 0.14).clamp(0.0, 1.0);
+      final qb = ((t - (_lock - 0.016)) / 0.115).clamp(0.0, 1.0);
+      final ql = ((t - (_lock + 0.041)) / 0.115).clamp(0.0, 1.0);
       final bowlScale = 0.25 + 0.75 * Curves.easeOutBack.transform(qb);
       final leafScale = Curves.easeOutBack.transform(ql);
       final alpha = (1 - ex).clamp(0.0, 1.0);
