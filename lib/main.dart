@@ -79,15 +79,12 @@ class TawfeeriApp extends ConsumerWidget {
             data: mq.copyWith(textScaler: mq.textScaler.clamp(minScaleFactor: 0.9, maxScaleFactor: 1.3)),
             // Tablets, foldables and landscape: keep the content in one
             // comfortable reading column instead of stretching edge to edge.
-            child: ColoredBox(
-              color: Theme.of(context).brightness == Brightness.dark ? const Color(0xFF0A1018) : const Color(0xFFE6ECF2),
-              child: AppBackdrop(
-                child: Center(
+            child: AppBackdrop(
+              child: Center(
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 720),
                   child: child ?? const SizedBox.shrink(),
                 ),
-              ),
               ),
             ),
           ),
