@@ -8,6 +8,7 @@ import 'package:tawfeeri/undo.dart';
 import 'package:tawfeeri/add_forms.dart';
 import 'package:tawfeeri/app_localizations.dart';
 import 'package:tawfeeri/auto_backup.dart';
+import 'package:tawfeeri/common_widgets.dart' show localizeDigits;
 import 'package:tawfeeri/design_kit.dart';
 import 'package:tawfeeri/invoices_screen.dart';
 import 'package:tawfeeri/lucide_icons.dart';
@@ -327,6 +328,14 @@ class HouseholdScreen extends ConsumerWidget {
     final l10n = AppL10n.of(context);
     final membersAsync = ref.watch(householdMembersProvider);
 
+    String ageLabel(String? g) => switch (g) {
+          'child' => l10n.ageChild,
+          'teen' => l10n.ageTeen,
+          'senior' => l10n.ageSenior,
+          _ => l10n.ageAdult,
+        };
+    String digits(String v) => localizeDigits(v, Localizations.localeOf(context).languageCode);
+
     return AppPage(
       title: l10n.householdTitle,
       fab: AppFab(label: l10n.addMember, icon: LucideIcons.userPlus, onPressed: () => _open(context, ref)),
@@ -343,46 +352,168 @@ class HouseholdScreen extends ConsumerWidget {
             );
           }
           final portions = members.fold<double>(0, (s, m) => s + m.portionFactor);
-          return bentoList(
+          // Count per age group, in a fixed order.
+          final groups = <String, int>{};
+          for (final m in members) {
+            final g = m.ageGroup ?? 'adult';
+            groups[g] = (groups[g] ?? 0) + 1;
+          }
+          final order = ['adult', 'teen', 'child', 'senior'].where(groups.containsKey).toList();
+          final shown = members.take(4).toList();
+          final more = members.length - shown.length;
+          return ListView(
             padding: const EdgeInsets.fromLTRB(Tk.s16, 4, Tk.s16, 110),
             children: [
-              ManageHero(
-                icon: LucideIcons.users,
-                label: l10n.householdCount,
-                value: l10n.membersCount(members.length),
-                stats: [(label: l10n.portionFactor, value: fmtNum(portions))],
-              ),
-              for (final m in members)
-                BentoTile(
-                  onTap: () => _open(context, ref, existing: m),
-                  leading: Container(
-                    width: 44,
-                    height: 44,
-                    alignment: Alignment.center,
-                    decoration: const BoxDecoration(shape: BoxShape.circle, color: Tk.accent),
-                    child: Text(m.name.isNotEmpty ? m.name.characters.first.toUpperCase() : '?',
-                        style: const TextStyle(color: Tk.onAccent, fontWeight: FontWeight.w800, fontSize: 18)),
-                  ),
-                  title: m.name,
-                  subtitle: '${switch (m.ageGroup) {
-                    'child' => l10n.ageChild,
-                    'teen' => l10n.ageTeen,
-                    'senior' => l10n.ageSenior,
-                    _ => l10n.ageAdult,
-                  }} • ${fmtNum(m.portionFactor)}',
-                  extra: m.allergies != null ? StatusTag(label: m.allergies!, color: context.sem.danger) : null,
-                  trailing: MiniAction(
-                    icon: LucideIcons.trash2,
-                    color: context.sem.danger,
-                    onTap: () async {
-                      if (m.id == null) return;
-                      await deleteWithUndo(context, ref, 'household_members', m.id!);
-                    },
+              Reveal(
+                child: HeroCard(
+                  padding: const EdgeInsets.all(20),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(l10n.householdCount, style: context.tt.bodySmall?.copyWith(color: context.sem.mutedText)),
+                                const SizedBox(height: 2),
+                                FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  alignment: AlignmentDirectional.centerStart,
+                                  child: Text(l10n.membersCount(members.length), style: context.tt.displaySmall?.copyWith(fontSize: 44, fontWeight: FontWeight.w900, height: 1.1)),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          // Overlapping initials of the first members.
+                          SizedBox(
+                            height: 48,
+                            width: 48.0 + (shown.length + (more > 0 ? 1 : 0) - 1) * 30,
+                            child: Stack(
+                              children: [
+                                for (var i = 0; i < shown.length; i++)
+                                  PositionedDirectional(
+                                    start: i * 30.0,
+                                    child: _MemberAvatar(name: shown[i].name, size: 48, ring: true),
+                                  ),
+                                if (more > 0)
+                                  PositionedDirectional(
+                                    start: shown.length * 30.0,
+                                    child: Container(
+                                      width: 48,
+                                      height: 48,
+                                      alignment: Alignment.center,
+                                      decoration: BoxDecoration(
+                                        shape: BoxShape.circle,
+                                        color: context.sem.raised,
+                                        border: Border.all(color: context.sem.cardFill, width: 3),
+                                      ),
+                                      child: Text('+${digits('$more')}', style: context.tt.labelMedium?.copyWith(fontWeight: FontWeight.w900)),
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: Tk.s16),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
+                          for (final g in order) AppChip(label: '${ageLabel(g)}  ${digits('${groups[g]}')}', icon: LucideIcons.users),
+                        ],
+                      ),
+                      const SizedBox(height: Tk.s16),
+                      Container(
+                        padding: const EdgeInsets.all(14),
+                        decoration: BoxDecoration(color: context.sem.raised, borderRadius: BorderRadius.circular(16)),
+                        child: Row(
+                          children: [
+                            Icon(LucideIcons.utensils, size: 20, color: context.sem.accentText),
+                            const SizedBox(width: 10),
+                            Expanded(child: Text(l10n.portionFactor, style: context.tt.bodyMedium?.copyWith(fontWeight: FontWeight.w700))),
+                            Text(digits(fmtNum(portions)), style: context.tt.titleMedium?.copyWith(fontWeight: FontWeight.w900, color: context.sem.accentText)),
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
                 ),
+              ),
+              const SizedBox(height: Tk.s20),
+              AppSection(l10n.householdTitle),
+              for (final m in members) ...[
+                AppCard(
+                  radius: 22,
+                  padding: const EdgeInsets.all(14),
+                  onTap: () => _open(context, ref, existing: m),
+                  child: Row(
+                    children: [
+                      _MemberAvatar(name: m.name, size: 54),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(m.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.tt.titleSmall?.copyWith(fontWeight: FontWeight.w900, fontSize: 16)),
+                            const SizedBox(height: 8),
+                            Wrap(
+                              spacing: 6,
+                              runSpacing: 6,
+                              children: [
+                                AppChip(label: ageLabel(m.ageGroup)),
+                                AppChip(label: '×${digits(fmtNum(m.portionFactor))}', icon: LucideIcons.utensils),
+                                if (m.allergies != null && m.allergies!.isNotEmpty) AppChip(label: m.allergies!, icon: LucideIcons.alertTriangle, color: context.sem.danger),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      MiniAction(
+                        icon: LucideIcons.trash2,
+                        color: context.sem.danger,
+                        onTap: () async {
+                          if (m.id == null) return;
+                          await deleteWithUndo(context, ref, 'household_members', m.id!);
+                        },
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 10),
+              ],
             ],
           );
         },
+      ),
+    );
+  }
+}
+
+/// Round avatar with the member's initial on solid petrol.
+class _MemberAvatar extends StatelessWidget {
+  const _MemberAvatar({required this.name, required this.size, this.ring = false});
+  final String name;
+  final double size;
+  final bool ring;
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: size,
+      height: size,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: Tk.accent,
+        border: ring ? Border.all(color: context.sem.cardFill, width: 3) : null,
+      ),
+      child: Text(
+        name.isNotEmpty ? name.characters.first.toUpperCase() : '?',
+        style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: size * 0.4),
       ),
     );
   }
