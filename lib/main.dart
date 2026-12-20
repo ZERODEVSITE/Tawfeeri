@@ -14,6 +14,7 @@ import 'package:tawfeeri/notification_service.dart';
 import 'package:tawfeeri/app_router.dart';
 import 'package:tawfeeri/storage_service.dart';
 import 'package:tawfeeri/design_kit.dart';
+import 'package:tawfeeri/tokens.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -79,13 +80,23 @@ class TawfeeriApp extends ConsumerWidget {
             data: mq.copyWith(textScaler: mq.textScaler.clamp(minScaleFactor: 0.9, maxScaleFactor: 1.3)),
             // Tablets, foldables and landscape: keep the content in one
             // comfortable reading column instead of stretching edge to edge.
-            child: AppBackdrop(
+            child: ValueListenableBuilder<bool>(
+              valueListenable: AppChrome.splashActive,
               child: Center(
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 720),
                   child: child ?? const SizedBox.shrink(),
                 ),
               ),
+              builder: (context, splash, column) {
+                final dark = Theme.of(context).brightness == Brightness.dark;
+                return AnimatedContainer(
+                  duration: const Duration(milliseconds: 450),
+                  curve: Curves.easeOut,
+                  color: (splash || dark) ? Tk.bgDark : Tk.bgLight,
+                  child: column,
+                );
+              },
             ),
           ),
         );
