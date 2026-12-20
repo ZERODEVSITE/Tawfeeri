@@ -16,6 +16,9 @@ import 'package:tawfeeri/text_utils.dart';
 import 'package:tawfeeri/tr.dart';
 import 'package:tawfeeri/tokens.dart';
 
+/// Digits in the app language (Arabic-Indic in Arabic).
+String nd(BuildContext context, int n) => localizeDigits('$n', Localizations.localeOf(context).languageCode);
+
 class BudgetScreen extends ConsumerWidget {
   const BudgetScreen({super.key});
 
@@ -56,64 +59,85 @@ class BudgetScreen extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(Tk.s16, 4, Tk.s16, 110),
         children: [
+          // 1. The budget
           sumAsync.when(
-            loading: () => const SkeletonBlock(height: 230, glow: true),
+            loading: () => const SkeletonBlock(height: 330, glow: true),
             error: (_, __) => AppEmpty(icon: LucideIcons.alertCircle, message: l10n.errorGeneric),
             data: (sum) {
               final active = sum.activeBudget;
-              final ratio = (active != null && active.amount.minor > 0)
-                  ? (sum.spentInPeriod.minor / active.amount.minor).clamp(0.0, 1.0)
-                  : 0.0;
+              final ratio = (active != null && active.amount.minor > 0) ? (sum.spentInPeriod.minor / active.amount.minor).clamp(0.0, 1.0) : 0.0;
+              final usedPct = (ratio * 100).round();
+              final statusColor = sum.isExceeded ? context.sem.danger : (sum.isNearLimit ? context.sem.warning : context.sem.success);
+              final statusText = sum.isExceeded ? l10n.budgetExceededAlert : (sum.isNearLimit ? l10n.budgetNearAlert : ds.statusGood);
               final barColor = sum.isExceeded ? context.sem.danger : (sum.isNearLimit ? context.sem.warning : Tk.accent);
               return Reveal(
-                child: AppCard(
-                  glow: true,
-                  padding: const EdgeInsets.all(Tk.s16),
+                child: HeroCard(
+                  padding: const EdgeInsets.all(20),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Row(
                         children: [
-                          Expanded(child: CardEyebrow(l10n.currentBudget)),
-                          AppPill(label: l10n.edit, icon: LucideIcons.slidersHorizontal, onTap: () => _setBudget(context, ref, active)),
+                          Expanded(child: Text(l10n.currentBudget, style: context.tt.titleMedium?.copyWith(fontWeight: FontWeight.w900))),
+                          if (active != null)
+                            AppChip(
+                              icon: sum.isExceeded || sum.isNearLimit ? LucideIcons.alertTriangle : Icons.check_rounded,
+                              color: statusColor,
+                              label: statusText,
+                            ),
                         ],
                       ),
-                      const SizedBox(height: 6),
-                      Text(l10n.remainingBudget, style: context.tt.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
-                      const SizedBox(height: 4),
+                      const SizedBox(height: Tk.s16),
+                      Text(l10n.remainingBudget, style: context.tt.bodySmall?.copyWith(color: context.sem.mutedText)),
+                      const SizedBox(height: 2),
                       FittedBox(
                         fit: BoxFit.scaleDown,
                         alignment: AlignmentDirectional.centerStart,
                         child: Text(
                           formatMoney(sum.remaining, context),
-                          style: context.tt.displaySmall?.copyWith(fontWeight: FontWeight.w800, color: barColor, height: 1.1),
+                          style: context.tt.displaySmall?.copyWith(fontSize: 52, fontWeight: FontWeight.w900, color: sum.isExceeded ? context.sem.danger : context.cs.onSurface, height: 1.1),
                         ),
                       ),
                       if (active != null) ...[
                         const SizedBox(height: Tk.s16),
-                        AppProgress(value: 1 - ratio, color: barColor),
+                        AppProgress(value: ratio, height: 14, color: barColor),
                         const SizedBox(height: 8),
-                        Text(
-                          '${((1 - ratio) * 100).round()}% ${ds.leftPct}',
-                          style: context.tt.labelMedium?.copyWith(color: barColor, fontWeight: FontWeight.w700),
+                        Row(
+                          children: [
+                            Text('${nd(context, usedPct)}% ${ds.consumed}', style: context.tt.labelLarge?.copyWith(fontWeight: FontWeight.w800)),
+                            const Spacer(),
+                            Text('${nd(context, 100 - usedPct)}% ${ds.leftPct}', style: context.tt.labelLarge?.copyWith(color: context.sem.mutedText, fontWeight: FontWeight.w700)),
+                          ],
+                        ),
+                        const SizedBox(height: Tk.s16),
+                        Row(
+                          children: [
+                            Expanded(child: _StatCell(icon: LucideIcons.wallet, label: l10n.budgetAmount, value: formatMoney(active.amount, context))),
+                            const SizedBox(width: 10),
+                            Expanded(child: _StatCell(icon: LucideIcons.receipt, label: l10n.spentSoFar, value: formatMoney(sum.spentInPeriod, context))),
+                          ],
+                        ),
+                        const SizedBox(height: 10),
+                        Row(
+                          children: [
+                            Expanded(child: _StatCell(icon: LucideIcons.calendar, label: l10n.avgDailySpend, value: formatMoney(sum.avgDailySpend, context))),
+                            const SizedBox(width: 10),
+                            Expanded(child: _StatCell(icon: Icons.trending_up_rounded, label: l10n.weeklySpend, value: formatMoney(sum.weeklySpend, context))),
+                          ],
                         ),
                       ] else ...[
-                        const SizedBox(height: 8),
-                        Text(l10n.noBudgetSet, style: context.tt.bodyMedium?.copyWith(color: context.sem.mutedText)),
+                        const SizedBox(height: Tk.s12),
+                        Text(l10n.noBudgetSet, style: context.tt.bodyMedium?.copyWith(color: context.sem.mutedText, height: 1.5)),
                       ],
-                      const SizedBox(height: Tk.s12),
-                      Row(
-                        children: [
-                          Expanded(child: _Stat(label: l10n.budgetAmount, value: active != null ? formatMoney(active.amount, context) : '-')),
-                          Expanded(child: _Stat(label: l10n.spentSoFar, value: formatMoney(sum.spentInPeriod, context))),
-                        ],
-                      ),
-                      const SizedBox(height: 14),
-                      Row(
-                        children: [
-                          Expanded(child: _Stat(label: l10n.avgDailySpend, value: formatMoney(sum.avgDailySpend, context))),
-                          Expanded(child: _Stat(label: l10n.weeklySpend, value: formatMoney(sum.weeklySpend, context))),
-                        ],
+                      const SizedBox(height: Tk.s16),
+                      SizedBox(
+                        width: double.infinity,
+                        child: AppPill(
+                          label: active != null ? l10n.edit : l10n.setBudgetNow,
+                          icon: LucideIcons.slidersHorizontal,
+                          filled: true,
+                          onTap: () => _setBudget(context, ref, active),
+                        ),
                       ),
                     ],
                   ),
@@ -121,64 +145,85 @@ class BudgetScreen extends ConsumerWidget {
               );
             },
           ),
-          const SizedBox(height: Tk.s12),
+          const SizedBox(height: Tk.s20),
+
+          // 2. Last 7 days
           AppSection(ds.weekTitle),
           chartAsync.when(
-            loading: () => const SkeletonBlock(height: 150),
+            loading: () => const SkeletonBlock(height: 200),
             error: (_, __) => const SizedBox.shrink(),
             data: (points) {
               final maxY = points.fold<double>(10, (m, p) => p.total.major > m ? p.total.major.toDouble() : m) * 1.2;
+              final total = points.fold<int>(0, (a, p) => a + p.total.minor);
               return AppCard(
-                padding: const EdgeInsets.fromLTRB(Tk.s16, Tk.s12, Tk.s16, Tk.s12),
-                child: SizedBox(
-                  height: 160,
-                  child: BarChart(
-                    BarChartData(
-                      maxY: maxY,
-                      borderData: FlBorderData(show: false),
-                      gridData: const FlGridData(show: false),
-                      barTouchData: BarTouchData(enabled: false),
-                      titlesData: FlTitlesData(
-                        topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                        rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                        leftTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                        bottomTitles: AxisTitles(
-                          sideTitles: SideTitles(
-                            showTitles: true,
-                            getTitlesWidget: (val, _) {
-                              final i = val.toInt();
-                              if (i < 0 || i >= points.length) return const SizedBox.shrink();
-                              return Padding(
-                                padding: const EdgeInsets.only(top: 6),
-                                child: Text(points[i].day.substring(8, 10), style: context.tt.labelSmall?.copyWith(color: context.sem.mutedText)),
-                              );
-                            },
+                radius: 24,
+                padding: const EdgeInsets.fromLTRB(Tk.s16, Tk.s16, Tk.s16, Tk.s12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(l10n.weeklySpend, style: context.tt.labelMedium?.copyWith(color: context.sem.mutedText)),
+                    const SizedBox(height: 2),
+                    Text(formatMoney(Money(total), context), style: context.tt.headlineSmall?.copyWith(fontWeight: FontWeight.w900)),
+                    const SizedBox(height: Tk.s12),
+                    SizedBox(
+                      height: 150,
+                      child: BarChart(
+                        BarChartData(
+                          maxY: maxY,
+                          borderData: FlBorderData(show: false),
+                          gridData: const FlGridData(show: false),
+                          barTouchData: BarTouchData(enabled: false),
+                          titlesData: FlTitlesData(
+                            topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                            rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                            leftTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                            bottomTitles: AxisTitles(
+                              sideTitles: SideTitles(
+                                showTitles: true,
+                                getTitlesWidget: (val, _) {
+                                  final i = val.toInt();
+                                  if (i < 0 || i >= points.length) return const SizedBox.shrink();
+                                  final today = i == points.length - 1;
+                                  return Padding(
+                                    padding: const EdgeInsets.only(top: 6),
+                                    child: Text(
+                                      nd(context, int.tryParse(points[i].day.substring(8, 10)) ?? 0),
+                                      style: context.tt.labelSmall?.copyWith(
+                                        color: today ? context.cs.onSurface : context.sem.mutedText,
+                                        fontWeight: today ? FontWeight.w900 : FontWeight.w500,
+                                      ),
+                                    ),
+                                  );
+                                },
+                              ),
+                            ),
+                          ),
+                          barGroups: List.generate(
+                            points.length,
+                            (i) => BarChartGroupData(
+                              x: i,
+                              barRods: [
+                                BarChartRodData(
+                                  toY: points[i].total.major.toDouble(),
+                                  color: i == points.length - 1 ? Tk.accent : Tk.accent.withValues(alpha: 0.38),
+                                  width: 18,
+                                  borderRadius: BorderRadius.circular(8),
+                                  backDrawRodData: BackgroundBarChartRodData(show: true, toY: maxY, color: context.sem.raised),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                       ),
-                      barGroups: List.generate(
-                        points.length,
-                        (i) => BarChartGroupData(
-                          x: i,
-                          barRods: [
-                            BarChartRodData(
-                              toY: points[i].total.major.toDouble(),
-                              color: Tk.accent,
-                              width: 16,
-                              borderRadius: BorderRadius.circular(8),
-                              backDrawRodData: BackgroundBarChartRodData(show: true, toY: maxY, color: context.sem.softBorder),
-                            ),
-                          ],
-                        ),
-                      ),
                     ),
-                  ),
+                  ],
                 ),
               );
             },
           ),
-          const SizedBox(height: Tk.s12),
-          AppSection(l10n.analyticsTitle),
+          const SizedBox(height: Tk.s20),
+
+          // 3. Where the money goes, then the expense list
           expAsync.when(
             loading: () => const SkeletonList(count: 4, padding: EdgeInsets.zero),
             error: (_, __) => AppEmpty(icon: LucideIcons.alertCircle, message: l10n.errorGeneric),
@@ -194,7 +239,6 @@ class BudgetScreen extends ConsumerWidget {
                   ),
                 );
               }
-              // Category breakdown
               final byCat = <String, int>{};
               for (final e in expenses) {
                 byCat[e.categoryCode ?? 'other'] = (byCat[e.categoryCode ?? 'other'] ?? 0) + e.amount.minor;
@@ -209,49 +253,52 @@ class BudgetScreen extends ConsumerWidget {
               }
 
               return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  AppSection(l10n.analyticsTitle),
                   AppCard(
+                    radius: 24,
+                    padding: const EdgeInsets.all(Tk.s16),
                     child: Column(
-                      children: entries.take(5).map((en) {
-                        final share = total == 0 ? 0.0 : en.value / total;
-                        return Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 7),
-                          child: Column(
-                            children: [
-                              Row(
-                                children: [
-                                  Expanded(child: Text(catName(en.key), style: context.tt.bodyMedium?.copyWith(fontWeight: FontWeight.w700))),
-                                  Text(formatMoney(Money(en.value), context), style: context.tt.labelLarge?.copyWith(fontWeight: FontWeight.w800)),
-                                ],
-                              ),
-                              const SizedBox(height: 6),
-                              AppProgress(value: share, height: 8),
-                            ],
+                      children: [
+                        for (var i = 0; i < entries.take(5).length; i++) ...[
+                          if (i > 0) const SizedBox(height: 14),
+                          _CategoryRow(
+                            rank: i + 1,
+                            name: catName(entries[i].key),
+                            amount: formatMoney(Money(entries[i].value), context),
+                            share: total == 0 ? 0.0 : entries[i].value / total,
                           ),
-                        );
-                      }).toList(),
+                        ],
+                      ],
                     ),
                   ),
-                  const SizedBox(height: Tk.s16),
-                  ...bentoRows([
-                    for (final e in expenses)
-                      BentoTile(
-                        onTap: () => _expense(context, ref, existing: e),
-                        leading: const IconBadge(icon: LucideIcons.receipt, size: 44),
-                        title: formatMoney(e.amount, context),
-                        subtitle: '${e.spentAt.substring(0, 10)}'
-                            '${e.categoryCode != null ? ' • ${catName(e.categoryCode!)}' : ''}'
-                            '${e.note != null ? ' • ${e.note}' : ''}',
-                        trailing: MiniAction(
-                          icon: LucideIcons.trash2,
-                          color: context.sem.danger,
-                          onTap: () async {
-                            if (e.id == null) return;
-                            await deleteWithUndo(context, ref, 'expenses', e.id!);
-                          },
-                        ),
+                  const SizedBox(height: Tk.s20),
+                  Row(
+                    children: [
+                      Expanded(child: AppSection(tr(context, 'المصروفات', 'Expenses'))),
+                      AppChip(label: nd(context, expenses.length)),
+                    ],
+                  ),
+                  for (final e in expenses) ...[
+                    AppTile(
+                      onTap: () => _expense(context, ref, existing: e),
+                      leading: const IconBadge(icon: LucideIcons.receipt, size: 46),
+                      title: formatMoney(e.amount, context),
+                      subtitle: '${e.spentAt.substring(0, 10)}'
+                          '${e.categoryCode != null ? ' • ${catName(e.categoryCode!)}' : ''}'
+                          '${e.note != null ? ' • ${e.note}' : ''}',
+                      trailing: MiniAction(
+                        icon: LucideIcons.trash2,
+                        color: context.sem.danger,
+                        onTap: () async {
+                          if (e.id == null) return;
+                          await deleteWithUndo(context, ref, 'expenses', e.id!);
+                        },
                       ),
-                  ]),
+                    ),
+                    const SizedBox(height: 10),
+                  ],
                 ],
               );
             },
@@ -262,18 +309,68 @@ class BudgetScreen extends ConsumerWidget {
   }
 }
 
-class _Stat extends StatelessWidget {
-  const _Stat({required this.label, required this.value});
+/// A figure with an icon and caption, shown in a solid box.
+class _StatCell extends StatelessWidget {
+  const _StatCell({required this.icon, required this.label, required this.value});
+  final IconData icon;
   final String label;
   final String value;
   @override
   Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(color: context.sem.raised, borderRadius: BorderRadius.circular(16)),
+      child: Row(
+        children: [
+          Icon(icon, size: 20, color: context.sem.accentText),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.tt.labelSmall?.copyWith(color: context.sem.mutedText)),
+                const SizedBox(height: 2),
+                Text(value, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.tt.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// One spending category: rank, name, amount, share bar.
+class _CategoryRow extends StatelessWidget {
+  const _CategoryRow({required this.rank, required this.name, required this.amount, required this.share});
+  final int rank;
+  final String name, amount;
+  final double share;
+  @override
+  Widget build(BuildContext context) {
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: context.tt.labelSmall?.copyWith(color: context.sem.mutedText)),
-        const SizedBox(height: 2),
-        Text(value, style: context.tt.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
+        Row(
+          children: [
+            Container(
+              width: 28,
+              height: 28,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(color: rank == 1 ? Tk.accent : context.sem.raised, borderRadius: BorderRadius.circular(9)),
+              child: Text(nd(context, rank), style: context.tt.labelMedium?.copyWith(fontWeight: FontWeight.w900, color: rank == 1 ? Colors.white : context.sem.mutedText)),
+            ),
+            const SizedBox(width: 10),
+            Expanded(child: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.tt.bodyMedium?.copyWith(fontWeight: FontWeight.w800))),
+            Text(amount, style: context.tt.labelLarge?.copyWith(fontWeight: FontWeight.w900)),
+            const SizedBox(width: 8),
+            SizedBox(
+              width: 44,
+              child: Text('${nd(context, (share * 100).round())}%', textAlign: TextAlign.end, style: context.tt.labelMedium?.copyWith(color: context.sem.mutedText, fontWeight: FontWeight.w700)),
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        AppProgress(value: share, height: 8),
       ],
     );
   }
