@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:tawfeeri/app_localizations.dart';
+import 'package:tawfeeri/app_theme.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:tawfeeri/add_forms.dart';
@@ -102,9 +103,19 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with TickerProvider
   @override
   Widget build(BuildContext context) {
     final l10n = AppL10n.of(context);
-    return Scaffold(
+    final screenW = MediaQuery.sizeOf(context).width;
+    // The app keeps its content in a centred column; the splash ignores that
+    // and covers the full screen, and always uses dark system bars.
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: AppTheme.overlayFor(Brightness.dark),
+      child: Scaffold(
       backgroundColor: Tk.bgDark,
-      body: LayoutBuilder(
+      body: OverflowBox(
+        minWidth: screenW,
+        maxWidth: screenW,
+        child: SizedBox(
+          width: screenW,
+          child: LayoutBuilder(
           builder: (context, c) {
             final w = c.maxWidth, h = c.maxHeight;
             final logoW = math.min(w * 0.7, 290.0);
@@ -187,6 +198,9 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with TickerProvider
             );
           },
         ),
+        ),
+      ),
+      ),
     );
   }
 }
