@@ -21,7 +21,7 @@ import 'package:tawfeeri/tr.dart';
 ///  4. AI meal generator (one action, nothing pre-generated).
 ///  5. Today's meals.
 ///  6. Stock: shortages, kitchen health and the items that need attention.
-///  7. Recipe library, 7-day spending and shortcuts.
+///  7. 7-day spending and shortcuts.
 class HomeDashboardScreen extends ConsumerWidget {
   const HomeDashboardScreen({super.key});
 
@@ -39,7 +39,6 @@ class HomeDashboardScreen extends ConsumerWidget {
     final planAsync = ref.watch(activeMealPlanProvider);
     final invAsync = ref.watch(inventoryListProvider);
     final chartAsync = ref.watch(dailySpendProvider);
-    final recipesAsync = ref.watch(recipesProvider);
     final hasUnread = ref.watch(notificationsProvider).maybeWhen(data: (l) => l.any((n) => !n.isRead), orElse: () => false);
     final hasBudget = budgetAsync.valueOrNull?.activeBudget != null;
 
@@ -370,44 +369,7 @@ class HomeDashboardScreen extends ConsumerWidget {
               ),
               const SizedBox(height: _gap + 4),
 
-              // 7. Recipe library (honestly labelled: these are stored recipes, not generated ones)
-              recipesAsync.maybeWhen(
-                data: (list) {
-                  if (list.isEmpty) return const SizedBox.shrink();
-                  final sorted = [...list]..sort((a, b) => (b.isFavorite ? 1 : 0) - (a.isFavorite ? 1 : 0));
-                  final top = sorted.take(3).toList();
-                  return Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      SectionHeader(title: tr(context, 'من مكتبة الوصفات', 'From your recipe library'), actionLabel: l10n.all, onAction: () => context.push('/recipes')),
-                      const SizedBox(height: Tk.s8),
-                      IntrinsicHeight(
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            for (var i = 0; i < top.length; i++) ...[
-                              if (i > 0) const SizedBox(width: 10),
-                              Expanded(
-                                child: _RecipeTile(
-                                  name: lang == 'ar' ? top[i].nameAr : top[i].nameEn,
-                                  cost: formatMoney(top[i].estimatedCost, context),
-                                  time: '${_nd(context, top[i].totalMinutes)} ${l10n.minutesShort}',
-                                  favorite: top[i].isFavorite,
-                                  onTap: top[i].id != null ? () => context.push('/recipes/${top[i].id}') : () => context.push('/recipes'),
-                                ),
-                              ),
-                            ],
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: _gap + 4),
-                    ],
-                  );
-                },
-                orElse: () => const SizedBox.shrink(),
-              ),
-
-              // 8. Spending trend
+              // 7. Spending trend
               SectionHeader(title: ds.weekTitle, actionLabel: l10n.analyticsTitle, onAction: () => context.push('/budget')),
               const SizedBox(height: Tk.s8),
                 chartAsync.when(
@@ -481,7 +443,7 @@ class HomeDashboardScreen extends ConsumerWidget {
                 ),
               const SizedBox(height: _gap),
 
-              // 9. Shortcuts
+              // 8. Shortcuts
               Row(
                 children: [
                   Expanded(
@@ -684,41 +646,6 @@ class _HeaderIcon extends StatelessWidget {
             ),
           ),
       ],
-    );
-  }
-}
-
-/// A stored recipe from the library.
-class _RecipeTile extends StatelessWidget {
-  const _RecipeTile({required this.name, required this.cost, required this.time, required this.onTap, this.favorite = false});
-  final String name, cost, time;
-  final bool favorite;
-  final VoidCallback onTap;
-  @override
-  Widget build(BuildContext context) {
-    return AppCard(
-      radius: 20,
-      onTap: onTap,
-      padding: const EdgeInsets.all(12),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(LucideIcons.utensils, size: 18, color: context.sem.accentText),
-              const Spacer(),
-              if (favorite) Icon(Icons.favorite_rounded, size: 16, color: context.sem.danger),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Text(name, maxLines: 2, overflow: TextOverflow.ellipsis, style: context.tt.labelLarge?.copyWith(fontWeight: FontWeight.w800, height: 1.3)),
-          const Spacer(),
-          const SizedBox(height: 8),
-          Text(cost, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.tt.labelMedium?.copyWith(fontWeight: FontWeight.w800, color: context.sem.accentText)),
-          const SizedBox(height: 2),
-          Text(time, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.tt.labelSmall?.copyWith(color: context.sem.mutedText)),
-        ],
-      ),
     );
   }
 }
