@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
+import 'package:tawfeeri/common_widgets.dart' show localizeDigits;
 import 'package:tawfeeri/design_kit.dart';
 import 'package:tawfeeri/text_utils.dart';
 import 'package:tawfeeri/tokens.dart';
@@ -34,6 +35,11 @@ String _pairTxt(Map<String, dynamic> m, String lang) {
 }
 
 List<Map<String, dynamic>> _list(Object? v) => (v as List? ?? const []).cast<Map<String, dynamic>>();
+
+/// Display text: the raw text with digits in the app language.
+String _tx(Map<String, dynamic> m, String key, String lang) => localizeDigits(_txt(m, key, lang), lang);
+
+String _dg(Object v, String lang) => localizeDigits('$v', lang);
 
 /// One screen for every cooking reference: boil/grill times, food storage,
 /// knife and doneness guide, cooking glossary and seasonal produce.
@@ -105,33 +111,43 @@ class _ReferenceScreenState extends State<ReferenceScreen> {
   // ---------------------------------------------------------------- helpers
   static const _pad = EdgeInsets.fromLTRB(Tk.s16, 4, Tk.s16, Tk.s32);
 
-  Widget _empty(BuildContext context) =>
-      AppEmpty(icon: Icons.search_off_rounded, message: tr(context, 'لا نتائج مطابقة', 'Nothing found'));
+  Widget _empty(BuildContext context) => AppEmpty(icon: Icons.search_off_rounded, message: tr(context, 'لا نتائج مطابقة', 'Nothing found'));
 
-  Widget _title2(BuildContext context, String title, int count, [Color color = Tk.accent]) => Padding(
-        padding: const EdgeInsets.only(top: Tk.s12, bottom: 8),
+  /// Section title: petrol bar, title, count.
+  Widget _title2(BuildContext context, String title, int count, String lang, [Color color = Tk.accent]) => Padding(
+        padding: const EdgeInsets.only(top: Tk.s20, bottom: 10),
         child: Row(children: [
-          Container(width: 5, height: 20, decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(4))),
+          Container(width: 5, height: 24, decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(4))),
           const SizedBox(width: 10),
-          Expanded(child: Text(title, style: context.tt.titleMedium?.copyWith(fontWeight: FontWeight.w800))),
-          _badge(context, '$count', color),
+          Expanded(child: Text(title, style: context.tt.titleMedium?.copyWith(fontWeight: FontWeight.w900, fontSize: 18))),
+          Container(
+            constraints: const BoxConstraints(minWidth: 34),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+            decoration: BoxDecoration(color: context.sem.raised, borderRadius: BorderRadius.circular(12)),
+            child: Text(_dg(count, lang), textAlign: TextAlign.center, style: context.tt.labelMedium?.copyWith(fontWeight: FontWeight.w900)),
+          ),
         ]),
       );
 
-  Widget _badge(BuildContext context, String text, Color color, [IconData? icon]) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-        decoration: BoxDecoration(color: context.sem.raised, borderRadius: BorderRadius.circular(12)),
-        child: Row(mainAxisSize: MainAxisSize.min, children: [
-          if (icon != null) ...[Icon(icon, size: 15, color: readableOn(context, color)), const SizedBox(width: 5)],
-          Flexible(child: Text(text, style: context.tt.labelMedium?.copyWith(color: readableOn(context, color), fontWeight: FontWeight.w800))),
-        ]),
-      );
+  /// Small icon + text chip on a solid raised fill (or solid petrol when [solid]).
+  Widget _badge(BuildContext context, String text, {IconData? icon, bool solid = false, Color? color}) {
+    final bg = solid ? (color ?? Tk.accent) : context.sem.raised;
+    final fg = solid ? Colors.white : context.cs.onSurface;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(12)),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        if (icon != null) ...[Icon(icon, size: 16, color: solid ? Colors.white : context.sem.accentText), const SizedBox(width: 6)],
+        Flexible(child: Text(text, style: context.tt.labelMedium?.copyWith(color: fg, fontWeight: FontWeight.w800, height: 1.3))),
+      ]),
+    );
+  }
 
   Widget _muted(BuildContext context, String text) => text.isEmpty
       ? const SizedBox.shrink()
       : Padding(
           padding: const EdgeInsets.only(top: 8),
-          child: Text(text, style: context.tt.bodySmall?.copyWith(color: context.sem.mutedText, height: 1.5)),
+          child: Text(text, style: context.tt.bodySmall?.copyWith(color: context.sem.mutedText, height: 1.55)),
         );
 
   Widget _card(Widget child) => Padding(
@@ -139,8 +155,7 @@ class _ReferenceScreenState extends State<ReferenceScreen> {
         child: AppCard(radius: 22, padding: const EdgeInsets.all(Tk.s16), child: child),
       );
 
-  Widget _heading(BuildContext context, String text) =>
-      Text(text, style: context.tt.titleSmall?.copyWith(fontWeight: FontWeight.w800, height: 1.4));
+  Widget _heading(BuildContext context, String text) => Text(text, style: context.tt.titleSmall?.copyWith(fontWeight: FontWeight.w900, fontSize: 16, height: 1.4));
 
   Widget _chips(BuildContext context, List<Map<String, dynamic>> groups, String lang) => SizedBox(
         height: 52,
@@ -157,24 +172,31 @@ class _ReferenceScreenState extends State<ReferenceScreen> {
         ]),
       );
 
-  Widget _noteCard(BuildContext context, String title, List<String> lines) => Padding(
-        padding: const EdgeInsets.only(top: Tk.s16),
+  Widget _noteCard(BuildContext context, String title, List<String> lines, String lang) => Padding(
+        padding: const EdgeInsets.only(top: Tk.s20),
         child: AppCard(
           glow: true,
+          radius: 24,
           padding: const EdgeInsets.all(Tk.s16),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
-              const IconBadge(icon: Icons.lightbulb_rounded, size: 40),
-              const SizedBox(width: 10),
+              const IconBadge(icon: Icons.lightbulb_rounded, size: 44),
+              const SizedBox(width: 12),
               Expanded(child: _heading(context, title)),
             ]),
             for (final l in lines)
               Padding(
                 padding: const EdgeInsets.only(top: 12),
                 child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Icon(Icons.check_circle_rounded, size: 18, color: context.sem.accentText),
+                  Container(
+                    margin: const EdgeInsets.only(top: 2),
+                    width: 22,
+                    height: 22,
+                    decoration: const BoxDecoration(color: Tk.accent, shape: BoxShape.circle),
+                    child: const Icon(Icons.check_rounded, size: 15, color: Colors.white),
+                  ),
                   const SizedBox(width: 10),
-                  Expanded(child: Text(l, style: context.tt.bodyMedium?.copyWith(height: 1.55))),
+                  Expanded(child: Text(localizeDigits(l, lang), style: context.tt.bodyMedium?.copyWith(height: 1.6))),
                 ]),
               ),
           ]),
@@ -193,7 +215,7 @@ class _ReferenceScreenState extends State<ReferenceScreen> {
           .where((r) => matchesQuery(_query, [for (final k in keys) ...[_txt(r, k, 'ar'), _txt(r, k, 'en')]]))
           .toList();
       if (rows.isEmpty) continue;
-      children.add(_title2(context, _txt(groups[i], 'group', lang), rows.length));
+      children.add(_title2(context, _txt(groups[i], 'group', lang), rows.length, lang));
       children.addAll(rows.map(card));
     }
     if (children.isEmpty) return _empty(context);
@@ -204,63 +226,94 @@ class _ReferenceScreenState extends State<ReferenceScreen> {
     ]);
   }
 
-  Widget _cooking(BuildContext context, Map<String, dynamic> data, String lang) => _grouped(
-        context,
-        _list(data['cooking_times']),
-        lang,
-        _hero(context, Icons.timer_rounded, tr(context, 'اضبط التوقيت صح', 'Get the timing right'),
-            tr(context, 'اختار القسم أو ابحث عن الصنف', 'Pick a group or search for a food')),
-        const ['item', 'method'],
-        (r) => _card(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          _heading(context, _txt(r, 'item', lang)),
-          const SizedBox(height: 10),
-          _badge(context, _txt(r, 'time', lang), Tk.accent, Icons.timer_outlined),
-          if (_txt(r, 'method', lang).isNotEmpty) ...[
-            const SizedBox(height: 8),
-            _badge(context, _txt(r, 'method', lang), Tk.accent, Icons.local_fire_department_rounded),
-          ],
-          _muted(context, _txt(r, 'note', lang)),
-        ])),
-      );
+  int _rowCount(List<Map<String, dynamic>> groups) => groups.fold<int>(0, (a, g) => a + _list(g['rows']).length);
+
+  Widget _cooking(BuildContext context, Map<String, dynamic> data, String lang) {
+    final groups = _list(data['cooking_times']);
+    return _grouped(
+      context,
+      groups,
+      lang,
+      _GuideHero(
+        icon: Icons.timer_rounded,
+        title: tr(context, 'اضبط التوقيت صح', 'Get the timing right'),
+        sub: tr(context, 'اختار القسم أو ابحث عن الصنف', 'Pick a group or search for a food'),
+        stats: [
+          (label: tr(context, 'قسم', 'Groups'), value: _dg(groups.length, lang)),
+          (label: tr(context, 'صنف', 'Foods'), value: _dg(_rowCount(groups), lang)),
+        ],
+      ),
+      const ['item', 'method'],
+      (r) => _card(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const IconBadge(icon: Icons.restaurant_rounded, size: 44),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.only(top: 2),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                _heading(context, _tx(r, 'item', lang)),
+                if (_txt(r, 'note', lang).isNotEmpty) _muted(context, _tx(r, 'note', lang)),
+              ]),
+            ),
+          ),
+        ]),
+        const SizedBox(height: 14),
+        Wrap(spacing: 8, runSpacing: 8, children: [
+          _badge(context, _tx(r, 'time', lang), icon: Icons.timer_rounded, solid: true),
+          if (_txt(r, 'method', lang).isNotEmpty) _badge(context, _tx(r, 'method', lang), icon: Icons.local_fire_department_rounded),
+        ]),
+      ])),
+    );
+  }
 
   Widget _storage(BuildContext context, Map<String, dynamic> data, String lang) {
     final storage = data['storage'] as Map<String, dynamic>;
-    Widget cell(IconData icon, String label, String value, Color color) => Expanded(
+    final groups = _list(storage['groups']);
+    Widget cell(IconData icon, String label, String value, {required bool solid}) => Expanded(
           child: Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(color: context.sem.raised, borderRadius: BorderRadius.circular(16)),
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(color: solid ? Tk.accent : context.sem.raised, borderRadius: BorderRadius.circular(18)),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(children: [
-                Icon(icon, size: 18, color: readableOn(context, color)),
+                Icon(icon, size: 20, color: solid ? Colors.white : context.sem.accentText),
                 const SizedBox(width: 6),
-                Flexible(child: Text(label, style: context.tt.labelMedium?.copyWith(color: readableOn(context, color), fontWeight: FontWeight.w800))),
+                Flexible(
+                  child: Text(label, style: context.tt.labelMedium?.copyWith(color: solid ? Colors.white : context.sem.mutedText, fontWeight: FontWeight.w800)),
+                ),
               ]),
-              const SizedBox(height: 6),
-              Text(value, style: context.tt.bodyMedium?.copyWith(fontWeight: FontWeight.w700, height: 1.4)),
+              const SizedBox(height: 8),
+              Text(value, style: context.tt.titleSmall?.copyWith(color: solid ? Colors.white : null, fontWeight: FontWeight.w900, height: 1.4)),
             ]),
           ),
         );
     return _grouped(
       context,
-      _list(storage['groups']),
+      groups,
       lang,
-      _hero(context, Icons.kitchen_rounded, tr(context, 'احفظ أكلك بأمان', 'Store food safely'),
-          tr(context, 'مدة الحفظ في الثلاجة والفريزر', 'Fridge and freezer times')),
+      _GuideHero(
+        icon: Icons.kitchen_rounded,
+        title: tr(context, 'احفظ أكلك بأمان', 'Store food safely'),
+        sub: tr(context, 'مدة الحفظ في الثلاجة والفريزر', 'Fridge and freezer times'),
+        stats: [
+          (label: tr(context, 'قسم', 'Groups'), value: _dg(groups.length, lang)),
+          (label: tr(context, 'صنف', 'Foods'), value: _dg(_rowCount(groups), lang)),
+        ],
+      ),
       const ['item'],
       (r) => _card(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        _heading(context, _txt(r, 'item', lang)),
-        const SizedBox(height: 10),
+        _heading(context, _tx(r, 'item', lang)),
+        const SizedBox(height: 12),
         IntrinsicHeight(
           child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            cell(Icons.kitchen_rounded, tr(context, 'الثلاجة', 'Fridge'), _txt(r, 'fridge', lang), Tk.accent),
-            const SizedBox(width: 8),
-            cell(Icons.ac_unit_rounded, tr(context, 'الفريزر', 'Freezer'), _txt(r, 'freezer', lang), Tk.accent),
+            cell(Icons.kitchen_rounded, tr(context, 'الثلاجة', 'Fridge'), _tx(r, 'fridge', lang), solid: false),
+            const SizedBox(width: 10),
+            cell(Icons.ac_unit_rounded, tr(context, 'الفريزر', 'Freezer'), _tx(r, 'freezer', lang), solid: true),
           ]),
         ),
-        _muted(context, _txt(r, 'note', lang)),
+        _muted(context, _tx(r, 'note', lang)),
       ])),
-      _noteCard(context, tr(context, 'قواعد عامة', 'General rules'),
-          _list(storage['notes']).map((n) => _pairTxt(n, lang)).toList()),
+      _noteCard(context, tr(context, 'قواعد عامة', 'General rules'), _list(storage['notes']).map((n) => _pairTxt(n, lang)).toList(), lang),
     );
   }
 
@@ -270,17 +323,18 @@ class _ReferenceScreenState extends State<ReferenceScreen> {
     final doneness = data['doneness'] as Map<String, dynamic>;
     List<String> tips(Map<String, dynamic> m) => _list(m['tips']).map((t) => _pairTxt(t, lang)).toList();
 
-    Widget info(Map<String, dynamic> m, IconData icon) =>
-        BentoTile(leading: IconBadge(icon: icon, size: 40), title: _txt(m, 'name', lang), subtitle: _txt(m, 'desc', lang));
+    // Rare to well done: one solid colour per level.
+    const palette = [Color(0xFFB3261E), Color(0xFFC2451F), Color(0xFFB5701A), Color(0xFF8A5A2B), Color(0xFF5A4636)];
 
     Widget temp(Map<String, dynamic> m, String title, String sub, Color color) => _card(Row(children: [
           Container(
-            width: 74,
-            padding: const EdgeInsets.symmetric(vertical: 10),
+            width: 84,
+            padding: const EdgeInsets.symmetric(vertical: 14),
             decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(18)),
             child: Column(children: [
-              Text('${m['temp_c']}°C', style: context.tt.titleMedium?.copyWith(color: Tk.onAccent, fontWeight: FontWeight.w900)),
-              Text('${m['temp_f']}°F', style: context.tt.labelSmall?.copyWith(color: Tk.onAccent)),
+              Text(_dg('${m['temp_c']}°C', lang), style: context.tt.titleMedium?.copyWith(color: Colors.white, fontWeight: FontWeight.w900)),
+              const SizedBox(height: 2),
+              Text(_dg('${m['temp_f']}°F', lang), style: context.tt.labelSmall?.copyWith(color: Colors.white.withValues(alpha: 0.85), fontWeight: FontWeight.w700)),
             ]),
           ),
           const SizedBox(width: 14),
@@ -289,9 +343,22 @@ class _ReferenceScreenState extends State<ReferenceScreen> {
           ),
         ]));
 
+    final tools = _list(knives['tools']);
+    final cuts = _list(knives['cuts']);
     final levels = _list(doneness['levels']);
     final safe = _list(doneness['safe']);
-    return bentoList(padding: _pad, children: [
+    return ListView(padding: _pad, children: [
+      _GuideHero(
+        icon: Icons.restaurant_rounded,
+        title: tr(context, 'أدواتك وحرارتك', 'Your tools and temperatures'),
+        sub: tr(context, 'السكاكين والتقطيع ودرجات استواء اللحم', 'Knives, cuts and meat doneness'),
+        stats: [
+          (label: tr(context, 'سكين', 'Knives'), value: _dg(tools.length, lang)),
+          (label: tr(context, 'تقطيعة', 'Cuts'), value: _dg(cuts.length, lang)),
+          (label: tr(context, 'درجة', 'Levels'), value: _dg(levels.length, lang)),
+        ],
+      ),
+      const SizedBox(height: Tk.s16),
       AppSegments<String>(
         value: _section,
         onChanged: (v) => setState(() => _section = v),
@@ -303,17 +370,44 @@ class _ReferenceScreenState extends State<ReferenceScreen> {
       ),
       const SizedBox(height: Tk.s16),
       if (_section == 'tools') ...[
-        for (final t in _list(knives['tools'])) info(t, Icons.restaurant_rounded),
-        _noteCard(context, tr(context, 'نصائح الأمان والعناية', 'Safety and care tips'), tips(knives)),
+        for (var i = 0; i < tools.length; i++)
+          _card(Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Container(
+              width: 42,
+              height: 42,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(color: Tk.accent, borderRadius: BorderRadius.circular(14)),
+              child: Text(_dg(i + 1, lang), style: context.tt.titleSmall?.copyWith(color: Colors.white, fontWeight: FontWeight.w900)),
+            ),
+            const SizedBox(width: 12),
+            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [_heading(context, _tx(tools[i], 'name', lang)), _muted(context, _tx(tools[i], 'desc', lang))])),
+          ])),
+        _noteCard(context, tr(context, 'نصائح الأمان والعناية', 'Safety and care tips'), tips(knives), lang),
       ] else if (_section == 'cuts') ...[
-        for (final c in _list(knives['cuts'])) info(c, Icons.content_cut_rounded),
+        LayoutBuilder(
+          builder: (context, box) => Wrap(spacing: 10, runSpacing: 10, children: [
+            for (final c in cuts)
+              SizedBox(
+                width: (box.maxWidth - 10) / 2,
+                child: AppCard(
+                  radius: 22,
+                  padding: const EdgeInsets.all(14),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    const IconBadge(icon: Icons.content_cut_rounded, size: 42),
+                    const SizedBox(height: 12),
+                    _heading(context, _tx(c, 'name', lang)),
+                    _muted(context, _tx(c, 'desc', lang)),
+                  ]),
+                ),
+              ),
+          ]),
+        ),
       ] else ...[
-        _title2(context, tr(context, 'درجات استواء اللحم', 'Meat doneness'), levels.length),
-        for (var i = 0; i < levels.length; i++)
-          temp(levels[i], _txt(levels[i], 'level', lang), _txt(levels[i], 'cue', lang), Tk.accent),
-        _title2(context, tr(context, 'درجات الأمان الدنيا', 'Minimum safe temperatures'), safe.length, Tk.accent),
-        for (final s in safe) temp(s, _txt(s, 'item', lang), _txt(s, 'note', lang), Tk.accent),
-        _noteCard(context, tr(context, 'نصائح', 'Tips'), tips(doneness)),
+        _title2(context, tr(context, 'درجات استواء اللحم', 'Meat doneness'), levels.length, lang),
+        for (var i = 0; i < levels.length; i++) temp(levels[i], _tx(levels[i], 'level', lang), _tx(levels[i], 'cue', lang), palette[i % palette.length]),
+        _title2(context, tr(context, 'درجات الأمان الدنيا', 'Minimum safe temperatures'), safe.length, lang),
+        for (final s in safe) temp(s, _tx(s, 'item', lang), _tx(s, 'note', lang), Tk.accent),
+        _noteCard(context, tr(context, 'نصائح', 'Tips'), tips(doneness), lang),
       ],
     ]);
   }
@@ -329,8 +423,15 @@ class _ReferenceScreenState extends State<ReferenceScreen> {
     if (terms.isEmpty) return _empty(context);
 
     final children = <Widget>[
-      _hero(context, Icons.menu_book_rounded, tr(context, 'افهم لغة المطبخ', 'Speak kitchen'),
-          '${tr(context, 'عدد المصطلحات', 'Terms')}: ${terms.length}'),
+      if (_query.trim().isEmpty) ...[
+        _GuideHero(
+          icon: Icons.menu_book_rounded,
+          title: tr(context, 'افهم لغة المطبخ', 'Speak kitchen'),
+          sub: tr(context, 'معنى كل مصطلح وتقنية بشكل بسيط', 'What every term and technique means'),
+          stats: [(label: tr(context, 'مصطلح', 'Terms'), value: _dg(terms.length, lang))],
+        ),
+        const SizedBox(height: Tk.s8),
+      ],
     ];
     var letter = '';
     for (final t in terms) {
@@ -339,15 +440,26 @@ class _ReferenceScreenState extends State<ReferenceScreen> {
       if (first != letter) {
         letter = first;
         children.add(Padding(
-          padding: const EdgeInsets.only(top: Tk.s12, bottom: 8),
-          child: Align(alignment: AlignmentDirectional.centerStart, child: _badge(context, letter, Tk.accent)),
+          padding: const EdgeInsets.only(top: Tk.s16, bottom: 10),
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: Container(
+              width: 40,
+              height: 40,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(color: Tk.accent, borderRadius: BorderRadius.circular(14)),
+              child: Text(letter, style: context.tt.titleMedium?.copyWith(color: Colors.white, fontWeight: FontWeight.w900)),
+            ),
+          ),
         ));
       }
       children.add(_card(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        _heading(context, _txt(t, 'term', lang)),
-        Text(_txt(t, 'term', other), style: context.tt.labelMedium?.copyWith(color: context.sem.accentText)),
+        Row(children: [
+          Expanded(child: _heading(context, _tx(t, 'term', lang))),
+          if (_txt(t, 'term', other).isNotEmpty) _badge(context, _txt(t, 'term', other)),
+        ]),
         const SizedBox(height: 8),
-        Text(_txt(t, 'def', lang), style: context.tt.bodyMedium?.copyWith(height: 1.6)),
+        Text(_tx(t, 'def', lang), style: context.tt.bodyMedium?.copyWith(height: 1.65)),
       ])));
     }
     return ListView(padding: _pad, children: children);
@@ -359,12 +471,14 @@ class _ReferenceScreenState extends State<ReferenceScreen> {
     const monthsEn = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
     final names = lang == 'ar' ? monthsAr : monthsEn;
     final items = _list(data['seasons']).where((s) => (s['months'] as List).contains(_month)).toList();
+    final veg = items.where((s) => s['type'] == 'veg').toList();
+    final fruit = items.where((s) => s['type'] == 'fruit').toList();
+    final nowMonth = DateTime.now().month;
 
-    List<Widget> section(String title, String type, IconData icon, Color color) {
-      final rows = items.where((s) => s['type'] == type).toList();
+    List<Widget> section(String title, List<Map<String, dynamic>> rows, IconData icon, Color color) {
       if (rows.isEmpty) return const [];
       return [
-        _title2(context, title, rows.length, color),
+        _title2(context, title, rows.length, lang, color),
         LayoutBuilder(
           builder: (context, box) => Wrap(spacing: 10, runSpacing: 10, children: [
             for (final r in rows)
@@ -374,10 +488,10 @@ class _ReferenceScreenState extends State<ReferenceScreen> {
                   radius: 22,
                   padding: const EdgeInsets.all(14),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    IconBadge(icon: icon, size: 40, color: color),
-                    const SizedBox(height: 10),
-                    _heading(context, _txt(r, 'name', lang)),
-                    _muted(context, _txt(r, 'note', lang)),
+                    IconBadge(icon: icon, size: 44, color: color),
+                    const SizedBox(height: 12),
+                    _heading(context, _tx(r, 'name', lang)),
+                    _muted(context, _tx(r, 'note', lang)),
                   ]),
                 ),
               ),
@@ -387,37 +501,123 @@ class _ReferenceScreenState extends State<ReferenceScreen> {
     }
 
     return ListView(padding: _pad, children: [
-      _hero(context, Icons.eco_rounded, names[_month - 1],
-          tr(context, 'المواسم تقريبية لمصر وقد تختلف حسب المنطقة والعام.', 'Seasons are approximate for Egypt and vary by region and year.')),
+      _GuideHero(
+        icon: Icons.eco_rounded,
+        title: names[_month - 1],
+        sub: tr(context, 'المواسم تقريبية لمصر وقد تختلف حسب المنطقة والعام.', 'Seasons are approximate for Egypt and vary by region and year.'),
+        stats: [
+          (label: tr(context, 'خضار', 'Vegetables'), value: _dg(veg.length, lang)),
+          (label: tr(context, 'فاكهة', 'Fruit'), value: _dg(fruit.length, lang)),
+        ],
+      ),
       const SizedBox(height: Tk.s16),
-      Wrap(spacing: 8, runSpacing: 8, alignment: WrapAlignment.center, children: [
-        for (var m = 1; m <= 12; m++) AppPill(label: names[m - 1], filled: _month == m, onTap: () => setState(() => _month = m)),
-      ]),
-      ...section(tr(context, 'خضار في موسمها', 'Vegetables in season'), 'veg', Icons.eco_rounded, Tk.accent),
-      ...section(tr(context, 'فاكهة في موسمها', 'Fruit in season'), 'fruit', Icons.spa_rounded, Tk.accent),
+      // Month strip: the current month carries a dot.
+      SizedBox(
+        height: 70,
+        child: ListView.separated(
+          scrollDirection: Axis.horizontal,
+          itemCount: 12,
+          separatorBuilder: (_, __) => const SizedBox(width: 8),
+          itemBuilder: (context, i) {
+            final m = i + 1;
+            final sel = _month == m;
+            return GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () => setState(() => _month = m),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 180),
+                width: 66,
+                decoration: BoxDecoration(
+                  color: sel ? Tk.accent : context.sem.cardFill,
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(color: sel ? Tk.accent : context.sem.cardBorder, width: 1.3),
+                ),
+                child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                  Text(_dg(m, lang), style: context.tt.titleMedium?.copyWith(color: sel ? Colors.white : null, fontWeight: FontWeight.w900, height: 1.1)),
+                  const SizedBox(height: 2),
+                  Text(names[i], maxLines: 1, overflow: TextOverflow.ellipsis, style: context.tt.labelSmall?.copyWith(color: sel ? Colors.white : context.sem.mutedText, fontWeight: FontWeight.w700)),
+                  const SizedBox(height: 4),
+                  Container(
+                    width: 6,
+                    height: 6,
+                    decoration: BoxDecoration(shape: BoxShape.circle, color: m == nowMonth ? (sel ? Colors.white : Tk.accent) : Colors.transparent),
+                  ),
+                ]),
+              ),
+            );
+          },
+        ),
+      ),
+      if (items.isEmpty)
+        Padding(padding: const EdgeInsets.only(top: Tk.s32), child: _empty(context))
+      else ...[
+        ...section(tr(context, 'خضار في موسمها', 'Vegetables in season'), veg, Icons.eco_rounded, context.sem.success),
+        ...section(tr(context, 'فاكهة في موسمها', 'Fruit in season'), fruit, Icons.spa_rounded, context.sem.warning),
+      ],
     ]);
   }
 }
 
-/// Solid brand banner that opens each kitchen guide.
-Widget _hero(BuildContext context, IconData icon, String title, String sub) => Container(
-      padding: const EdgeInsets.all(Tk.s16),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(Tk.r28),
-        color: Tk.accent,
+/// Solid petrol banner that opens each kitchen guide: title, subtitle, a big
+/// faded icon and up to three figures.
+class _GuideHero extends StatelessWidget {
+  const _GuideHero({required this.icon, required this.title, required this.sub, this.stats = const []});
+  final IconData icon;
+  final String title, sub;
+  final List<({String label, String value})> stats;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(color: Tk.accent, borderRadius: BorderRadius.circular(Tk.r28)),
+      child: Stack(
+        children: [
+          PositionedDirectional(
+            end: -16,
+            bottom: -22,
+            child: Icon(icon, size: 130, color: Colors.white.withValues(alpha: 0.16)),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: context.tt.headlineSmall?.copyWith(color: Colors.white, fontWeight: FontWeight.w900, height: 1.3)),
+                const SizedBox(height: 6),
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(end: 70),
+                  child: Text(sub, style: context.tt.bodySmall?.copyWith(color: Colors.white.withValues(alpha: 0.92), height: 1.55)),
+                ),
+                if (stats.isNotEmpty) ...[
+                  const SizedBox(height: 16),
+                  Row(
+                    children: [
+                      for (var i = 0; i < stats.length; i++) ...[
+                        if (i > 0) const SizedBox(width: 8),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                          decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.2), borderRadius: BorderRadius.circular(14)),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(stats[i].value, style: context.tt.titleMedium?.copyWith(color: Colors.white, fontWeight: FontWeight.w900, height: 1.1)),
+                              Text(stats[i].label, style: context.tt.labelSmall?.copyWith(color: Colors.white.withValues(alpha: 0.92))),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
       ),
-      child: Row(children: [
-        Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(title, style: context.tt.headlineSmall?.copyWith(color: Tk.onAccent, fontWeight: FontWeight.w900, height: 1.3)),
-            const SizedBox(height: 6),
-            Text(sub, style: context.tt.bodySmall?.copyWith(color: Tk.onAccent, height: 1.5)),
-          ]),
-        ),
-        const SizedBox(width: 12),
-        Icon(icon, size: 56, color: Tk.onAccent),
-      ]),
     );
+  }
+}
 
 /// Kitchen converter: cups / spoons / ml to grams for common ingredients,
 /// plus a temperature converter and common oven settings.
@@ -512,11 +712,18 @@ class _ConverterScreenState extends State<ConverterScreen> {
             }
           }
 
+          result = localizeDigits(result, lang);
           return ListView(
             padding: const EdgeInsets.fromLTRB(Tk.s16, 4, Tk.s16, Tk.s32),
             children: [
-              _hero(context, Icons.scale_rounded, tr(context, 'حوّل مقاديرك', 'Convert your measures'),
-                  tr(context, 'من الكوب والملعقة إلى الجرام والعكس', 'Cups and spoons to grams and back')),
+              _GuideHero(
+                icon: Icons.scale_rounded,
+                title: tr(context, 'حوّل مقاديرك', 'Convert your measures'),
+                sub: tr(context, 'من الكوب والملعقة إلى الجرام والعكس', 'Cups and spoons to grams and back'),
+                stats: [
+                  (label: tr(context, 'مكوّن', 'Ingredients'), value: localizeDigits('${items.length}', lang)),
+                ],
+              ),
               const SizedBox(height: Tk.s16),
               AppSegments<String>(
                 value: _dir,
@@ -557,24 +764,26 @@ class _ConverterScreenState extends State<ConverterScreen> {
                 ),
               ],
               const SizedBox(height: Tk.s16),
-              AppCard(
-                glow: true,
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(color: Tk.accent, borderRadius: BorderRadius.circular(24)),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(tr(context, 'النتيجة', 'Result'), style: context.tt.labelMedium?.copyWith(color: context.sem.mutedText)),
-                    const SizedBox(height: 6),
-                    Text(result, style: context.tt.headlineSmall?.copyWith(fontWeight: FontWeight.w800, color: context.sem.accentText, height: 1.5)),
+                    Text(tr(context, 'النتيجة', 'Result'), style: context.tt.labelLarge?.copyWith(color: Colors.white.withValues(alpha: 0.9), fontWeight: FontWeight.w700)),
                     const SizedBox(height: 8),
+                    Text(result, style: context.tt.headlineSmall?.copyWith(fontWeight: FontWeight.w900, color: Colors.white, height: 1.5)),
+                    const SizedBox(height: 10),
                     Text(
                       tr(context, 'الكوب = 240 مل. الأوزان تقريبية وتختلف حسب الكبس والنوع.',
                           '1 cup = 240 ml. Weights are approximate and vary with packing and brand.'),
-                      style: context.tt.labelSmall?.copyWith(color: context.sem.mutedText),
+                      style: context.tt.labelSmall?.copyWith(color: Colors.white.withValues(alpha: 0.9), height: 1.5),
                     ),
                   ],
                 ),
               ),
-              const SizedBox(height: Tk.s12),
+              const SizedBox(height: Tk.s20),
               AppSection(tr(context, 'تحويل درجة الحرارة', 'Temperature')),
               AppCard(
                 child: Row(
@@ -608,34 +817,40 @@ class _ConverterScreenState extends State<ConverterScreen> {
                 ),
               ),
               const SizedBox(height: Tk.s12),
-              AppCard(
-                padding: const EdgeInsets.all(Tk.s16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(tr(context, 'درجات الفرن الشائعة', 'Common oven settings'),
-                        style: context.tt.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
-                    const SizedBox(height: 8),
-                    for (final row in [
-                      ('150° C / 300° F', tr(context, 'هادئ: خبز بطيء ومرينج', 'Low: slow baking, meringue')),
-                      ('170° C / 340° F', tr(context, 'معتدل: بسكويت وكيك', 'Moderate: cookies and cakes')),
-                      ('180° C / 355° F', tr(context, 'عام: كيك وخبز ومخبوزات', 'General: cakes, breads, bakes')),
-                      ('200° C / 390° F', tr(context, 'عالٍ: دجاج وخضار', 'Hot: chicken and vegetables')),
-                      ('220° C / 430° F', tr(context, 'عالٍ جدا: تحمير وبطاطس', 'Very hot: browning, potatoes')),
-                      ('240° C / 465° F', tr(context, 'قوي: بيتزا وعيش', 'Fierce: pizza and flatbread')),
-                    ])
-                      Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 4),
-                        child: Row(
-                          children: [
-                            SizedBox(width: 130, child: Text(row.$1, style: context.tt.labelLarge?.copyWith(fontWeight: FontWeight.w800, color: context.sem.accentText))),
-                            Expanded(child: Text(row.$2, style: context.tt.bodySmall)),
-                          ],
+              const SizedBox(height: Tk.s20),
+              AppSection(tr(context, 'درجات الفرن الشائعة', 'Common oven settings')),
+              for (final row in [
+                ('150', '300', tr(context, 'هادئ: خبز بطيء ومرينج', 'Low: slow baking, meringue')),
+                ('170', '340', tr(context, 'معتدل: بسكويت وكيك', 'Moderate: cookies and cakes')),
+                ('180', '355', tr(context, 'عام: كيك وخبز ومخبوزات', 'General: cakes, breads, bakes')),
+                ('200', '390', tr(context, 'عالٍ: دجاج وخضار', 'Hot: chicken and vegetables')),
+                ('220', '430', tr(context, 'عالٍ جدا: تحمير وبطاطس', 'Very hot: browning, potatoes')),
+                ('240', '465', tr(context, 'قوي: بيتزا وعيش', 'Fierce: pizza and flatbread')),
+              ])
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: AppCard(
+                    radius: 20,
+                    padding: const EdgeInsets.all(12),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 92,
+                          padding: const EdgeInsets.symmetric(vertical: 10),
+                          decoration: BoxDecoration(color: Tk.accent, borderRadius: BorderRadius.circular(14)),
+                          child: Column(
+                            children: [
+                              Text(localizeDigits('${row.$1}°C', lang), style: context.tt.titleSmall?.copyWith(color: Colors.white, fontWeight: FontWeight.w900)),
+                              Text(localizeDigits('${row.$2}°F', lang), style: context.tt.labelSmall?.copyWith(color: Colors.white.withValues(alpha: 0.9))),
+                            ],
+                          ),
                         ),
-                      ),
-                  ],
+                        const SizedBox(width: 14),
+                        Expanded(child: Text(row.$3, style: context.tt.bodyMedium?.copyWith(fontWeight: FontWeight.w700, height: 1.45))),
+                      ],
+                    ),
+                  ),
                 ),
-              ),
             ],
           );
         },
