@@ -88,6 +88,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with TickerProvider
     await _exit.forward();
     if (!mounted) return;
     final done = ref.read(settingsControllerProvider).onboardingDone;
+    AppChrome.splashActive.value = false;
     context.go(done ? '/home' : '/onboarding');
   }
 
@@ -103,19 +104,12 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with TickerProvider
   @override
   Widget build(BuildContext context) {
     final l10n = AppL10n.of(context);
-    final screenW = MediaQuery.sizeOf(context).width;
-    // The app keeps its content in a centred column; the splash ignores that
-    // and covers the full screen, and always uses dark system bars.
+    // The splash is always dark, including its system bars.
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: AppTheme.overlayFor(Brightness.dark),
       child: Scaffold(
-      backgroundColor: Tk.bgDark,
-      body: OverflowBox(
-        minWidth: screenW,
-        maxWidth: screenW,
-        child: SizedBox(
-          width: screenW,
-          child: LayoutBuilder(
+        backgroundColor: Tk.bgDark,
+        body: LayoutBuilder(
           builder: (context, c) {
             final w = c.maxWidth, h = c.maxHeight;
             final logoW = math.min(w * 0.7, 290.0);
@@ -198,8 +192,6 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with TickerProvider
             );
           },
         ),
-        ),
-      ),
       ),
     );
   }
