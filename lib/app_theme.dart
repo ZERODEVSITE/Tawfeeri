@@ -95,7 +95,7 @@ class AppTheme {
         errorStyle: TextStyle(fontFamily: font, color: scheme.error, fontSize: 12.5),
         border: OutlineInputBorder(borderRadius: radius, borderSide: BorderSide(color: sem.cardBorder, width: 1.4)),
         enabledBorder: OutlineInputBorder(borderRadius: radius, borderSide: BorderSide(color: sem.cardBorder, width: 1.4)),
-        focusedBorder: OutlineInputBorder(borderRadius: radius, borderSide: BorderSide(color: Tk.accent, width: 2)),
+        focusedBorder: OutlineInputBorder(borderRadius: radius, borderSide: const BorderSide(color: Tk.accent, width: 2)),
         errorBorder: OutlineInputBorder(borderRadius: radius, borderSide: BorderSide(color: scheme.error)),
       ),
       filledButtonTheme: FilledButtonThemeData(
