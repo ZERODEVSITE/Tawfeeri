@@ -19,6 +19,16 @@ class AppMotion {
 // Backdrop
 // ─────────────────────────────────────────────────────────────────────────
 
+/// App-wide chrome state shared between the splash screen and the root widget.
+class AppChrome {
+  AppChrome._();
+
+  /// True while the splash is on screen. The root widget paints everything
+  /// around the content column coal black during that time, in both themes,
+  /// so the splash is never framed by light-theme margins.
+  static final ValueNotifier<bool> splashActive = ValueNotifier<bool>(true);
+}
+
 /// Solid page background.
 class AppBackdrop extends StatelessWidget {
   const AppBackdrop({super.key, required this.child});
