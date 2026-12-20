@@ -470,11 +470,30 @@ class _ReferenceScreenState extends State<ReferenceScreen> {
     const monthsAr = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
     const monthsEn = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
     final names = lang == 'ar' ? monthsAr : monthsEn;
-    final items = _list(data['seasons']).where((s) => (s['months'] as List).contains(_month)).toList();
+    final items = _list(data['seasons']).where((s) => (s['months'] as List).contains(_month)).toList()
+      ..sort((a, b) => normalizeText(_txt(a, 'name', lang)).compareTo(normalizeText(_txt(b, 'name', lang))));
     final veg = items.where((s) => s['type'] == 'veg').toList();
     final fruit = items.where((s) => s['type'] == 'fruit').toList();
     final nowMonth = DateTime.now().month;
 
+    /// "Nov - Jun" style text for the months a food is in season.
+    String range(List<dynamic> months) {
+      final ms = months.cast<int>().toSet();
+      if (ms.length >= 12) return tr(context, 'طوال العام', 'All year');
+      final runs = <String>[];
+      for (final m in ms.toList()..sort()) {
+        if (ms.contains(m == 1 ? 12 : m - 1)) continue;
+        var e = m;
+        while (ms.contains(e == 12 ? 1 : e + 1)) {
+          e = e == 12 ? 1 : e + 1;
+        }
+        runs.add(m == e ? names[m - 1] : '${names[m - 1]} - ${names[e - 1]}');
+      }
+      return runs.join('  •  ');
+    }
+
+    // Every card has the same size, so the grid reads as one tidy block.
+    const cardHeight = 150.0;
     List<Widget> section(String title, List<Map<String, dynamic>> rows, IconData icon, Color color) {
       if (rows.isEmpty) return const [];
       return [
@@ -484,14 +503,26 @@ class _ReferenceScreenState extends State<ReferenceScreen> {
             for (final r in rows)
               SizedBox(
                 width: (box.maxWidth - 10) / 2,
+                height: cardHeight,
                 child: AppCard(
                   radius: 22,
                   padding: const EdgeInsets.all(14),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    IconBadge(icon: icon, size: 44, color: color),
-                    const SizedBox(height: 12),
-                    _heading(context, _tx(r, 'name', lang)),
-                    _muted(context, _tx(r, 'note', lang)),
+                    Row(children: [
+                      IconBadge(icon: icon, size: 40, color: color),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(_tx(r, 'name', lang),
+                            maxLines: 2, overflow: TextOverflow.ellipsis, style: context.tt.titleSmall?.copyWith(fontWeight: FontWeight.w900, height: 1.3)),
+                      ),
+                    ]),
+                    const SizedBox(height: 8),
+                    Expanded(
+                      child: Text(_tx(r, 'note', lang),
+                          maxLines: 3, overflow: TextOverflow.ellipsis, style: context.tt.bodySmall?.copyWith(color: context.sem.mutedText, height: 1.45)),
+                    ),
+                    Text(range(r['months'] as List),
+                        maxLines: 1, overflow: TextOverflow.ellipsis, style: context.tt.labelMedium?.copyWith(color: context.sem.accentText, fontWeight: FontWeight.w800)),
                   ]),
                 ),
               ),
