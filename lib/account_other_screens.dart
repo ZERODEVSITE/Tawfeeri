@@ -12,7 +12,6 @@ import 'package:tawfeeri/common_widgets.dart' show localizeDigits;
 import 'package:tawfeeri/design_kit.dart';
 import 'package:tawfeeri/invoices_screen.dart';
 import 'package:tawfeeri/lucide_icons.dart';
-import 'package:tawfeeri/manage_widgets.dart';
 import 'package:tawfeeri/models.dart';
 import 'package:tawfeeri/native_bridge.dart';
 import 'package:tawfeeri/providers.dart';
