@@ -42,10 +42,10 @@ String _tx(Map<String, dynamic> m, String key, String lang) => localizeDigits(_t
 String _dg(Object v, String lang) => localizeDigits('$v', lang);
 
 /// One screen for every cooking reference: boil/grill times, food storage,
-/// knife and doneness guide, cooking glossary and seasonal produce.
+/// knife and temperature guide, and seasonal produce.
 class ReferenceScreen extends StatefulWidget {
   const ReferenceScreen({super.key, required this.kind});
-  final String kind; // cooking | storage | knives | glossary | seasons
+  final String kind; // cooking | storage | knives | seasons
 
   @override
   State<ReferenceScreen> createState() => _ReferenceScreenState();
@@ -64,13 +64,12 @@ class _ReferenceScreenState extends State<ReferenceScreen> {
     _future = ReferenceData.load();
   }
 
-  bool get _searchable => widget.kind == 'cooking' || widget.kind == 'storage' || widget.kind == 'glossary';
+  bool get _searchable => widget.kind == 'cooking' || widget.kind == 'storage';
 
   String _title(BuildContext context) => switch (widget.kind) {
         'cooking' => tr(context, 'أزمنة السلق والشوي', 'Boiling and grilling times'),
         'storage' => tr(context, 'جدول حفظ الطعام', 'Food storage guide'),
-        'knives' => tr(context, 'السكاكين ودرجات الاستواء', 'Knives and doneness'),
-        'glossary' => tr(context, 'قاموس مصطلحات الطبخ', 'Cooking glossary'),
+        'knives' => tr(context, 'السكاكين ودرجات الحرارة', 'Knives and temperatures'),
         _ => tr(context, 'مواسم الخضار والفاكهة', 'Seasonal produce'),
       };
 
@@ -100,7 +99,6 @@ class _ReferenceScreenState extends State<ReferenceScreen> {
             'cooking' => _cooking(context, data, lang),
             'storage' => _storage(context, data, lang),
             'knives' => _knives(context, data, lang),
-            'glossary' => _glossary(context, data, lang),
             _ => _seasons(context, data, lang),
           };
         },
@@ -326,15 +324,22 @@ class _ReferenceScreenState extends State<ReferenceScreen> {
     // Rare to well done: one solid colour per level.
     const palette = [Color(0xFFB3261E), Color(0xFFC2451F), Color(0xFFB5701A), Color(0xFF8A5A2B), Color(0xFF5A4636)];
 
-    Widget temp(Map<String, dynamic> m, String title, String sub, Color color) => _card(Row(children: [
+    /// Coloured temperature block with a title and a short description.
+    Widget temp(String c, String f, String title, String sub, Color color) => _card(Row(children: [
           Container(
-            width: 84,
-            padding: const EdgeInsets.symmetric(vertical: 14),
+            width: 104,
+            padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 6),
             decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(18)),
             child: Column(children: [
-              Text(_dg('${m['temp_c']}°C', lang), style: context.tt.titleMedium?.copyWith(color: Colors.white, fontWeight: FontWeight.w900)),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(_dg('$c°C', lang), style: context.tt.titleMedium?.copyWith(color: Colors.white, fontWeight: FontWeight.w900)),
+              ),
               const SizedBox(height: 2),
-              Text(_dg('${m['temp_f']}°F', lang), style: context.tt.labelSmall?.copyWith(color: Colors.white.withValues(alpha: 0.85), fontWeight: FontWeight.w700)),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(_dg('$f°F', lang), style: context.tt.labelSmall?.copyWith(color: Colors.white.withValues(alpha: 0.9), fontWeight: FontWeight.w700)),
+              ),
             ]),
           ),
           const SizedBox(width: 14),
@@ -345,17 +350,20 @@ class _ReferenceScreenState extends State<ReferenceScreen> {
 
     final tools = _list(knives['tools']);
     final cuts = _list(knives['cuts']);
+    final care = _list(knives['care']);
+    final boards = _list(knives['boards']);
     final levels = _list(doneness['levels']);
     final safe = _list(doneness['safe']);
+    final extra = _list(doneness['extra']);
     return ListView(padding: _pad, children: [
       _GuideHero(
         icon: Icons.restaurant_rounded,
         title: tr(context, 'أدواتك وحرارتك', 'Your tools and temperatures'),
-        sub: tr(context, 'السكاكين والتقطيع ودرجات استواء اللحم', 'Knives, cuts and meat doneness'),
+        sub: tr(context, 'السكاكين والتقطيع والعناية بها ودرجات الحرارة', 'Knives, cuts, care and cooking temperatures'),
         stats: [
           (label: tr(context, 'سكين', 'Knives'), value: _dg(tools.length, lang)),
           (label: tr(context, 'تقطيعة', 'Cuts'), value: _dg(cuts.length, lang)),
-          (label: tr(context, 'درجة', 'Levels'), value: _dg(levels.length, lang)),
+          (label: tr(context, 'درجة حرارة', 'Temperatures'), value: _dg(levels.length + safe.length + extra.fold<int>(0, (a, g) => a + _list(g['rows']).length), lang)),
         ],
       ),
       const SizedBox(height: Tk.s16),
@@ -365,7 +373,8 @@ class _ReferenceScreenState extends State<ReferenceScreen> {
         items: [
           (value: 'tools', label: tr(context, 'السكاكين', 'Knives')),
           (value: 'cuts', label: tr(context, 'التقطيع', 'Cuts')),
-          (value: 'doneness', label: tr(context, 'الاستواء', 'Doneness')),
+          (value: 'care', label: tr(context, 'العناية', 'Care')),
+          (value: 'doneness', label: tr(context, 'الحرارة', 'Heat')),
         ],
       ),
       const SizedBox(height: Tk.s16),
@@ -382,87 +391,48 @@ class _ReferenceScreenState extends State<ReferenceScreen> {
             const SizedBox(width: 12),
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [_heading(context, _tx(tools[i], 'name', lang)), _muted(context, _tx(tools[i], 'desc', lang))])),
           ])),
-        _noteCard(context, tr(context, 'نصائح الأمان والعناية', 'Safety and care tips'), tips(knives), lang),
       ] else if (_section == 'cuts') ...[
-        LayoutBuilder(
-          builder: (context, box) => Wrap(spacing: 10, runSpacing: 10, children: [
-            for (final c in cuts)
-              SizedBox(
-                width: (box.maxWidth - 10) / 2,
-                child: AppCard(
-                  radius: 22,
-                  padding: const EdgeInsets.all(14),
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    const IconBadge(icon: Icons.content_cut_rounded, size: 42),
-                    const SizedBox(height: 12),
-                    _heading(context, _tx(c, 'name', lang)),
-                    _muted(context, _tx(c, 'desc', lang)),
-                  ]),
-                ),
+        for (final c in cuts)
+          _card(Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const IconBadge(icon: Icons.content_cut_rounded, size: 44),
+            const SizedBox(width: 12),
+            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [_heading(context, _tx(c, 'name', lang)), _muted(context, _tx(c, 'desc', lang))])),
+          ])),
+      ] else if (_section == 'care') ...[
+        for (final c in care)
+          _card(Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const IconBadge(icon: Icons.handyman_rounded, size: 44),
+            const SizedBox(width: 12),
+            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [_heading(context, _tx(c, 'name', lang)), _muted(context, _tx(c, 'desc', lang))])),
+          ])),
+        _title2(context, tr(context, 'ألوان ألواح التقطيع', 'Chopping board colours'), boards.length, lang),
+        for (final b in boards)
+          _card(Row(children: [
+            Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(
+                color: Color(int.parse('FF${(b['color'] as String).replaceFirst('#', '')}', radix: 16)),
+                borderRadius: BorderRadius.circular(14),
               ),
-          ]),
-        ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [_heading(context, _tx(b, 'name', lang)), _muted(context, _tx(b, 'desc', lang))])),
+          ])),
+        _noteCard(context, tr(context, 'نصائح الأمان', 'Safety tips'), tips(knives), lang),
       ] else ...[
         _title2(context, tr(context, 'درجات استواء اللحم', 'Meat doneness'), levels.length, lang),
-        for (var i = 0; i < levels.length; i++) temp(levels[i], _tx(levels[i], 'level', lang), _tx(levels[i], 'cue', lang), palette[i % palette.length]),
+        for (var i = 0; i < levels.length; i++)
+          temp('${levels[i]['temp_c']}', '${levels[i]['temp_f']}', _tx(levels[i], 'level', lang), _tx(levels[i], 'cue', lang), palette[i % palette.length]),
         _title2(context, tr(context, 'درجات الأمان الدنيا', 'Minimum safe temperatures'), safe.length, lang),
-        for (final s in safe) temp(s, _tx(s, 'item', lang), _tx(s, 'note', lang), Tk.accent),
+        for (final x in safe) temp('${x['temp_c']}', '${x['temp_f']}', _tx(x, 'item', lang), _tx(x, 'note', lang), Tk.accent),
+        for (final g in extra) ...[
+          _title2(context, _txt(g, 'title', lang), _list(g['rows']).length, lang),
+          for (final x in _list(g['rows'])) temp('${x['temp_c']}', '${x['temp_f']}', _tx(x, 'name', lang), _tx(x, 'note', lang), Tk.accent),
+        ],
         _noteCard(context, tr(context, 'نصائح', 'Tips'), tips(doneness), lang),
       ],
     ]);
-  }
-
-  // --------------------------------------------------------------- glossary
-  Widget _glossary(BuildContext context, Map<String, dynamic> data, String lang) {
-    final other = lang == 'ar' ? 'en' : 'ar';
-    String key(Map<String, dynamic> t) => normalizeText(_txt(t, 'term', lang));
-    final terms = _list(data['glossary']).where((t) {
-      return matchesQuery(_query, [_txt(t, 'term', 'ar'), _txt(t, 'term', 'en'), _txt(t, 'def', 'ar'), _txt(t, 'def', 'en')]);
-    }).toList()
-      ..sort((a, b) => key(a).compareTo(key(b)));
-    if (terms.isEmpty) return _empty(context);
-
-    final children = <Widget>[
-      if (_query.trim().isEmpty) ...[
-        _GuideHero(
-          icon: Icons.menu_book_rounded,
-          title: tr(context, 'افهم لغة المطبخ', 'Speak kitchen'),
-          sub: tr(context, 'معنى كل مصطلح وتقنية بشكل بسيط', 'What every term and technique means'),
-          stats: [(label: tr(context, 'مصطلح', 'Terms'), value: _dg(terms.length, lang))],
-        ),
-        const SizedBox(height: Tk.s8),
-      ],
-    ];
-    var letter = '';
-    for (final t in terms) {
-      final k = key(t);
-      final first = k.isEmpty ? '#' : k.substring(0, 1).toUpperCase();
-      if (first != letter) {
-        letter = first;
-        children.add(Padding(
-          padding: const EdgeInsets.only(top: Tk.s16, bottom: 10),
-          child: Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: Container(
-              width: 40,
-              height: 40,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(color: Tk.accent, borderRadius: BorderRadius.circular(14)),
-              child: Text(letter, style: context.tt.titleMedium?.copyWith(color: Colors.white, fontWeight: FontWeight.w900)),
-            ),
-          ),
-        ));
-      }
-      children.add(_card(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          Expanded(child: _heading(context, _tx(t, 'term', lang))),
-          if (_txt(t, 'term', other).isNotEmpty) _badge(context, _txt(t, 'term', other)),
-        ]),
-        const SizedBox(height: 8),
-        Text(_tx(t, 'def', lang), style: context.tt.bodyMedium?.copyWith(height: 1.65)),
-      ])));
-    }
-    return ListView(padding: _pad, children: children);
   }
 
   // ---------------------------------------------------------------- seasons
