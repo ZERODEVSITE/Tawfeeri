@@ -63,6 +63,36 @@
           "time_en": "3 min",
           "note_ar": "اخلق دوامة في الماء قبل إسقاط البيضة",
           "note_en": "Swirl the water before dropping the egg"
+        },
+        {
+          "item_ar": "أومليت (عجة بيض)",
+          "item_en": "Omelette",
+          "method_ar": "مقلاة على نار متوسطة إلى هادئة",
+          "method_en": "Pan, medium-low heat",
+          "time_ar": "3 إلى 5 دقائق",
+          "time_en": "3–5 min",
+          "note_ar": "اتركه حتى يتماسك القاع ثم اطوه",
+          "note_en": "Let the base set, then fold"
+        },
+        {
+          "item_ar": "بيض مقلي مقلوب (قلبتين)",
+          "item_en": "Over-medium fried egg",
+          "method_ar": "مقلاة على نار متوسطة",
+          "method_en": "Pan, medium heat",
+          "time_ar": "3 إلى 4 دقائق",
+          "time_en": "3–4 min",
+          "note_ar": "بياض متماسك وصفار شبه سائل",
+          "note_en": "Set white, jammy yolk"
+        },
+        {
+          "item_ar": "بيض بالصلصة (شكشوكة)",
+          "item_en": "Eggs in tomato sauce (shakshuka)",
+          "method_ar": "صلصة تغلي بهدوء والمقلاة مغطاة",
+          "method_en": "Simmering sauce, covered pan",
+          "time_ar": "5 إلى 8 دقائق بعد إضافة البيض",
+          "time_en": "5–8 min after adding the eggs",
+          "note_ar": "",
+          "note_en": ""
         }
       ]
     },
@@ -149,6 +179,96 @@
           "time_en": "2 h (50 min pressure)",
           "note_ar": "",
           "note_en": ""
+        },
+        {
+          "item_ar": "ستيك لحم مستوي جيدا (سمك 2.5 سم)",
+          "item_en": "Well-done steak (2.5 cm)",
+          "method_ar": "مقلاة أو شواية ساخنة",
+          "method_en": "Hot pan or grill",
+          "time_ar": "5 إلى 6 دقائق لكل جانب",
+          "time_en": "5–6 min per side",
+          "note_ar": "حرارة الداخل 71°م",
+          "note_en": "Internal temperature 71°C"
+        },
+        {
+          "item_ar": "ريش ضاني مشوية (سمك 2.5 سم)",
+          "item_en": "Lamb chops (2.5 cm)",
+          "method_ar": "شواية أو مقلاة ساخنة",
+          "method_en": "Hot grill or pan",
+          "time_ar": "4 إلى 5 دقائق لكل جانب (متوسط)",
+          "time_en": "4–5 min per side (medium)",
+          "note_ar": "اتركها 3 دقائق قبل التقديم",
+          "note_en": "Rest 3 min before serving"
+        },
+        {
+          "item_ar": "كباب مشوي (مكعبات لحم على سيخ)",
+          "item_en": "Beef kebab (cubes on skewers)",
+          "method_ar": "فحم أو شواية",
+          "method_en": "Charcoal or grill",
+          "time_ar": "10 إلى 12 دقيقة مع التقليب",
+          "time_en": "10–12 min, turning",
+          "note_ar": "تتبيلة بالزبادي أو الزيت تحفظ الطراوة",
+          "note_en": "A yoghurt or oil marinade keeps it tender"
+        },
+        {
+          "item_ar": "فخذة ضاني بالفرن (2 كجم)",
+          "item_en": "Leg of lamb (2 kg)",
+          "method_ar": "فرن 180°م",
+          "method_en": "180°C oven",
+          "time_ar": "ساعة ونصف إلى ساعتين",
+          "time_en": "1.5–2 h",
+          "note_ar": "اتركها 15 دقيقة بعد الإخراج قبل التقطيع",
+          "note_en": "Rest 15 min before carving"
+        },
+        {
+          "item_ar": "روستو لحم بقري (1 كجم)",
+          "item_en": "Roast beef (1 kg)",
+          "method_ar": "فرن 180°م",
+          "method_en": "180°C oven",
+          "time_ar": "60 إلى 75 دقيقة (متوسط)",
+          "time_en": "60–75 min (medium)",
+          "note_ar": "اتركه 15 دقيقة قبل التقطيع",
+          "note_en": "Rest 15 min before slicing"
+        },
+        {
+          "item_ar": "ضلوع مشوية ببطء",
+          "item_en": "Slow-roasted ribs",
+          "method_ar": "فرن 150°م ومغطاة بورق ألومنيوم",
+          "method_en": "150°C oven, covered in foil",
+          "time_ar": "ساعتان ونصف إلى 3 ساعات",
+          "time_en": "2.5–3 h",
+          "note_ar": "",
+          "note_en": ""
+        },
+        {
+          "item_ar": "لحم مفروم (للصلصة والحشو)",
+          "item_en": "Minced meat (for sauces and fillings)",
+          "method_ar": "مقلاة على نار متوسطة إلى عالية",
+          "method_en": "Pan, medium-high heat",
+          "time_ar": "8 إلى 10 دقائق",
+          "time_en": "8–10 min",
+          "note_ar": "قلّبه حتى يختفي اللون الوردي",
+          "note_en": "Stir until no pink remains"
+        },
+        {
+          "item_ar": "سجق",
+          "item_en": "Sausage",
+          "method_ar": "مقلاة على نار متوسطة",
+          "method_en": "Pan, medium heat",
+          "time_ar": "10 إلى 12 دقيقة",
+          "time_en": "10–12 min",
+          "note_ar": "يكتمل عند حرارة 71°م",
+          "note_en": "Done at 71°C"
+        },
+        {
+          "item_ar": "لسان بقري مسلوق",
+          "item_en": "Boiled beef tongue",
+          "method_ar": "غلي هادئ",
+          "method_en": "Gentle simmer",
+          "time_ar": "ساعتان ونصف إلى 3 ساعات",
+          "time_en": "2.5–3 h",
+          "note_ar": "قشّره وهو ساخن",
+          "note_en": "Peel while still hot"
         }
       ]
     },
@@ -225,6 +345,96 @@
           "time_en": "45–60 min",
           "note_ar": "",
           "note_en": ""
+        },
+        {
+          "item_ar": "شيش طاووق (مكعبات دجاج على سيخ)",
+          "item_en": "Chicken shish tawook",
+          "method_ar": "شواية أو فرن 220°م",
+          "method_en": "Grill or 220°C oven",
+          "time_ar": "10 إلى 12 دقيقة",
+          "time_en": "10–12 min",
+          "note_ar": "يستوي عند حرارة 74°م",
+          "note_en": "Done at 74°C"
+        },
+        {
+          "item_ar": "نصف فرخة مشوية",
+          "item_en": "Half a roast chicken",
+          "method_ar": "فرن 200°م",
+          "method_en": "200°C oven",
+          "time_ar": "40 إلى 50 دقيقة",
+          "time_en": "40–50 min",
+          "note_ar": "",
+          "note_en": ""
+        },
+        {
+          "item_ar": "ديك رومي كامل (5 كجم)",
+          "item_en": "Whole turkey (5 kg)",
+          "method_ar": "فرن 175°م",
+          "method_en": "175°C oven",
+          "time_ar": "حوالي 3 ساعات",
+          "time_en": "About 3 h",
+          "note_ar": "اتركه 20 دقيقة قبل التقطيع",
+          "note_en": "Rest 20 min before carving"
+        },
+        {
+          "item_ar": "دجاج مقلي (قطع بالعظم)",
+          "item_en": "Fried chicken pieces",
+          "method_ar": "زيت 170°م",
+          "method_en": "170°C oil",
+          "time_ar": "12 إلى 15 دقيقة",
+          "time_en": "12–15 min",
+          "note_ar": "قلّبها في منتصف المدة",
+          "note_en": "Turn halfway through"
+        },
+        {
+          "item_ar": "دجاج مسلوق للشوربة (قطع)",
+          "item_en": "Boiled chicken pieces for soup",
+          "method_ar": "غلي هادئ",
+          "method_en": "Gentle simmer",
+          "time_ar": "35 إلى 40 دقيقة",
+          "time_en": "35–40 min",
+          "note_ar": "أزل الرغوة من على السطح",
+          "note_en": "Skim the foam off the top"
+        },
+        {
+          "item_ar": "دجاج بانيه (شرائح رقيقة 1 سم)",
+          "item_en": "Breaded chicken cutlets (1 cm)",
+          "method_ar": "مقلاة بزيت وفير",
+          "method_en": "Pan with plenty of oil",
+          "time_ar": "3 إلى 4 دقائق لكل جانب",
+          "time_en": "3–4 min per side",
+          "note_ar": "",
+          "note_en": ""
+        },
+        {
+          "item_ar": "كبدة دجاج",
+          "item_en": "Chicken livers",
+          "method_ar": "مقلاة ساخنة",
+          "method_en": "Hot pan",
+          "time_ar": "5 إلى 6 دقائق",
+          "time_en": "5–6 min",
+          "note_ar": "",
+          "note_en": ""
+        },
+        {
+          "item_ar": "قوانص دجاج",
+          "item_en": "Chicken gizzards",
+          "method_ar": "غلي هادئ",
+          "method_en": "Simmer",
+          "time_ar": "45 إلى 60 دقيقة",
+          "time_en": "45–60 min",
+          "note_ar": "تحتاج وقتا طويلا لتلين",
+          "note_en": "Needs a long time to turn tender"
+        },
+        {
+          "item_ar": "حمام محشي بالفرن",
+          "item_en": "Stuffed pigeon in the oven",
+          "method_ar": "فرن 200°م",
+          "method_en": "200°C oven",
+          "time_ar": "45 إلى 55 دقيقة",
+          "time_en": "45–55 min",
+          "note_ar": "",
+          "note_en": ""
         }
       ]
     },
@@ -291,6 +501,86 @@
           "time_en": "1.5–2 min",
           "note_ar": "الإطالة تجعله مطاطيا",
           "note_en": "Longer makes it rubbery"
+        },
+        {
+          "item_ar": "سلمون فيليه",
+          "item_en": "Salmon fillet",
+          "method_ar": "مقلاة على نار متوسطة",
+          "method_en": "Pan, medium heat",
+          "time_ar": "4 إلى 5 دقائق لكل جانب",
+          "time_en": "4–5 min per side",
+          "note_ar": "ابدأ بجهة الجلد",
+          "note_en": "Start skin side down"
+        },
+        {
+          "item_ar": "سمك مشوي على الفحم (حوالي 500 جم)",
+          "item_en": "Charcoal-grilled whole fish (about 500 g)",
+          "method_ar": "فحم",
+          "method_en": "Charcoal grill",
+          "time_ar": "8 إلى 10 دقائق لكل جانب",
+          "time_en": "8–10 min per side",
+          "note_ar": "",
+          "note_en": ""
+        },
+        {
+          "item_ar": "سمك بالصينية مع الخضار (1 كجم)",
+          "item_en": "Baked fish with vegetables (1 kg)",
+          "method_ar": "فرن 200°م",
+          "method_en": "200°C oven",
+          "time_ar": "30 إلى 35 دقيقة",
+          "time_en": "30–35 min",
+          "note_ar": "",
+          "note_en": ""
+        },
+        {
+          "item_ar": "جمبري مسلوق",
+          "item_en": "Boiled shrimp",
+          "method_ar": "ماء مغلي مملح",
+          "method_en": "Boiling salted water",
+          "time_ar": "2 إلى 3 دقائق",
+          "time_en": "2–3 min",
+          "note_ar": "يصبح وردي اللون ومنحني الشكل",
+          "note_en": "Pink and curled when done"
+        },
+        {
+          "item_ar": "أخطبوط مسلوق (1 كجم)",
+          "item_en": "Boiled octopus (1 kg)",
+          "method_ar": "غلي هادئ",
+          "method_en": "Gentle simmer",
+          "time_ar": "45 إلى 60 دقيقة",
+          "time_en": "45–60 min",
+          "note_ar": "يلين عندما تخترقه الشوكة بسهولة",
+          "note_en": "Tender when a fork slides in easily"
+        },
+        {
+          "item_ar": "سردين مشوي",
+          "item_en": "Grilled sardines",
+          "method_ar": "شواية ساخنة",
+          "method_en": "Hot grill",
+          "time_ar": "3 إلى 4 دقائق لكل جانب",
+          "time_en": "3–4 min per side",
+          "note_ar": "",
+          "note_en": ""
+        },
+        {
+          "item_ar": "بلح البحر (ميديا)",
+          "item_en": "Mussels",
+          "method_ar": "بخار في إناء مغطى",
+          "method_en": "Steamed in a covered pot",
+          "time_ar": "5 إلى 7 دقائق",
+          "time_en": "5–7 min",
+          "note_ar": "تخلص من أي صدفة لم تنفتح",
+          "note_en": "Discard any that stay closed"
+        },
+        {
+          "item_ar": "ستيك تونة طازجة",
+          "item_en": "Fresh tuna steak",
+          "method_ar": "مقلاة شديدة السخونة",
+          "method_en": "Very hot pan",
+          "time_ar": "دقيقة إلى دقيقتين لكل جانب",
+          "time_en": "1–2 min per side",
+          "note_ar": "وردي من الداخل",
+          "note_en": "Pink in the middle"
         }
       ]
     },
@@ -397,6 +687,166 @@
           "time_en": "35–40 min",
           "note_ar": "حتى يلين تماما",
           "note_en": "Until completely soft"
+        },
+        {
+          "item_ar": "بروكلي",
+          "item_en": "Broccoli",
+          "method_ar": "سلق",
+          "method_en": "Boil",
+          "time_ar": "3 إلى 5 دقائق",
+          "time_en": "3–5 min",
+          "note_ar": "",
+          "note_en": ""
+        },
+        {
+          "item_ar": "كوسة (شرائح)",
+          "item_en": "Zucchini slices",
+          "method_ar": "تحمير في مقلاة",
+          "method_en": "Sauté",
+          "time_ar": "4 إلى 5 دقائق",
+          "time_en": "4–5 min",
+          "note_ar": "",
+          "note_en": ""
+        },
+        {
+          "item_ar": "ذرة مسلوقة (كوز)",
+          "item_en": "Boiled corn on the cob",
+          "method_ar": "سلق",
+          "method_en": "Boil",
+          "time_ar": "8 إلى 10 دقائق",
+          "time_en": "8–10 min",
+          "note_ar": "",
+          "note_en": ""
+        },
+        {
+          "item_ar": "ذرة مشوية (كوز)",
+          "item_en": "Grilled corn on the cob",
+          "method_ar": "فحم أو شواية",
+          "method_en": "Charcoal or grill",
+          "time_ar": "10 إلى 15 دقيقة",
+          "time_en": "10–15 min",
+          "note_ar": "قلّبه كل بضع دقائق",
+          "note_en": "Turn every few minutes"
+        },
+        {
+          "item_ar": "بطاطا مشوية (متوسطة الحجم)",
+          "item_en": "Baked sweet potato (medium)",
+          "method_ar": "فرن 200°م",
+          "method_en": "200°C oven",
+          "time_ar": "45 إلى 60 دقيقة",
+          "time_en": "45–60 min",
+          "note_ar": "تنضج عندما تلين عند الضغط",
+          "note_en": "Done when soft to the touch"
+        },
+        {
+          "item_ar": "بامية بالصلصة",
+          "item_en": "Okra in tomato sauce",
+          "method_ar": "غلي هادئ",
+          "method_en": "Simmer",
+          "time_ar": "25 إلى 30 دقيقة",
+          "time_en": "25–30 min",
+          "note_ar": "",
+          "note_en": ""
+        },
+        {
+          "item_ar": "ملوخية خضراء مفرومة",
+          "item_en": "Fresh chopped molokhia",
+          "method_ar": "غلي هادئ في المرق",
+          "method_en": "Simmer in stock",
+          "time_ar": "5 إلى 10 دقائق",
+          "time_en": "5–10 min",
+          "note_ar": "لا تغطها لكي لا تتغير ألوانها",
+          "note_en": "Keep uncovered so it stays green"
+        },
+        {
+          "item_ar": "كرنب (لتحضير ورق المحشي)",
+          "item_en": "Cabbage leaves for stuffing",
+          "method_ar": "سلق سريع",
+          "method_en": "Quick blanch",
+          "time_ar": "3 إلى 5 دقائق",
+          "time_en": "3–5 min",
+          "note_ar": "",
+          "note_en": ""
+        },
+        {
+          "item_ar": "ورق عنب محشي",
+          "item_en": "Stuffed vine leaves",
+          "method_ar": "غلي هادئ",
+          "method_en": "Simmer",
+          "time_ar": "40 إلى 50 دقيقة",
+          "time_en": "40–50 min",
+          "note_ar": "",
+          "note_en": ""
+        },
+        {
+          "item_ar": "كوسة محشي",
+          "item_en": "Stuffed zucchini",
+          "method_ar": "غلي هادئ",
+          "method_en": "Simmer",
+          "time_ar": "35 إلى 45 دقيقة",
+          "time_en": "35–45 min",
+          "note_ar": "",
+          "note_en": ""
+        },
+        {
+          "item_ar": "فلفل رومي محشي بالفرن",
+          "item_en": "Oven-baked stuffed peppers",
+          "method_ar": "فرن 180°م",
+          "method_en": "180°C oven",
+          "time_ar": "40 إلى 45 دقيقة",
+          "time_en": "40–45 min",
+          "note_ar": "",
+          "note_en": ""
+        },
+        {
+          "item_ar": "قلقاس (مقطع)",
+          "item_en": "Taro (cubed)",
+          "method_ar": "سلق",
+          "method_en": "Boil",
+          "time_ar": "20 إلى 30 دقيقة",
+          "time_en": "20–30 min",
+          "note_ar": "لا يؤكل إلا مطبوخا جيدا",
+          "note_en": "Always eat well cooked"
+        },
+        {
+          "item_ar": "لفت (مقطع)",
+          "item_en": "Turnip (cubed)",
+          "method_ar": "سلق",
+          "method_en": "Boil",
+          "time_ar": "10 إلى 15 دقيقة",
+          "time_en": "10–15 min",
+          "note_ar": "",
+          "note_en": ""
+        },
+        {
+          "item_ar": "مشروم (شرائح)",
+          "item_en": "Sliced mushrooms",
+          "method_ar": "تحمير في مقلاة ساخنة",
+          "method_en": "Sauté in a hot pan",
+          "time_ar": "5 إلى 7 دقائق",
+          "time_en": "5–7 min",
+          "note_ar": "لا تزدحم المقلاة وإلا ينضح الماء",
+          "note_en": "Do not overcrowd the pan"
+        },
+        {
+          "item_ar": "خرشوف كامل",
+          "item_en": "Whole artichoke",
+          "method_ar": "سلق",
+          "method_en": "Boil",
+          "time_ar": "25 إلى 40 دقيقة",
+          "time_en": "25–40 min",
+          "note_ar": "ينضج عندما تنفصل الورقة بسهولة",
+          "note_en": "Done when a leaf pulls off easily"
+        },
+        {
+          "item_ar": "بصل مكرمل",
+          "item_en": "Caramelised onions",
+          "method_ar": "مقلاة على نار هادئة",
+          "method_en": "Pan, low heat",
+          "time_ar": "30 إلى 40 دقيقة",
+          "time_en": "30–40 min",
+          "note_ar": "",
+          "note_en": ""
         }
       ]
     },
@@ -513,6 +963,390 @@
           "time_en": "12–15 min",
           "note_ar": "",
           "note_en": ""
+        },
+        {
+          "item_ar": "أرز بالشعرية",
+          "item_en": "Rice with vermicelli",
+          "method_ar": "ماء ×1.5 بعد تحمير الشعرية",
+          "method_en": "Water ×1.5 after browning the vermicelli",
+          "time_ar": "15 دقيقة + 5 راحة",
+          "time_en": "15 min + 5 rest",
+          "note_ar": "",
+          "note_en": ""
+        },
+        {
+          "item_ar": "أرز بني",
+          "item_en": "Brown rice",
+          "method_ar": "ماء ×2",
+          "method_en": "Water ×2",
+          "time_ar": "35 إلى 45 دقيقة",
+          "time_en": "35–45 min",
+          "note_ar": "",
+          "note_en": ""
+        },
+        {
+          "item_ar": "شعرية (مكرونة)",
+          "item_en": "Vermicelli pasta",
+          "method_ar": "ماء مغلي مملح",
+          "method_en": "Salted boiling water",
+          "time_ar": "3 إلى 4 دقائق",
+          "time_en": "3–4 min",
+          "note_ar": "",
+          "note_en": ""
+        },
+        {
+          "item_ar": "لوبيا جافة منقوعة",
+          "item_en": "Soaked black-eyed peas",
+          "method_ar": "غلي هادئ",
+          "method_en": "Simmer",
+          "time_ar": "45 إلى 60 دقيقة",
+          "time_en": "45–60 min",
+          "note_ar": "",
+          "note_en": ""
+        },
+        {
+          "item_ar": "قمح (بليلة) منقوع",
+          "item_en": "Soaked wheat berries (belila)",
+          "method_ar": "غلي هادئ",
+          "method_en": "Simmer",
+          "time_ar": "ساعتان إلى 3 ساعات",
+          "time_en": "2–3 h",
+          "note_ar": "",
+          "note_en": ""
+        },
+        {
+          "item_ar": "شوفان",
+          "item_en": "Rolled oats",
+          "method_ar": "ماء أو لبن ×2 إلى 3",
+          "method_en": "Water or milk ×2–3",
+          "time_ar": "5 إلى 10 دقائق",
+          "time_en": "5–10 min",
+          "note_ar": "",
+          "note_en": ""
+        },
+        {
+          "item_ar": "مكرونة بالبشاميل (في الفرن)",
+          "item_en": "Baked macaroni béchamel",
+          "method_ar": "فرن 180°م",
+          "method_en": "180°C oven",
+          "time_ar": "30 إلى 40 دقيقة",
+          "time_en": "30–40 min",
+          "note_ar": "تكتمل عند احمرار الوجه",
+          "note_en": "Done when the top is golden"
+        }
+      ]
+    },
+    {
+      "group_ar": "المخبوزات والحلويات",
+      "group_en": "Baking and Desserts",
+      "rows": [
+        {
+          "item_ar": "كيكة إسفنجية (قالب 22 سم)",
+          "item_en": "Sponge cake (22 cm tin)",
+          "method_ar": "فرن 180°م",
+          "method_en": "180°C oven",
+          "time_ar": "30 إلى 40 دقيقة",
+          "time_en": "30–40 min",
+          "note_ar": "تنضج عندما يخرج عود الاختبار جافا",
+          "note_en": "Done when a skewer comes out clean"
+        },
+        {
+          "item_ar": "كب كيك",
+          "item_en": "Cupcakes",
+          "method_ar": "فرن 180°م",
+          "method_en": "180°C oven",
+          "time_ar": "18 إلى 22 دقيقة",
+          "time_en": "18–22 min",
+          "note_ar": "",
+          "note_en": ""
+        },
+        {
+          "item_ar": "بسكويت",
+          "item_en": "Cookies",
+          "method_ar": "فرن 180°م",
+          "method_en": "180°C oven",
+          "time_ar": "10 إلى 15 دقيقة",
+          "time_en": "10–15 min",
+          "note_ar": "يتماسك أكثر بعد أن يبرد",
+          "note_en": "Firms up as it cools"
+        },
+        {
+          "item_ar": "كحك",
+          "item_en": "Kahk (Eid cookies)",
+          "method_ar": "فرن 170–180°م",
+          "method_en": "170–180°C oven",
+          "time_ar": "20 إلى 25 دقيقة",
+          "time_en": "20–25 min",
+          "note_ar": "",
+          "note_en": ""
+        },
+        {
+          "item_ar": "معمول",
+          "item_en": "Maamoul",
+          "method_ar": "فرن 180°م",
+          "method_en": "180°C oven",
+          "time_ar": "15 إلى 20 دقيقة",
+          "time_en": "15–20 min",
+          "note_ar": "",
+          "note_en": ""
+        },
+        {
+          "item_ar": "بسبوسة",
+          "item_en": "Basbousa",
+          "method_ar": "فرن 180°م",
+          "method_en": "180°C oven",
+          "time_ar": "30 إلى 35 دقيقة",
+          "time_en": "30–35 min",
+          "note_ar": "اسكب القطر البارد على البسبوسة الساخنة",
+          "note_en": "Pour cold syrup over the hot basbousa"
+        },
+        {
+          "item_ar": "عيش فينو",
+          "item_en": "Fino bread",
+          "method_ar": "فرن 220°م",
+          "method_en": "220°C oven",
+          "time_ar": "20 إلى 25 دقيقة",
+          "time_en": "20–25 min",
+          "note_ar": "",
+          "note_en": ""
+        },
+        {
+          "item_ar": "بيتزا (عجين رقيق)",
+          "item_en": "Pizza (thin crust)",
+          "method_ar": "فرن 240–250°م",
+          "method_en": "240–250°C oven",
+          "time_ar": "8 إلى 12 دقيقة",
+          "time_en": "8–12 min",
+          "note_ar": "",
+          "note_en": ""
+        },
+        {
+          "item_ar": "فطائر وبيتي فور (عجينة هشة)",
+          "item_en": "Pastries and petit fours (short pastry)",
+          "method_ar": "فرن 190°م",
+          "method_en": "190°C oven",
+          "time_ar": "20 إلى 25 دقيقة",
+          "time_en": "20–25 min",
+          "note_ar": "",
+          "note_en": ""
+        }
+      ]
+    },
+    {
+      "group_ar": "الشوربات والمرق",
+      "group_en": "Soups and Stocks",
+      "rows": [
+        {
+          "item_ar": "مرق دجاج",
+          "item_en": "Chicken stock",
+          "method_ar": "غلي هادئ",
+          "method_en": "Gentle simmer",
+          "time_ar": "ساعة ونصف إلى ساعتين",
+          "time_en": "1.5–2 h",
+          "note_ar": "",
+          "note_en": ""
+        },
+        {
+          "item_ar": "مرق لحم بالعظم",
+          "item_en": "Beef stock with bones",
+          "method_ar": "غلي هادئ",
+          "method_en": "Gentle simmer",
+          "time_ar": "3 إلى 4 ساعات",
+          "time_en": "3–4 h",
+          "note_ar": "",
+          "note_en": ""
+        },
+        {
+          "item_ar": "شوربة عدس أصفر",
+          "item_en": "Red lentil soup",
+          "method_ar": "غلي هادئ",
+          "method_en": "Simmer",
+          "time_ar": "25 إلى 30 دقيقة",
+          "time_en": "25–30 min",
+          "note_ar": "",
+          "note_en": ""
+        },
+        {
+          "item_ar": "شوربة خضار",
+          "item_en": "Vegetable soup",
+          "method_ar": "غلي هادئ",
+          "method_en": "Simmer",
+          "time_ar": "25 إلى 30 دقيقة",
+          "time_en": "25–30 min",
+          "note_ar": "",
+          "note_en": ""
+        },
+        {
+          "item_ar": "شوربة سمك",
+          "item_en": "Fish soup",
+          "method_ar": "غلي هادئ",
+          "method_en": "Simmer",
+          "time_ar": "20 إلى 30 دقيقة",
+          "time_en": "20–30 min",
+          "note_ar": "",
+          "note_en": ""
+        },
+        {
+          "item_ar": "شوربة لسان عصفور",
+          "item_en": "Orzo soup",
+          "method_ar": "غلي هادئ",
+          "method_en": "Simmer",
+          "time_ar": "12 إلى 15 دقيقة",
+          "time_en": "12–15 min",
+          "note_ar": "",
+          "note_en": ""
+        }
+      ]
+    },
+    {
+      "group_ar": "طنجرة الضغط",
+      "group_en": "Pressure Cooker",
+      "rows": [
+        {
+          "item_ar": "لحم بقري مكعبات",
+          "item_en": "Beef cubes",
+          "method_ar": "ضغط عال",
+          "method_en": "High pressure",
+          "time_ar": "20 إلى 30 دقيقة",
+          "time_en": "20–30 min",
+          "note_ar": "الزمن يُحسب بعد وصول الضغط",
+          "note_en": "Time starts once pressure is reached"
+        },
+        {
+          "item_ar": "لحم ضاني قطع",
+          "item_en": "Lamb pieces",
+          "method_ar": "ضغط عال",
+          "method_en": "High pressure",
+          "time_ar": "20 إلى 25 دقيقة",
+          "time_en": "20–25 min",
+          "note_ar": "",
+          "note_en": ""
+        },
+        {
+          "item_ar": "دجاج قطع بالعظم",
+          "item_en": "Bone-in chicken pieces",
+          "method_ar": "ضغط عال",
+          "method_en": "High pressure",
+          "time_ar": "10 إلى 12 دقيقة",
+          "time_en": "10–12 min",
+          "note_ar": "",
+          "note_en": ""
+        },
+        {
+          "item_ar": "حمص منقوع",
+          "item_en": "Soaked chickpeas",
+          "method_ar": "ضغط عال",
+          "method_en": "High pressure",
+          "time_ar": "15 إلى 20 دقيقة",
+          "time_en": "15–20 min",
+          "note_ar": "",
+          "note_en": ""
+        },
+        {
+          "item_ar": "عدس بني (أبو جبة)",
+          "item_en": "Brown lentils",
+          "method_ar": "ضغط عال",
+          "method_en": "High pressure",
+          "time_ar": "8 إلى 10 دقائق",
+          "time_en": "8–10 min",
+          "note_ar": "",
+          "note_en": ""
+        },
+        {
+          "item_ar": "أرز أبيض",
+          "item_en": "White rice",
+          "method_ar": "ضغط عال",
+          "method_en": "High pressure",
+          "time_ar": "5 إلى 6 دقائق",
+          "time_en": "5–6 min",
+          "note_ar": "اتركه يرتاح 10 دقائق قبل فتح الغطاء",
+          "note_en": "Rest 10 min before opening"
+        },
+        {
+          "item_ar": "بطاطس مقطعة",
+          "item_en": "Cubed potatoes",
+          "method_ar": "ضغط عال",
+          "method_en": "High pressure",
+          "time_ar": "4 إلى 6 دقائق",
+          "time_en": "4–6 min",
+          "note_ar": "",
+          "note_en": ""
+        },
+        {
+          "item_ar": "عظام للمرق",
+          "item_en": "Bones for stock",
+          "method_ar": "ضغط عال",
+          "method_en": "High pressure",
+          "time_ar": "45 إلى 60 دقيقة",
+          "time_en": "45–60 min",
+          "note_ar": "",
+          "note_en": ""
+        }
+      ]
+    },
+    {
+      "group_ar": "القلاية الهوائية",
+      "group_en": "Air Fryer",
+      "rows": [
+        {
+          "item_ar": "أجنحة دجاج",
+          "item_en": "Chicken wings",
+          "method_ar": "200°م",
+          "method_en": "200°C",
+          "time_ar": "20 إلى 25 دقيقة",
+          "time_en": "20–25 min",
+          "note_ar": "قلّبها في المنتصف",
+          "note_en": "Flip halfway"
+        },
+        {
+          "item_ar": "بطاطس أصابع طازجة",
+          "item_en": "Fresh-cut fries",
+          "method_ar": "200°م",
+          "method_en": "200°C",
+          "time_ar": "15 إلى 20 دقيقة",
+          "time_en": "15–20 min",
+          "note_ar": "انقعها في ماء ثم جففها لتصبح مقرمشة",
+          "note_en": "Soak in water, then dry for crispier fries"
+        },
+        {
+          "item_ar": "صدور دجاج",
+          "item_en": "Chicken breasts",
+          "method_ar": "190°م",
+          "method_en": "190°C",
+          "time_ar": "18 إلى 22 دقيقة",
+          "time_en": "18–22 min",
+          "note_ar": "",
+          "note_en": ""
+        },
+        {
+          "item_ar": "فيليه سمك",
+          "item_en": "Fish fillets",
+          "method_ar": "200°م",
+          "method_en": "200°C",
+          "time_ar": "8 إلى 10 دقائق",
+          "time_en": "8–10 min",
+          "note_ar": "",
+          "note_en": ""
+        },
+        {
+          "item_ar": "كفتة",
+          "item_en": "Kofta",
+          "method_ar": "190°م",
+          "method_en": "190°C",
+          "time_ar": "10 إلى 12 دقيقة",
+          "time_en": "10–12 min",
+          "note_ar": "",
+          "note_en": ""
+        },
+        {
+          "item_ar": "بروكلي وخضار مقطعة",
+          "item_en": "Broccoli and cut vegetables",
+          "method_ar": "190°م",
+          "method_en": "190°C",
+          "time_ar": "8 إلى 10 دقائق",
+          "time_en": "8–10 min",
+          "note_ar": "",
+          "note_en": ""
         }
       ]
     }
@@ -602,6 +1436,36 @@
             "freezer_en": "1–2 months",
             "note_ar": "",
             "note_en": ""
+          },
+          {
+            "item_ar": "لحم ضاني مفروم نيء",
+            "item_en": "Raw minced lamb",
+            "fridge_ar": "يوم إلى يومين",
+            "fridge_en": "1–2 days",
+            "freezer_ar": "3 إلى 4 أشهر",
+            "freezer_en": "3–4 months",
+            "note_ar": "",
+            "note_en": ""
+          },
+          {
+            "item_ar": "ديك رومي وبط نيء",
+            "item_en": "Raw turkey and duck",
+            "fridge_ar": "يوم إلى يومين",
+            "fridge_en": "1–2 days",
+            "freezer_ar": "حتى 12 شهرا (كامل)",
+            "freezer_en": "Up to 12 months (whole)",
+            "note_ar": "",
+            "note_en": ""
+          },
+          {
+            "item_ar": "سمك مدخن (رنجة، سلمون مدخن) مفتوح",
+            "item_en": "Opened smoked fish",
+            "fridge_ar": "3 إلى 5 أيام",
+            "fridge_en": "3–5 days",
+            "freezer_ar": "حتى شهرين",
+            "freezer_en": "Up to 2 months",
+            "note_ar": "يُحفظ في عبوة محكمة",
+            "note_en": "Keep in a sealed container"
           }
         ]
       },
@@ -696,6 +1560,66 @@
             "fridge_en": "3–4 days",
             "freezer_ar": "حتى شهرين",
             "freezer_en": "Up to 2 months",
+            "note_ar": "",
+            "note_en": ""
+          },
+          {
+            "item_ar": "كفتة وبرجر مطبوخ",
+            "item_en": "Cooked kofta and burgers",
+            "fridge_ar": "3 إلى 4 أيام",
+            "fridge_en": "3–4 days",
+            "freezer_ar": "2 إلى 3 أشهر",
+            "freezer_en": "2–3 months",
+            "note_ar": "",
+            "note_en": ""
+          },
+          {
+            "item_ar": "ملوخية مطبوخة",
+            "item_en": "Cooked molokhia",
+            "fridge_ar": "3 إلى 4 أيام",
+            "fridge_en": "3–4 days",
+            "freezer_ar": "2 إلى 3 أشهر",
+            "freezer_en": "2–3 months",
+            "note_ar": "سخّنها حتى الغليان قبل التقديم",
+            "note_en": "Reheat to a boil before serving"
+          },
+          {
+            "item_ar": "خضار مطبوخة",
+            "item_en": "Cooked vegetables",
+            "fridge_ar": "3 إلى 5 أيام",
+            "fridge_en": "3–5 days",
+            "freezer_ar": "8 إلى 12 شهرا",
+            "freezer_en": "8–12 months",
+            "note_ar": "",
+            "note_en": ""
+          },
+          {
+            "item_ar": "بطاطس مهروسة",
+            "item_en": "Mashed potatoes",
+            "fridge_ar": "3 إلى 5 أيام",
+            "fridge_en": "3–5 days",
+            "freezer_ar": "شهر إلى شهرين",
+            "freezer_en": "1–2 months",
+            "note_ar": "",
+            "note_en": ""
+          },
+          {
+            "item_ar": "بيتزا وفطائر مطبوخة",
+            "item_en": "Cooked pizza and pastries",
+            "fridge_ar": "3 إلى 4 أيام",
+            "fridge_en": "3–4 days",
+            "freezer_ar": "شهر إلى شهرين",
+            "freezer_en": "1–2 months",
+            "note_ar": "",
+            "note_en": ""
+          },
+          {
+            "item_ar": "أرز باللبن وحلويات الكاسترد",
+            "item_en": "Rice pudding and custards",
+            "fridge_ar": "يومان إلى 3 أيام",
+            "fridge_en": "2–3 days",
+            "freezer_ar": "لا يُنصح",
+            "freezer_en": "Not recommended",
             "note_ar": "",
             "note_en": ""
           }
@@ -804,6 +1728,66 @@
             "freezer_en": "6–12 months",
             "note_ar": "",
             "note_en": ""
+          },
+          {
+            "item_ar": "بياض البيض المنفصل",
+            "item_en": "Separated egg whites",
+            "fridge_ar": "2 إلى 4 أيام",
+            "fridge_en": "2–4 days",
+            "freezer_ar": "حتى 12 شهرا",
+            "freezer_en": "Up to 12 months",
+            "note_ar": "",
+            "note_en": ""
+          },
+          {
+            "item_ar": "صفار البيض المنفصل",
+            "item_en": "Separated egg yolks",
+            "fridge_ar": "يومان إلى 3 أيام",
+            "fridge_en": "2–3 days",
+            "freezer_ar": "حتى 12 شهرا (مع رشة ملح أو سكر)",
+            "freezer_en": "Up to 12 months (with a pinch of salt or sugar)",
+            "note_ar": "غطّه بقليل من الماء في الثلاجة",
+            "note_en": "Cover with a little water in the fridge"
+          },
+          {
+            "item_ar": "جبنة موزاريلا وشيدر (قطعة)",
+            "item_en": "Mozzarella and cheddar (block)",
+            "fridge_ar": "3 إلى 4 أسابيع",
+            "fridge_en": "3–4 weeks",
+            "freezer_ar": "حتى 6 أشهر",
+            "freezer_en": "Up to 6 months",
+            "note_ar": "الشرائح المبشورة تتجمد جيدا",
+            "note_en": "Shredded cheese freezes well"
+          },
+          {
+            "item_ar": "جبنة مثلثات وشرائح (مفتوحة)",
+            "item_en": "Processed cheese triangles and slices (opened)",
+            "fridge_ar": "2 إلى 4 أسابيع",
+            "fridge_en": "2–4 weeks",
+            "freezer_ar": "لا يُنصح",
+            "freezer_en": "Not recommended",
+            "note_ar": "",
+            "note_en": ""
+          },
+          {
+            "item_ar": "لبن طويل الأجل (غير مفتوح)",
+            "item_en": "Unopened UHT milk",
+            "fridge_ar": "حسب تاريخ العبوة",
+            "fridge_en": "See the date on the pack",
+            "freezer_ar": "لا يُنصح",
+            "freezer_en": "Not recommended",
+            "note_ar": "بعد الفتح يُحفظ في الثلاجة 5 إلى 7 أيام",
+            "note_en": "After opening keep 5–7 days in the fridge"
+          },
+          {
+            "item_ar": "آيس كريم",
+            "item_en": "Ice cream",
+            "fridge_ar": "لا يحفظ في الثلاجة",
+            "fridge_en": "Not for the fridge",
+            "freezer_ar": "2 إلى 3 أشهر",
+            "freezer_en": "2–3 months",
+            "note_ar": "أغلق العلبة جيدا لمنع تكون البلورات",
+            "note_en": "Seal well to prevent ice crystals"
           }
         ]
       },
@@ -910,6 +1894,106 @@
             "freezer_en": "Cooked 3 months",
             "note_ar": "في كيس ورقي",
             "note_en": "In a paper bag"
+          },
+          {
+            "item_ar": "بروكلي",
+            "item_en": "Broccoli",
+            "fridge_ar": "3 إلى 5 أيام",
+            "fridge_en": "3–5 days",
+            "freezer_ar": "10 إلى 12 شهرا بعد سلقه سريعا",
+            "freezer_en": "10–12 months after blanching",
+            "note_ar": "",
+            "note_en": ""
+          },
+          {
+            "item_ar": "فاصوليا خضراء وبسلة",
+            "item_en": "Green beans and peas",
+            "fridge_ar": "3 إلى 5 أيام",
+            "fridge_en": "3–5 days",
+            "freezer_ar": "8 إلى 12 شهرا بعد السلق السريع",
+            "freezer_en": "8–12 months after blanching",
+            "note_ar": "",
+            "note_en": ""
+          },
+          {
+            "item_ar": "ذرة (كوز طازج)",
+            "item_en": "Fresh corn on the cob",
+            "fridge_ar": "يوم إلى 3 أيام",
+            "fridge_en": "1–3 days",
+            "freezer_ar": "8 إلى 12 شهرا بعد السلق السريع",
+            "freezer_en": "8–12 months after blanching",
+            "note_ar": "",
+            "note_en": ""
+          },
+          {
+            "item_ar": "ملوخية خضراء",
+            "item_en": "Fresh molokhia",
+            "fridge_ar": "3 إلى 5 أيام",
+            "fridge_en": "3–5 days",
+            "freezer_ar": "حتى 6 أشهر (مفرومة)",
+            "freezer_en": "Up to 6 months (chopped)",
+            "note_ar": "جففها جيدا قبل الفرم والتجميد",
+            "note_en": "Dry well before chopping and freezing"
+          },
+          {
+            "item_ar": "بصل مقطع",
+            "item_en": "Chopped onion",
+            "fridge_ar": "7 إلى 10 أيام",
+            "fridge_en": "7–10 days",
+            "freezer_ar": "6 إلى 8 أشهر",
+            "freezer_en": "6–8 months",
+            "note_ar": "",
+            "note_en": ""
+          },
+          {
+            "item_ar": "فلفل حار",
+            "item_en": "Chilli peppers",
+            "fridge_ar": "1 إلى 2 أسبوع",
+            "fridge_en": "1–2 weeks",
+            "freezer_ar": "حتى 6 أشهر",
+            "freezer_en": "Up to 6 months",
+            "note_ar": "",
+            "note_en": ""
+          },
+          {
+            "item_ar": "كرفس وكرات",
+            "item_en": "Celery and leeks",
+            "fridge_ar": "1 إلى 2 أسبوع",
+            "fridge_en": "1–2 weeks",
+            "freezer_ar": "حتى 10 أشهر بعد السلق السريع",
+            "freezer_en": "Up to 10 months after blanching",
+            "note_ar": "",
+            "note_en": ""
+          },
+          {
+            "item_ar": "بطاطا",
+            "item_en": "Sweet potatoes",
+            "fridge_ar": "3 إلى 5 أسابيع في مكان بارد ومظلم",
+            "fridge_en": "3–5 weeks in a cool, dark place",
+            "freezer_ar": "مطبوخة 10 إلى 12 شهرا",
+            "freezer_en": "Cooked 10–12 months",
+            "note_ar": "لا تضعها في الثلاجة النيئة",
+            "note_en": "Do not refrigerate raw"
+          },
+          {
+            "item_ar": "قرع (كامل)",
+            "item_en": "Whole pumpkin or winter squash",
+            "fridge_ar": "2 إلى 3 أشهر في مكان بارد وجاف",
+            "fridge_en": "2–3 months, cool and dry",
+            "freezer_ar": "مطبوخ حتى 6 أشهر",
+            "freezer_en": "Cooked up to 6 months",
+            "note_ar": "",
+            "note_en": ""
+          },
+          {
+            "item_ar": "أفوكادو",
+            "item_en": "Avocado",
+            "fridge_ar": "2 إلى 3 أيام بعد النضج",
+            "fridge_en": "2–3 days once ripe",
+            "freezer_ar": "مهروس 3 إلى 4 أشهر",
+            "freezer_en": "Mashed 3–4 months",
+            "note_ar": "يُنضج في درجة حرارة الغرفة",
+            "note_en": "Ripen at room temperature"
           }
         ]
       },
@@ -962,6 +2046,96 @@
             "item_en": "Dates",
             "fridge_ar": "شهور في علبة محكمة",
             "fridge_en": "Months in a sealed box",
+            "freezer_ar": "حتى سنة",
+            "freezer_en": "Up to 1 year",
+            "note_ar": "",
+            "note_en": ""
+          },
+          {
+            "item_ar": "عنب",
+            "item_en": "Grapes",
+            "fridge_ar": "1 إلى 2 أسبوع",
+            "fridge_en": "1–2 weeks",
+            "freezer_ar": "حتى 12 شهرا",
+            "freezer_en": "Up to 12 months",
+            "note_ar": "لا تغسله إلا قبل الأكل",
+            "note_en": "Wash only before eating"
+          },
+          {
+            "item_ar": "برتقال ويوسفي",
+            "item_en": "Oranges and mandarins",
+            "fridge_ar": "3 إلى 4 أسابيع",
+            "fridge_en": "3–4 weeks",
+            "freezer_ar": "العصير 3 إلى 4 أشهر",
+            "freezer_en": "Juice 3–4 months",
+            "note_ar": "",
+            "note_en": ""
+          },
+          {
+            "item_ar": "مشمش وخوخ وبرقوق",
+            "item_en": "Apricots, peaches and plums",
+            "fridge_ar": "3 إلى 5 أيام بعد النضج",
+            "fridge_en": "3–5 days once ripe",
+            "freezer_ar": "شرائح 8 إلى 12 شهرا",
+            "freezer_en": "Sliced 8–12 months",
+            "note_ar": "يُنضج في درجة حرارة الغرفة",
+            "note_en": "Ripen at room temperature"
+          },
+          {
+            "item_ar": "رمان",
+            "item_en": "Pomegranate",
+            "fridge_ar": "كامل شهران، والحب 5 أيام",
+            "fridge_en": "Whole 2 months, seeds 5 days",
+            "freezer_ar": "الحب 10 إلى 12 شهرا",
+            "freezer_en": "Seeds 10–12 months",
+            "note_ar": "",
+            "note_en": ""
+          },
+          {
+            "item_ar": "كمثرى",
+            "item_en": "Pears",
+            "fridge_ar": "3 إلى 5 أيام بعد النضج",
+            "fridge_en": "3–5 days once ripe",
+            "freezer_ar": "مقطعة 8 إلى 12 شهرا",
+            "freezer_en": "Sliced 8–12 months",
+            "note_ar": "",
+            "note_en": ""
+          },
+          {
+            "item_ar": "توت وتوت أزرق",
+            "item_en": "Berries",
+            "fridge_ar": "3 إلى 5 أيام",
+            "fridge_en": "3–5 days",
+            "freezer_ar": "8 إلى 12 شهرا",
+            "freezer_en": "8–12 months",
+            "note_ar": "انشره على صينية قبل التجميد لئلا يلتصق",
+            "note_en": "Freeze on a tray first so it does not clump"
+          },
+          {
+            "item_ar": "تين طازج",
+            "item_en": "Fresh figs",
+            "fridge_ar": "2 إلى 3 أيام",
+            "fridge_en": "2–3 days",
+            "freezer_ar": "10 إلى 12 شهرا",
+            "freezer_en": "10–12 months",
+            "note_ar": "",
+            "note_en": ""
+          },
+          {
+            "item_ar": "بطيخ وشمام (مقطع)",
+            "item_en": "Cut watermelon and melon",
+            "fridge_ar": "3 إلى 4 أيام",
+            "fridge_en": "3–4 days",
+            "freezer_ar": "لا يُنصح",
+            "freezer_en": "Not recommended",
+            "note_ar": "غطّه جيدا",
+            "note_en": "Cover well"
+          },
+          {
+            "item_ar": "فاكهة مجففة (زبيب، قمر الدين)",
+            "item_en": "Dried fruit (raisins, apricot leather)",
+            "fridge_ar": "6 أشهر في مكان بارد وجاف",
+            "fridge_en": "6 months, cool and dry",
             "freezer_ar": "حتى سنة",
             "freezer_en": "Up to 1 year",
             "note_ar": "",
@@ -1022,6 +2196,136 @@
             "freezer_en": "—",
             "note_ar": "",
             "note_en": ""
+          },
+          {
+            "item_ar": "زيت الطعام",
+            "item_en": "Cooking oil",
+            "fridge_ar": "6 إلى 12 شهرا بعد الفتح في مكان بارد ومظلم",
+            "fridge_en": "6–12 months after opening, cool and dark",
+            "freezer_ar": "—",
+            "freezer_en": "—",
+            "note_ar": "",
+            "note_en": ""
+          },
+          {
+            "item_ar": "دقيق أبيض",
+            "item_en": "White flour",
+            "fridge_ar": "6 إلى 12 شهرا في عبوة محكمة",
+            "fridge_en": "6–12 months, airtight",
+            "freezer_ar": "حتى سنتين",
+            "freezer_en": "Up to 2 years",
+            "note_ar": "التجميد يحميه من الحشرات",
+            "note_en": "Freezing protects it from insects"
+          },
+          {
+            "item_ar": "سكر وملح",
+            "item_en": "Sugar and salt",
+            "fridge_ar": "لا ينتهي إذا بقي جافا",
+            "fridge_en": "Keeps indefinitely if kept dry",
+            "freezer_ar": "—",
+            "freezer_en": "—",
+            "note_ar": "",
+            "note_en": ""
+          },
+          {
+            "item_ar": "عسل",
+            "item_en": "Honey",
+            "fridge_ar": "لا ينتهي، ولا يوضع في الثلاجة",
+            "fridge_en": "Keeps indefinitely; do not refrigerate",
+            "freezer_ar": "—",
+            "freezer_en": "—",
+            "note_ar": "إذا تبلور سخّنه في حمام مائي",
+            "note_en": "If it crystallises, warm it in a water bath"
+          },
+          {
+            "item_ar": "مربى مفتوحة",
+            "item_en": "Opened jam",
+            "fridge_ar": "6 أشهر",
+            "fridge_en": "6 months",
+            "freezer_ar": "—",
+            "freezer_en": "—",
+            "note_ar": "",
+            "note_en": ""
+          },
+          {
+            "item_ar": "معلبات غير مفتوحة",
+            "item_en": "Unopened canned food",
+            "fridge_ar": "سنتان إلى 5 سنوات في مكان بارد وجاف",
+            "fridge_en": "2–5 years, cool and dry",
+            "freezer_ar": "—",
+            "freezer_en": "—",
+            "note_ar": "المعلبات الحمضية (طماطم) مدة أقصر: 12 إلى 18 شهرا",
+            "note_en": "Acidic cans (tomato) keep a shorter 12–18 months"
+          },
+          {
+            "item_ar": "صلصة طماطم معلبة مفتوحة",
+            "item_en": "Opened canned tomato sauce",
+            "fridge_ar": "5 إلى 7 أيام",
+            "fridge_en": "5–7 days",
+            "freezer_ar": "حتى 3 أشهر",
+            "freezer_en": "Up to 3 months",
+            "note_ar": "انقلها إلى علبة محكمة",
+            "note_en": "Move to an airtight container"
+          },
+          {
+            "item_ar": "مكرونة جافة",
+            "item_en": "Dry pasta",
+            "fridge_ar": "1 إلى 2 سنة",
+            "fridge_en": "1–2 years",
+            "freezer_ar": "—",
+            "freezer_en": "—",
+            "note_ar": "",
+            "note_en": ""
+          },
+          {
+            "item_ar": "توابل مطحونة",
+            "item_en": "Ground spices",
+            "fridge_ar": "2 إلى 3 سنوات (تضعف نكهتها مع الوقت)",
+            "fridge_en": "2–3 years (flavour fades over time)",
+            "freezer_ar": "—",
+            "freezer_en": "—",
+            "note_ar": "",
+            "note_en": ""
+          },
+          {
+            "item_ar": "خميرة جافة (مفتوحة)",
+            "item_en": "Dry yeast (opened)",
+            "fridge_ar": "4 إلى 6 أشهر في الثلاجة",
+            "fridge_en": "4–6 months in the fridge",
+            "freezer_ar": "حتى سنة",
+            "freezer_en": "Up to 1 year",
+            "note_ar": "",
+            "note_en": ""
+          },
+          {
+            "item_ar": "مكسرات (لوز، جوز، فستق)",
+            "item_en": "Nuts (almonds, walnuts, pistachios)",
+            "fridge_ar": "3 إلى 6 أشهر في مكان بارد، وحتى سنة في الثلاجة",
+            "fridge_en": "3–6 months cool, up to 1 year in the fridge",
+            "freezer_ar": "حتى سنتين",
+            "freezer_en": "Up to 2 years",
+            "note_ar": "",
+            "note_en": ""
+          },
+          {
+            "item_ar": "مايونيز",
+            "item_en": "Mayonnaise",
+            "fridge_ar": "شهران بعد الفتح",
+            "fridge_en": "2 months after opening",
+            "freezer_ar": "لا يُنصح",
+            "freezer_en": "Not recommended",
+            "note_ar": "",
+            "note_en": ""
+          },
+          {
+            "item_ar": "كاتشب وصلصة حارة",
+            "item_en": "Ketchup and hot sauce",
+            "fridge_ar": "6 أشهر بعد الفتح",
+            "fridge_en": "6 months after opening",
+            "freezer_ar": "—",
+            "freezer_en": "—",
+            "note_ar": "",
+            "note_en": ""
           }
         ]
       }
@@ -1046,6 +2350,18 @@
       {
         "ar": "الأرقام إرشادية (مصدرها إرشادات سلامة الغذاء العامة)؛ إذا شككت في رائحة الطعام أو مظهره فلا تتناوله.",
         "en": "Figures are general food-safety guidance; when in doubt, throw it out."
+      },
+      {
+        "ar": "اللحوم المذابة في الثلاجة يمكن إعادة تجميدها بأمان (مع نقص الجودة). أما المذابة بالماء أو الميكروويف فاطبخها قبل إعادة التجميد.",
+        "en": "Meat thawed in the fridge can be refrozen safely (with some loss of quality). Meat thawed in water or the microwave must be cooked before refreezing."
+      },
+      {
+        "ar": "لا تغسل الدجاج النيء؛ الغسيل ينشر البكتيريا على الحوض والأسطح. الطبخ الجيد يقضي عليها.",
+        "en": "Do not wash raw chicken; washing spreads bacteria around the sink and counters. Proper cooking kills them."
+      },
+      {
+        "ar": "منطقة الخطر بين 5° و60°م: تتكاثر فيها البكتيريا بسرعة، فلا تترك الطعام فيها أكثر من ساعتين.",
+        "en": "The danger zone is 5°C to 60°C: bacteria multiply fast there, so do not leave food in it for more than 2 hours."
       }
     ]
   },
@@ -1098,6 +2414,42 @@
         "name_en": "Grater and peeler",
         "desc_ar": "تقشير الخضار وبشر الجبن والبصل والجزر",
         "desc_en": "Peeling and grating cheese, onion, carrot"
+      },
+      {
+        "name_ar": "سكين التقطيع الطويل (25–30 سم)",
+        "name_en": "Carving knife (25–30 cm)",
+        "desc_ar": "شرائح رفيعة ناعمة من اللحم المشوي والدجاج والديك الرومي",
+        "desc_en": "Thin, even slices of roast meat, chicken and turkey"
+      },
+      {
+        "name_ar": "سكين الفيليه المرن (15–18 سم)",
+        "name_en": "Fillet knife (15–18 cm)",
+        "desc_ar": "نصله رفيع ومرن لتنظيف الأسماك وفصل الفيليه عن العظم",
+        "desc_en": "A thin, flexible blade for cleaning fish and lifting fillets off the bone"
+      },
+      {
+        "name_ar": "سكين السانتوكو (18 سم)",
+        "name_en": "Santoku knife (18 cm)",
+        "desc_ar": "سكين ياباني خفيف للتقطيع السريع للخضار واللحم والسمك",
+        "desc_en": "A light Japanese knife for quick slicing of vegetables, meat and fish"
+      },
+      {
+        "name_ar": "سكين الطماطم (مسنن صغير)",
+        "name_en": "Tomato knife (small serrated)",
+        "desc_ar": "يقطع الجلد الرفيع للطماطم والفواكه الطرية دون أن يهرسها",
+        "desc_en": "Cuts thin, soft skins without crushing the fruit"
+      },
+      {
+        "name_ar": "عصا الشحذ (المسن)",
+        "name_en": "Honing steel",
+        "desc_ar": "تعدّل حافة النصل وتبقيها مستقيمة بين مرات الشحذ، ولا تشحذ فعليا",
+        "desc_en": "Realigns the edge between sharpenings; it does not truly sharpen"
+      },
+      {
+        "name_ar": "حجر الشحذ",
+        "name_en": "Whetstone",
+        "desc_ar": "يزيل طبقة رفيعة من المعدن ليعيد الحدة، ويُستخدم من خشن إلى ناعم",
+        "desc_en": "Removes a thin layer of steel to restore sharpness, used from coarse to fine"
       }
     ],
     "cuts": [
@@ -1148,6 +2500,48 @@
         "name_en": "Bias cut",
         "desc_ar": "قطع بزاوية 45° للجزر والبصل الأخضر في الستير فراي",
         "desc_en": "45° cut for carrots and green onion in stir-fries"
+      },
+      {
+        "name_ar": "تقطيع حلقات",
+        "name_en": "Rounds",
+        "desc_ar": "شرائح دائرية بسمك 3 إلى 5 مم للجزر والخيار والكوسة",
+        "desc_en": "Circular slices 3–5 mm thick for carrots, cucumber and zucchini"
+      },
+      {
+        "name_ar": "تقطيع البصلة (ديس)",
+        "name_en": "Dicing an onion",
+        "desc_ar": "اقطع البصلة نصفين وقشّرها، اعمل شقوقا أفقية ثم طولية دون قطع الجذر، ثم قطّعها عرضيا",
+        "desc_en": "Halve and peel, cut horizontal then lengthwise slits without cutting through the root, then slice across"
+      },
+      {
+        "name_ar": "تقطيع الطماطم بلا بذور (كونكاسيه)",
+        "name_en": "Tomato concassé",
+        "desc_ar": "اسلق الطماطم 30 ثانية، قشّرها، شقها أرباعا وأزل البذور ثم قطّعها مكعبات",
+        "desc_en": "Blanch tomatoes 30 seconds, peel, quarter, remove the seeds, then dice"
+      },
+      {
+        "name_ar": "فتح الدجاج (بترفلاي)",
+        "name_en": "Butterflying chicken",
+        "desc_ar": "شق الصدر من الجانب ليفتح كالكتاب فيستوي بشكل متساوٍ وأسرع",
+        "desc_en": "Slice the breast through the side and open it like a book so it cooks evenly and faster"
+      },
+      {
+        "name_ar": "تقطيع الفرخة إلى 8 قطع",
+        "name_en": "Cutting a chicken into 8 pieces",
+        "desc_ar": "افصل الوراك والأجنحة ثم اقسم الصدر نصفين وكل نصف إلى قطعتين",
+        "desc_en": "Remove the legs and wings, then halve the breast and halve each piece again"
+      },
+      {
+        "name_ar": "تقطيع المانجو (الخدود)",
+        "name_en": "Mango cheeks",
+        "desc_ar": "اقطع الجانبين حول النواة الكبيرة، ثم اعمل شقوقا مربعة في اللب وافصله عن القشرة",
+        "desc_en": "Cut off the two sides around the stone, score the flesh in a grid and scoop it from the skin"
+      },
+      {
+        "name_ar": "فيليه السمك",
+        "name_en": "Filleting a fish",
+        "desc_ar": "اقطع خلف الخياشيم ثم اتبع العمود الفقري بالنصل لتفصل اللحم في قطعة واحدة",
+        "desc_en": "Cut behind the gills, then follow the backbone with the blade to lift the flesh in one piece"
       }
     ],
     "tips": [
@@ -1182,6 +2576,102 @@
       {
         "ar": "ناول السكين بالمقبض إلى الأمام، ولا تحاول التقاط سكين يسقط.",
         "en": "Pass knives handle-first; never catch a falling knife."
+      },
+      {
+        "ar": "اغسل السكين والحافة بعد كل نوع طعام نيء، وتجنب استخدام اللوح نفسه للحم النيء ثم الأكل الجاهز.",
+        "en": "Wash the knife and board after every raw food, and never use the same board for raw meat and ready-to-eat food."
+      },
+      {
+        "ar": "اقطع بحركة انزلاقية للأمام وللخلف وليس بالضغط المباشر على الأعلى.",
+        "en": "Cut with a smooth forward-and-back slicing motion instead of pressing straight down."
+      }
+    ],
+    "care": [
+      {
+        "name_ar": "التسوية بعصا الشحذ",
+        "name_en": "Honing",
+        "desc_ar": "قبل كل استخدام تقريبا: مرّر النصل 5 إلى 10 مرات على كل جانب بزاوية حوالي 15–20 درجة.",
+        "desc_en": "Before most uses: draw the blade 5–10 times down each side at about 15–20 degrees."
+      },
+      {
+        "name_ar": "الشحذ بالحجر",
+        "name_en": "Sharpening on a whetstone",
+        "desc_ar": "ابدأ بحجر متوسط (حوالي 1000) ثم أنعم الحافة بحجر 3000 إلى 6000، بزاوية ثابتة 15–20 درجة. في البيت يكفي غالبا 2 إلى 4 مرات في السنة.",
+        "desc_en": "Start with a medium stone (about 1000 grit), then refine on 3000–6000, holding a steady 15–20 degrees. At home 2–4 times a year is usually enough."
+      },
+      {
+        "name_ar": "شحاذ السحب السريع",
+        "name_en": "Pull-through sharpener",
+        "desc_ar": "سريع وسهل لكنه يأكل من النصل أكثر، فاستخدمه للحاجة فقط.",
+        "desc_en": "Quick and easy, but it removes more steel, so use it sparingly."
+      },
+      {
+        "name_ar": "كيف تعرف أن السكين كليل؟",
+        "name_en": "How to tell a knife is dull",
+        "desc_ar": "إذا انزلق على جلد الطماطم بدل أن يقطعه، أو احتجت للضغط الشديد على الخضار، فقد حان وقت الشحذ.",
+        "desc_en": "If it skids on tomato skin instead of cutting, or you have to press hard on vegetables, it needs sharpening."
+      },
+      {
+        "name_ar": "الغسيل والتجفيف",
+        "name_en": "Washing and drying",
+        "desc_ar": "اغسل باليد بماء دافئ وصابون ثم جفف فورا. غسالة الأطباق تتلف الحافة والمقبض.",
+        "desc_en": "Wash by hand in warm soapy water and dry at once. A dishwasher damages the edge and the handle."
+      },
+      {
+        "name_ar": "التخزين",
+        "name_en": "Storage",
+        "desc_ar": "احفظها في حامل مغناطيسي أو بلوك سكاكين أو غمد، ولا تتركها مختلطة مع الملاعق في الدرج.",
+        "desc_en": "Keep knives on a magnetic strip, in a block or in guards, never loose in a drawer with other utensils."
+      },
+      {
+        "name_ar": "العناية بلوح الخشب",
+        "name_en": "Caring for a wooden board",
+        "desc_ar": "نظّفه بالملح وعصير الليمون أو الخل، ولا تغمره في الماء، وجففه واقفا. ادهنه بزيت صالح للطعام من وقت لآخر.",
+        "desc_en": "Clean with salt and lemon juice or vinegar, never soak it, and dry it standing up. Oil it with food-safe oil now and then."
+      }
+    ],
+    "boards": [
+      {
+        "name_ar": "أحمر",
+        "name_en": "Red",
+        "color": "#C62828",
+        "desc_ar": "للحوم النيئة",
+        "desc_en": "Raw meat"
+      },
+      {
+        "name_ar": "أزرق",
+        "name_en": "Blue",
+        "color": "#1E6FB8",
+        "desc_ar": "للأسماك والمأكولات البحرية النيئة",
+        "desc_en": "Raw fish and seafood"
+      },
+      {
+        "name_ar": "أصفر",
+        "name_en": "Yellow",
+        "color": "#C99A00",
+        "desc_ar": "للدجاج والطيور النيئة",
+        "desc_en": "Raw poultry"
+      },
+      {
+        "name_ar": "أخضر",
+        "name_en": "Green",
+        "color": "#2E8B57",
+        "desc_ar": "للسلطات والفواكه والخضار الورقية",
+        "desc_en": "Salads, fruit and leafy greens"
+      },
+      {
+        "name_ar": "بني",
+        "name_en": "Brown",
+        "color": "#7A5230",
+        "desc_ar": "للخضار الجذرية",
+        "desc_en": "Root vegetables"
+      },
+      {
+        "name_ar": "أبيض",
+        "name_en": "White",
+        "color": "#B9C0C7",
+        "desc_ar": "للخبز والألبان والمعجنات",
+        "desc_en": "Bread, dairy and pastry"
       }
     ]
   },
@@ -1276,6 +2766,30 @@
         "temp_f": 165,
         "note_ar": "",
         "note_en": ""
+      },
+      {
+        "item_ar": "كبدة وأحشاء",
+        "item_en": "Liver and offal",
+        "temp_c": 71,
+        "temp_f": 160,
+        "note_ar": "",
+        "note_en": ""
+      },
+      {
+        "item_ar": "حشو الدجاج والديك الرومي",
+        "item_en": "Stuffing inside poultry",
+        "temp_c": 74,
+        "temp_f": 165,
+        "note_ar": "قِس حرارة قلب الحشو",
+        "note_en": "Measure the centre of the stuffing"
+      },
+      {
+        "item_ar": "الأطعمة المحفوظة ساخنة للتقديم (بوفيه)",
+        "item_en": "Food held hot for serving",
+        "temp_c": 60,
+        "temp_f": 140,
+        "note_ar": "الحد الأدنى للحفظ ساخنا",
+        "note_en": "Minimum to keep food hot"
       }
     ],
     "tips": [
@@ -1298,545 +2812,205 @@
       {
         "ar": "السمك ناضج عندما يتحول لونه إلى معتم ويتفكك بسهولة بالشوكة.",
         "en": "Fish is done when opaque and flaking easily."
+      },
+      {
+        "ar": "درجة حرارة الطعام تستمر في الارتفاع 3 إلى 5 درجات بعد رفعه عن النار، فارفعه قبل الدرجة المطلوبة بقليل.",
+        "en": "Food keeps rising 3–5 degrees after leaving the heat, so take it off slightly before the target."
+      },
+      {
+        "ar": "جرب الزيت بعود خشبي: إذا خرجت فقاقيع كثيرة حوله فهو جاهز للقلي (حوالي 170–180°م).",
+        "en": "Test oil with a wooden stick: steady bubbles around it mean it is ready (about 170–180°C)."
+      }
+    ],
+    "extra": [
+      {
+        "title_ar": "حرارة زيت القلي",
+        "title_en": "Frying oil temperatures",
+        "rows": [
+          {
+            "name_ar": "بطاطس (القلية الأولى)",
+            "name_en": "Fries, first fry",
+            "temp_c": "150–160",
+            "temp_f": "300–320",
+            "note_ar": "لتسوية الداخل دون تحمير",
+            "note_en": "Cooks the inside without browning"
+          },
+          {
+            "name_ar": "بطاطس (القلية الثانية)",
+            "name_en": "Fries, second fry",
+            "temp_c": "180–190",
+            "temp_f": "355–375",
+            "note_ar": "لتحمير وتقريمش الخارج",
+            "note_en": "Browns and crisps the outside"
+          },
+          {
+            "name_ar": "دجاج مقلي",
+            "name_en": "Fried chicken",
+            "temp_c": "170–180",
+            "temp_f": "340–355",
+            "note_ar": "",
+            "note_en": ""
+          },
+          {
+            "name_ar": "سمك مقلي",
+            "name_en": "Fried fish",
+            "temp_c": "180–190",
+            "temp_f": "355–375",
+            "note_ar": "",
+            "note_en": ""
+          },
+          {
+            "name_ar": "فلافل (طعمية)",
+            "name_en": "Falafel (ta’meya)",
+            "temp_c": "175–180",
+            "temp_f": "350–355",
+            "note_ar": "الزيت البارد يجعلها تتفتت والساخن يحرقها",
+            "note_en": "Oil that is too cool makes it fall apart; too hot burns it"
+          },
+          {
+            "name_ar": "خضار مقلية وتمبورا",
+            "name_en": "Fried vegetables and tempura",
+            "temp_c": "170–180",
+            "temp_f": "340–355",
+            "note_ar": "",
+            "note_en": ""
+          },
+          {
+            "name_ar": "حلويات مقلية (لقيمات، زلابية)",
+            "name_en": "Fried sweets (loukoumades)",
+            "temp_c": "170–180",
+            "temp_f": "340–355",
+            "note_ar": "",
+            "note_en": ""
+          }
+        ]
+      },
+      {
+        "title_ar": "مراحل السكر (للحلويات)",
+        "title_en": "Sugar stages (for confectionery)",
+        "rows": [
+          {
+            "name_ar": "قطر خفيف (للبسبوسة والقطايف)",
+            "name_en": "Light syrup (for basbousa and qatayef)",
+            "temp_c": "105–110",
+            "temp_f": "221–230",
+            "note_ar": "خيط رفيع جدا بين الإصبعين",
+            "note_en": "A very fine thread between two fingers"
+          },
+          {
+            "name_ar": "كرة طرية (فادج وفوندان)",
+            "name_en": "Soft ball (fudge, fondant)",
+            "temp_c": "112–116",
+            "temp_f": "234–240",
+            "note_ar": "",
+            "note_en": ""
+          },
+          {
+            "name_ar": "كرة متماسكة (كراميل طري)",
+            "name_en": "Firm ball (soft caramel)",
+            "temp_c": "118–120",
+            "temp_f": "244–248",
+            "note_ar": "",
+            "note_en": ""
+          },
+          {
+            "name_ar": "كرة صلبة (نوجا)",
+            "name_en": "Hard ball (nougat)",
+            "temp_c": "121–130",
+            "temp_f": "250–266",
+            "note_ar": "",
+            "note_en": ""
+          },
+          {
+            "name_ar": "شعيرات طرية (طوفي)",
+            "name_en": "Soft crack (toffee)",
+            "temp_c": "132–143",
+            "temp_f": "270–290",
+            "note_ar": "",
+            "note_en": ""
+          },
+          {
+            "name_ar": "شعيرات صلبة (حلوى صلبة)",
+            "name_en": "Hard crack (hard candy)",
+            "temp_c": "149–154",
+            "temp_f": "300–310",
+            "note_ar": "",
+            "note_en": ""
+          },
+          {
+            "name_ar": "كراميل",
+            "name_en": "Caramel",
+            "temp_c": "160–177",
+            "temp_f": "320–350",
+            "note_ar": "يتغير لونه بسرعة، لذا ارفعه عن النار فورا",
+            "note_en": "Colours quickly, so take it off the heat at once"
+          }
+        ]
+      },
+      {
+        "title_ar": "حرارة المخبوزات والعجين",
+        "title_en": "Baking and dough temperatures",
+        "rows": [
+          {
+            "name_ar": "ماء للخميرة",
+            "name_en": "Water for yeast",
+            "temp_c": "38–43",
+            "temp_f": "100–110",
+            "note_ar": "الأسخن من ذلك يقتل الخميرة",
+            "note_en": "Hotter than this kills the yeast"
+          },
+          {
+            "name_ar": "داخل الخبز (فينو، بلدي)",
+            "name_en": "Inside of lean bread",
+            "temp_c": "96–99",
+            "temp_f": "205–210",
+            "note_ar": "",
+            "note_en": ""
+          },
+          {
+            "name_ar": "داخل الخبز الغني بالزبدة والبيض",
+            "name_en": "Inside of enriched bread",
+            "temp_c": "88–93",
+            "temp_f": "190–200",
+            "note_ar": "",
+            "note_en": ""
+          },
+          {
+            "name_ar": "داخل الكيك",
+            "name_en": "Inside of cake",
+            "temp_c": "93–99",
+            "temp_f": "200–210",
+            "note_ar": "",
+            "note_en": ""
+          },
+          {
+            "name_ar": "كاسترد وكريمة الكاسترد",
+            "name_en": "Custard sauce",
+            "temp_c": "77–82",
+            "temp_f": "170–180",
+            "note_ar": "لا تغلها لكي لا تتحبب",
+            "note_en": "Do not boil or it curdles"
+          },
+          {
+            "name_ar": "لبن للزبادي المنزلي (تسخين)",
+            "name_en": "Milk for homemade yoghurt (heating)",
+            "temp_c": "82–85",
+            "temp_f": "180–185",
+            "note_ar": "ثم يُبرّد قبل إضافة البادئ",
+            "note_en": "Then cool before adding the starter"
+          },
+          {
+            "name_ar": "لبن للزبادي المنزلي (تخمير)",
+            "name_en": "Milk for homemade yoghurt (setting)",
+            "temp_c": "43–46",
+            "temp_f": "110–115",
+            "note_ar": "تُضاف عندها بادئ الزبادي",
+            "note_en": "Add the yoghurt starter at this point"
+          }
+        ]
       }
     ]
   },
-  "glossary": [
-    {
-      "term_ar": "تقلية",
-      "term_en": "Taqliya",
-      "def_ar": "ثوم مفروم يُحمّر في السمن أو الزيت ويُضاف إلى الملوخية والشوربة في آخر الطهي.",
-      "def_en": "Garlic fried in ghee or oil and added at the end to molokhia and soups."
-    },
-    {
-      "term_ar": "تحمير",
-      "term_en": "Browning / Sautéing",
-      "def_ar": "قلي الطعام في قليل من الدهن حتى يكتسب لونا ذهبيا ونكهة أعمق.",
-      "def_en": "Cooking in a little fat until golden for deeper flavour."
-    },
-    {
-      "term_ar": "تشويح",
-      "term_en": "Tossing in a hot pan",
-      "def_ar": "تقليب المكونات بسرعة على نار عالية في دهن قليل.",
-      "def_en": "Quickly tossing ingredients over high heat in a little fat."
-    },
-    {
-      "term_ar": "سلق",
-      "term_en": "Boiling",
-      "def_ar": "طهي الطعام في ماء يغلي.",
-      "def_en": "Cooking food in boiling water."
-    },
-    {
-      "term_ar": "سلق خفيف (تبييض)",
-      "term_en": "Blanching",
-      "def_ar": "وضع الخضار في ماء مغلي دقائق ثم في ماء بارد لتثبيت لونها.",
-      "def_en": "Briefly boiling vegetables then cooling them in cold water to set colour."
-    },
-    {
-      "term_ar": "غلي هادئ",
-      "term_en": "Simmering",
-      "def_ar": "طهي السائل على حرارة منخفضة بفقاعات خفيفة فقط.",
-      "def_en": "Cooking in liquid just below boiling with gentle bubbles."
-    },
-    {
-      "term_ar": "تسبيك",
-      "term_en": "Reducing / Thickening by simmering",
-      "def_ar": "ترك الصلصة على نار هادئة حتى يتبخر ماؤها وتثخن.",
-      "def_en": "Letting a sauce simmer until it thickens by evaporation."
-    },
-    {
-      "term_ar": "تبخير",
-      "term_en": "Steaming",
-      "def_ar": "طهي الطعام ببخار الماء دون ملامسته.",
-      "def_en": "Cooking food with steam without touching the water."
-    },
-    {
-      "term_ar": "قلي عميق",
-      "term_en": "Deep-frying",
-      "def_ar": "غمر الطعام بالكامل في زيت ساخن (حوالي 180°).",
-      "def_en": "Submerging food fully in hot oil (about 180°C)."
-    },
-    {
-      "term_ar": "قلي سطحي",
-      "term_en": "Shallow-frying",
-      "def_ar": "القلي في طبقة زيت رقيقة في المقلاة.",
-      "def_en": "Frying in a shallow layer of oil."
-    },
-    {
-      "term_ar": "شوي",
-      "term_en": "Grilling",
-      "def_ar": "طهي الطعام بحرارة مباشرة من الفحم أو الشواية.",
-      "def_en": "Cooking with direct heat from coals or a grill."
-    },
-    {
-      "term_ar": "تحميص",
-      "term_en": "Roasting / Toasting",
-      "def_ar": "طهي الطعام في الفرن بحرارة جافة أو تحمير الخبز والمكسرات.",
-      "def_en": "Dry-heat cooking in the oven, or browning bread and nuts."
-    },
-    {
-      "term_ar": "خبز",
-      "term_en": "Baking",
-      "def_ar": "طهي العجين والكيك والمعجنات في الفرن.",
-      "def_en": "Cooking dough, cakes and pastries in the oven."
-    },
-    {
-      "term_ar": "تحمير الوجه",
-      "term_en": "Browning the top",
-      "def_ar": "وضع الطبق تحت الشواية أو في فرن عال حتى يحمر سطحه.",
-      "def_en": "Browning the surface under the grill or in a hot oven."
-    },
-    {
-      "term_ar": "تتبيل",
-      "term_en": "Marinating / Seasoning",
-      "def_ar": "ترك اللحم أو الدجاج في توابل وسوائل لإعطائه نكهة وطراوة.",
-      "def_en": "Soaking meat or chicken in spices and liquids for flavour and tenderness."
-    },
-    {
-      "term_ar": "نقع",
-      "term_en": "Soaking",
-      "def_ar": "ترك الحبوب أو البقوليات في الماء لتلين وتقل مدة الطهي.",
-      "def_en": "Leaving grains or legumes in water to soften and shorten cooking."
-    },
-    {
-      "term_ar": "تصفية",
-      "term_en": "Straining / Draining",
-      "def_ar": "فصل السائل عن الطعام بمصفاة.",
-      "def_en": "Separating liquid from food with a strainer."
-    },
-    {
-      "term_ar": "تفتيت",
-      "term_en": "Crumbling / Shredding",
-      "def_ar": "تقطيع الطعام لقطع صغيرة بالأيدي أو بشوكتين.",
-      "def_en": "Breaking food into small pieces by hand or with forks."
-    },
-    {
-      "term_ar": "هرس",
-      "term_en": "Mashing",
-      "def_ar": "سحق الطعام اللين حتى يصبح عجينة.",
-      "def_en": "Crushing soft food into a paste."
-    },
-    {
-      "term_ar": "خلط (طحن)",
-      "term_en": "Blending",
-      "def_ar": "هرس المكونات بالخلاط حتى تنعم.",
-      "def_en": "Puréeing ingredients in a blender."
-    },
-    {
-      "term_ar": "خفق",
-      "term_en": "Whisking / Beating",
-      "def_ar": "ضرب البيض أو الكريمة لإدخال الهواء.",
-      "def_en": "Beating eggs or cream to add air."
-    },
-    {
-      "term_ar": "تقليب برفق (طيّ)",
-      "term_en": "Folding",
-      "def_ar": "دمج مكونات خفيفة دون إسقاط الهواء.",
-      "def_en": "Gently combining mixtures without losing air."
-    },
-    {
-      "term_ar": "عجن",
-      "term_en": "Kneading",
-      "def_ar": "العمل على العجين بالضغط والطي لتكوين الجلوتين.",
-      "def_en": "Working dough by pressing and folding to build gluten."
-    },
-    {
-      "term_ar": "تخمير",
-      "term_en": "Proofing / Rising",
-      "def_ar": "ترك العجين في مكان دافئ ليختمر ويتضاعف حجمه.",
-      "def_en": "Letting yeast dough rest warm until it doubles."
-    },
-    {
-      "term_ar": "فرد",
-      "term_en": "Rolling out",
-      "def_ar": "فرد العجين بالشوبك حتى السمك المطلوب.",
-      "def_en": "Flattening dough with a rolling pin."
-    },
-    {
-      "term_ar": "راحة",
-      "term_en": "Resting",
-      "def_ar": "ترك العجين أو اللحم دون تحريك قبل الاستكمال.",
-      "def_en": "Leaving dough or meat undisturbed before continuing."
-    },
-    {
-      "term_ar": "حشو",
-      "term_en": "Stuffing",
-      "def_ar": "ملء الخضار أو الورق أو الدجاج بخليط الأرز أو اللحم.",
-      "def_en": "Filling vegetables, leaves or poultry with rice or meat mixtures."
-    },
-    {
-      "term_ar": "لف",
-      "term_en": "Rolling up",
-      "def_ar": "لف الورقة حول الحشو لعمل محشي أو سمبوسة.",
-      "def_en": "Wrapping a leaf or sheet around filling."
-    },
-    {
-      "term_ar": "شيرة",
-      "term_en": "Syrup (Sheera)",
-      "def_ar": "سكر وماء وليمون يُغلى حتى يثخن ويصب على الحلويات.",
-      "def_en": "Sugar, water and lemon boiled until thick to pour over sweets."
-    },
-    {
-      "term_ar": "بشاميل",
-      "term_en": "Béchamel",
-      "def_ar": "صلصة بيضاء من الزبدة والدقيق واللبن.",
-      "def_en": "White sauce of butter, flour and milk."
-    },
-    {
-      "term_ar": "رو (خلطة الدقيق والزبدة)",
-      "term_en": "Roux",
-      "def_ar": "زبدة ودقيق يُحمّران معا لتثخين الصلصات.",
-      "def_en": "Butter and flour cooked together to thicken sauces."
-    },
-    {
-      "term_ar": "مرقة",
-      "term_en": "Stock / Broth",
-      "def_ar": "سائل ناتج عن سلق اللحم أو الدجاج أو الخضار.",
-      "def_en": "Liquid from simmering meat, chicken or vegetables."
-    },
-    {
-      "term_ar": "بهارات مشكلة",
-      "term_en": "Mixed spices (Baharat)",
-      "def_ar": "خلطة توابل مطحونة تشمل الفلفل والقرفة والقرنفل وجوزة الطيب.",
-      "def_en": "Ground blend including pepper, cinnamon, cloves and nutmeg."
-    },
-    {
-      "term_ar": "دقة الكشري",
-      "term_en": "Koshari daqqa",
-      "def_ar": "صلصة الكشري من الثوم والخل والكمون.",
-      "def_en": "Koshari sauce of garlic, vinegar and cumin."
-    },
-    {
-      "term_ar": "شطة",
-      "term_en": "Shatta",
-      "def_ar": "صلصة فلفل حار مطحون بالزيت والخل.",
-      "def_en": "Hot pepper sauce with oil and vinegar."
-    },
-    {
-      "term_ar": "سمن",
-      "term_en": "Ghee",
-      "def_ar": "دهن مصفى من الزبدة أو الدهون النباتية تستخدم في الطبخ المصري.",
-      "def_en": "Clarified fat used widely in Egyptian cooking."
-    },
-    {
-      "term_ar": "طحينة",
-      "term_en": "Tahini",
-      "def_ar": "معجون السمسم المطحون.",
-      "def_en": "Ground sesame paste."
-    },
-    {
-      "term_ar": "جبنة رومي",
-      "term_en": "Rumi cheese",
-      "def_ar": "جبنة صلبة مملحة مصرية قوية النكهة.",
-      "def_en": "A hard, salty, sharp Egyptian cheese."
-    },
-    {
-      "term_ar": "قشطة",
-      "term_en": "Qishta",
-      "def_ar": "كريمة غنية من حليب مغلي، تقدم مع الحلويات.",
-      "def_en": "Rich clotted cream served with desserts."
-    },
-    {
-      "term_ar": "عيش بلدي",
-      "term_en": "Baladi bread",
-      "def_ar": "خبز مصري من القمح الكامل.",
-      "def_en": "Egyptian whole-wheat flatbread."
-    },
-    {
-      "term_ar": "عيش فينو",
-      "term_en": "Fino bread",
-      "def_ar": "رغيف أبيض طري صغير.",
-      "def_en": "Small soft white loaf."
-    },
-    {
-      "term_ar": "فريك",
-      "term_en": "Freekeh",
-      "def_ar": "قمح أخضر محمص يستخدم في حشو الدجاج والحمام.",
-      "def_en": "Roasted green wheat used for stuffing."
-    },
-    {
-      "term_ar": "برغل",
-      "term_en": "Bulgur",
-      "def_ar": "قمح مجروش ومسلوق ومجفف.",
-      "def_en": "Cracked, parboiled, dried wheat."
-    },
-    {
-      "term_ar": "سميد",
-      "term_en": "Semolina",
-      "def_ar": "دقيق قمح خشن يستخدم في البسبوسة.",
-      "def_en": "Coarse wheat flour used in basbousa."
-    },
-    {
-      "term_ar": "جلاش",
-      "term_en": "Phyllo",
-      "def_ar": "عجينة رقيقة جدا للمعجنات والحلويات.",
-      "def_en": "Paper-thin pastry dough."
-    },
-    {
-      "term_ar": "رقاق",
-      "term_en": "Rakak",
-      "def_ar": "عجينة رقاق تستخدم لطبق الرقاق باللحمة.",
-      "def_en": "Thin pastry sheets for rakak dishes."
-    },
-    {
-      "term_ar": "كنافة",
-      "term_en": "Kunafa",
-      "def_ar": "شعيرات عجين رفيعة تخبز مع الجبن أو القشطة.",
-      "def_en": "Fine dough strands baked with cheese or cream."
-    },
-    {
-      "term_ar": "مشلتت",
-      "term_en": "Meshaltet",
-      "def_ar": "فطير طبقات رقيقة بالسمن.",
-      "def_en": "Flaky layered pastry with ghee."
-    },
-    {
-      "term_ar": "مخلل",
-      "term_en": "Pickle",
-      "def_ar": "خضار محفوظة في ماء وملح وخل.",
-      "def_en": "Vegetables preserved in brine and vinegar."
-    },
-    {
-      "term_ar": "مكسرات",
-      "term_en": "Nuts",
-      "def_ar": "لوز وفستق وعين جمل وبندق وصنوبر.",
-      "def_en": "Almonds, pistachios, walnuts, hazelnuts, pine nuts."
-    },
-    {
-      "term_ar": "زعفران",
-      "term_en": "Saffron",
-      "def_ar": "توابل غالية تعطي لونا ونكهة مميزة.",
-      "def_en": "A precious spice giving colour and aroma."
-    },
-    {
-      "term_ar": "حبهان",
-      "term_en": "Cardamom",
-      "def_ar": "بذور عطرية تضاف للقهوة والأرز واللحوم.",
-      "def_en": "Aromatic pods used in coffee, rice and meat."
-    },
-    {
-      "term_ar": "قرنفل",
-      "term_en": "Cloves",
-      "def_ar": "براعم مجففة قوية النكهة.",
-      "def_en": "Strong dried flower buds."
-    },
-    {
-      "term_ar": "ورق لورا",
-      "term_en": "Bay leaf",
-      "def_ar": "ورق عطري يضاف للمرق والصلصات ويُزال قبل التقديم.",
-      "def_en": "Aromatic leaf added to stocks and sauces, removed before serving."
-    },
-    {
-      "term_ar": "كمون",
-      "term_en": "Cumin",
-      "def_ar": "توابل أساسية في الفول والكبدة والمحاشي.",
-      "def_en": "Essential spice for ful, liver and stuffed dishes."
-    },
-    {
-      "term_ar": "كزبرة ناشفة",
-      "term_en": "Ground coriander",
-      "def_ar": "بذور الكزبرة المطحونة للتقلية.",
-      "def_en": "Ground coriander seeds for taqliya."
-    },
-    {
-      "term_ar": "بابريكا",
-      "term_en": "Paprika",
-      "def_ar": "فلفل أحمر حلو مطحون.",
-      "def_en": "Ground sweet red pepper."
-    },
-    {
-      "term_ar": "كركم",
-      "term_en": "Turmeric",
-      "def_ar": "توابل صفراء تعطي لونا للأرز والبرياني.",
-      "def_en": "Yellow spice colouring rice and biryani."
-    },
-    {
-      "term_ar": "بيكنج باودر",
-      "term_en": "Baking powder",
-      "def_ar": "مادة رافعة للكيك والفطائر.",
-      "def_en": "A raising agent for cakes and pancakes."
-    },
-    {
-      "term_ar": "بيكربونات الصوديوم",
-      "term_en": "Baking soda",
-      "def_ar": "مادة رافعة قاعدية تتفاعل مع الأحماض.",
-      "def_en": "An alkaline raising agent reacting with acids."
-    },
-    {
-      "term_ar": "خميرة فورية",
-      "term_en": "Instant yeast",
-      "def_ar": "خميرة تضاف مباشرة إلى الدقيق.",
-      "def_en": "Yeast added directly to flour."
-    },
-    {
-      "term_ar": "نشا",
-      "term_en": "Cornstarch",
-      "def_ar": "مسحوق لتثخين الصلصات والحلويات.",
-      "def_en": "Powder to thicken sauces and puddings."
-    },
-    {
-      "term_ar": "بقسماط",
-      "term_en": "Breadcrumbs",
-      "def_ar": "فتات خبز لتغليف المقليات.",
-      "def_en": "Crumbs for coating fried food."
-    },
-    {
-      "term_ar": "إسكالوب",
-      "term_en": "Escalope",
-      "def_ar": "شريحة لحم أو دجاج رقيقة مغطاة بالبقسماط ومقلية.",
-      "def_en": "A thin breaded and fried cutlet."
-    },
-    {
-      "term_ar": "ستير فراي",
-      "term_en": "Stir-fry",
-      "def_ar": "قلي سريع للمكونات في مقلاة عميقة على نار عالية.",
-      "def_en": "Fast frying in a wok over high heat."
-    },
-    {
-      "term_ar": "كبسة",
-      "term_en": "Kabsa",
-      "def_ar": "طبق أرز خليجي بالبهارات واللحم أو الدجاج.",
-      "def_en": "Gulf rice dish with spices and meat or chicken."
-    },
-    {
-      "term_ar": "مندي",
-      "term_en": "Mandi",
-      "def_ar": "أرز ولحم ضأن مطبوخ ببطء بنكهة مدخنة.",
-      "def_en": "Slow-cooked lamb and rice with a smoky flavour."
-    },
-    {
-      "term_ar": "حواوشي",
-      "term_en": "Hawawshi",
-      "def_ar": "خبز محشو باللحم المفروم ومخبوز.",
-      "def_en": "Bread stuffed with spiced minced meat and baked."
-    },
-    {
-      "term_ar": "شاورما",
-      "term_en": "Shawarma",
-      "def_ar": "لحم أو دجاج متبل ومشوي مقطع شرائح.",
-      "def_en": "Marinated, grilled, sliced meat or chicken."
-    },
-    {
-      "term_ar": "كفتة",
-      "term_en": "Kofta",
-      "def_ar": "لحم مفروم متبل يشكل أصابعا أو كرات.",
-      "def_en": "Spiced ground meat shaped into fingers or balls."
-    },
-    {
-      "term_ar": "كباب",
-      "term_en": "Kebab",
-      "def_ar": "قطع لحم مشوية.",
-      "def_en": "Grilled pieces of meat."
-    },
-    {
-      "term_ar": "محشي",
-      "term_en": "Mahshi",
-      "def_ar": "خضار أو ورق محشو بالأرز والأعشاب.",
-      "def_en": "Vegetables or leaves stuffed with rice and herbs."
-    },
-    {
-      "term_ar": "مسقعة",
-      "term_en": "Moussaka (Egyptian)",
-      "def_ar": "باذنجان محمر بصلصة الطماطم والثوم.",
-      "def_en": "Fried eggplant in tomato and garlic sauce."
-    },
-    {
-      "term_ar": "فتة",
-      "term_en": "Fatta",
-      "def_ar": "طبقات خبز وأرز ولحم بصلصة الثوم والخل.",
-      "def_en": "Layers of bread, rice and meat with garlic-vinegar sauce."
-    },
-    {
-      "term_ar": "ملوخية",
-      "term_en": "Molokhia",
-      "def_ar": "ورق أخضر يطبخ في مرق ويقدم مع تقلية الثوم.",
-      "def_en": "A leafy green cooked in broth with garlic taqliya."
-    },
-    {
-      "term_ar": "كشري",
-      "term_en": "Koshari",
-      "def_ar": "أرز ومكرونة وعدس وحمص بصلصة وبصل مقرمش.",
-      "def_en": "Rice, pasta, lentils and chickpeas with sauce and crispy onions."
-    },
-    {
-      "term_ar": "طعمية",
-      "term_en": "Ta'amiya",
-      "def_ar": "أقراص مقلية من الفول المجروش والأعشاب.",
-      "def_en": "Fried patties of fava beans and herbs."
-    },
-    {
-      "term_ar": "بيصارة",
-      "term_en": "Bessara",
-      "def_ar": "هريس فول أخضر بالأعشاب.",
-      "def_en": "A green fava bean purée with herbs."
-    },
-    {
-      "term_ar": "بيض مقلي (عيون)",
-      "term_en": "Sunny-side up",
-      "def_ar": "بيض مقلي بصفار سائل.",
-      "def_en": "Fried egg with a liquid yolk."
-    },
-    {
-      "term_ar": "مرق",
-      "term_en": "Gravy / Sauce juices",
-      "def_ar": "السائل الناتج عن طهي اللحم.",
-      "def_en": "The liquid from cooking meat."
-    },
-    {
-      "term_ar": "حمام مائي",
-      "term_en": "Bain-marie",
-      "def_ar": "وعاء داخل ماء ساخن للطهي اللطيف أو إذابة الشوكولاتة.",
-      "def_en": "A bowl over hot water for gentle heat."
-    },
-    {
-      "term_ar": "كراميل",
-      "term_en": "Caramel",
-      "def_ar": "سكر مذاب يتحول إلى لون بني.",
-      "def_en": "Sugar melted until brown."
-    },
-    {
-      "term_ar": "فانيليا",
-      "term_en": "Vanilla",
-      "def_ar": "نكهة عطرية للحلويات.",
-      "def_en": "Aromatic flavouring for desserts."
-    },
-    {
-      "term_ar": "عجين طري",
-      "term_en": "Soft dough",
-      "def_ar": "عجين لا يلتصق باليد ويمكن فرده بسهولة.",
-      "def_en": "Dough that doesn't stick to the hands and rolls easily."
-    },
-    {
-      "term_ar": "حتى يتجانس",
-      "term_en": "Until smooth",
-      "def_ar": "تقليب الخليط حتى لا تظهر كتل.",
-      "def_en": "Mixing until no lumps remain."
-    },
-    {
-      "term_ar": "على نار هادئة",
-      "term_en": "On low heat",
-      "def_ar": "حرارة منخفضة تحافظ على الطهي اللطيف.",
-      "def_en": "Gentle heat for slow cooking."
-    },
-    {
-      "term_ar": "نار عالية",
-      "term_en": "High heat",
-      "def_ar": "حرارة قوية لتحمير الطعام سريعا.",
-      "def_en": "Strong heat to brown food quickly."
-    },
-    {
-      "term_ar": "حسب الذوق",
-      "term_en": "To taste",
-      "def_ar": "تعديل كمية الملح والتوابل بحسب رغبتك.",
-      "def_en": "Adjust salt and seasoning to your liking."
-    },
-    {
-      "term_ar": "فرن مسخن مسبقا",
-      "term_en": "Preheated oven",
-      "def_ar": "تشغيل الفرن قبل الخبز بـ 10 إلى 15 دقيقة.",
-      "def_en": "Turning the oven on 10–15 minutes before baking."
-    }
-  ],
   "seasons": [
     {
       "name_ar": "طماطم",
