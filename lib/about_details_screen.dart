@@ -259,23 +259,6 @@ class AboutAppScreen extends StatelessWidget {
             ),
           ),
 
-          // ── Technical
-          const SizedBox(height: Tk.s8),
-          AppSection(tr(context, 'معلومات تقنية', 'Technical details')),
-          AppCard(
-            radius: 22,
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
-            child: Column(
-              children: [
-                _Fact(icon: LucideIcons.tag, label: l10n.versionLabel, value: d(kAppVersion)),
-                _Fact(icon: Icons.android_rounded, label: tr(context, 'المنصة', 'Platform'), value: tr(context, 'أندرويد', 'Android')),
-                _Fact(icon: Icons.code_rounded, label: tr(context, 'التقنية', 'Built with'), value: 'Flutter'),
-                _Fact(icon: Icons.storage_rounded, label: tr(context, 'التخزين', 'Storage'), value: tr(context, 'قاعدة بيانات SQLite محلية', 'Local SQLite database')),
-                _Fact(icon: Icons.wifi_off_rounded, label: tr(context, 'الاتصال', 'Connection'), value: tr(context, 'يعمل بدون إنترنت', 'Works without internet')),
-                _Fact(icon: LucideIcons.userCheck, label: l10n.developerLabel, value: l10n.developerName, last: true),
-              ],
-            ),
-          ),
           const SizedBox(height: Tk.s16),
           SizedBox(
             width: double.infinity,
@@ -350,34 +333,6 @@ class _Feature extends StatelessWidget {
           ],
         ),
       ),
-    );
-  }
-}
-
-/// A label and value row in the technical card.
-class _Fact extends StatelessWidget {
-  const _Fact({required this.icon, required this.label, required this.value, this.last = false});
-  final IconData icon;
-  final String label;
-  final String value;
-  final bool last;
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(vertical: 13),
-          child: Row(
-            children: [
-              Icon(icon, size: 20, color: context.sem.accentText),
-              const SizedBox(width: 10),
-              SizedBox(width: 90, child: Text(label, style: context.tt.bodySmall?.copyWith(color: context.sem.mutedText))),
-              Expanded(child: Text(value, style: context.tt.bodyMedium?.copyWith(fontWeight: FontWeight.w800))),
-            ],
-          ),
-        ),
-        if (!last) Container(height: 1, color: context.sem.softBorder),
-      ],
     );
   }
 }
