@@ -98,31 +98,65 @@ class _AutoBackupCardState extends ConsumerState<AutoBackupCard> {
 
   @override
   Widget build(BuildContext context) {
-    final options = {
-      'off': tr(context, 'متوقف', 'Off'),
-      'daily': tr(context, 'كل يوم', 'Daily'),
-      'weekly': tr(context, 'كل أسبوع', 'Weekly'),
-      'monthly': tr(context, 'كل شهر', 'Monthly'),
-    };
+    final on = _frequency != 'off';
+    final sem = context.sem;
     return AppCard(
+      radius: 24,
+      glow: on,
       padding: const EdgeInsets.all(Tk.s16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(tr(context, 'النسخ الاحتياطي التلقائي', 'Automatic backup')),
-          Wrap(
-            spacing: 8,
+          Row(
             children: [
-              for (final o in options.entries)
-                ChoiceChip(label: Text(o.value), selected: _frequency == o.key, onSelected: (_) => _choose(o.key)),
+              const IconBadge(icon: Icons.autorenew_rounded, size: 48),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  tr(context, 'النسخ الاحتياطي التلقائي', 'Automatic backup'),
+                  style: context.tt.titleSmall?.copyWith(fontWeight: FontWeight.w900, fontSize: 16),
+                ),
+              ),
+              AppChip(
+                label: on ? tr(context, 'يعمل', 'On') : tr(context, 'متوقف', 'Off'),
+                icon: on ? Icons.check_circle_rounded : Icons.pause_circle_rounded,
+                color: on ? sem.success : sem.mutedText,
+              ),
             ],
           ),
+          const SizedBox(height: Tk.s16),
+          AppSegments<String>(
+            value: _frequency,
+            onChanged: _choose,
+            items: [
+              (value: 'off', label: tr(context, 'متوقف', 'Off')),
+              (value: 'daily', label: tr(context, 'كل يوم', 'Daily')),
+              (value: 'weekly', label: tr(context, 'كل أسبوع', 'Weekly')),
+              (value: 'monthly', label: tr(context, 'كل شهر', 'Monthly')),
+            ],
+          ),
+          const SizedBox(height: Tk.s12),
           Text(
             tr(context, 'يتم عند فتح التطبيق إذا حان الموعد، ونحتفظ بآخر 10 نسخ. لا يشمل صور الفواتير.',
                 'Runs when the app is opened and a backup is due. Keeps the last 10. Invoice photos are not included.'),
-            style: Theme.of(context).textTheme.bodySmall,
+            style: context.tt.bodySmall?.copyWith(color: sem.mutedText, height: 1.6),
           ),
-          if (_last.isNotEmpty) Text('${tr(context, 'آخر نسخة', 'Last backup')}: $_last'),
+          if (_last.isNotEmpty) ...[
+            const SizedBox(height: Tk.s12),
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(color: sem.raised, borderRadius: BorderRadius.circular(14)),
+              child: Row(
+                children: [
+                  Icon(Icons.history_rounded, size: 20, color: sem.accentText),
+                  const SizedBox(width: 10),
+                  Text('${tr(context, 'آخر نسخة', 'Last backup')}:', style: context.tt.bodySmall?.copyWith(color: sem.mutedText)),
+                  const SizedBox(width: 6),
+                  Expanded(child: Text(_last, style: context.tt.bodyMedium?.copyWith(fontWeight: FontWeight.w800))),
+                ],
+              ),
+            ),
+          ],
         ],
       ),
     );

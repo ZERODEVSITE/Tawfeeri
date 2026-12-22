@@ -381,7 +381,7 @@ class _SupportScreenState extends ConsumerState<SupportScreen> {
 
     return AppPage(
       title: tr(context, 'الدعم الفني', 'Technical support'),
-      body: bentoList(
+      body: ListView(
         padding: const EdgeInsets.fromLTRB(Tk.s16, 4, Tk.s16, Tk.s32),
         children: [
           Reveal(child: _HeaderCard(isAr: isAr)),
@@ -444,11 +444,7 @@ class _SupportScreenState extends ConsumerState<SupportScreen> {
                 const SizedBox(height: 14),
                 SizedBox(
                   width: double.infinity,
-                  child: FilledButton.icon(
-                    onPressed: _openReport,
-                    icon: const Icon(Icons.edit_note_rounded),
-                    label: Text(tr(context, 'اكتب البلاغ', 'Write the report')),
-                  ),
+                  child: AppPill(label: tr(context, 'اكتب البلاغ', 'Write the report'), icon: Icons.edit_note_rounded, filled: true, onTap: _openReport),
                 ),
               ],
             ),
@@ -480,20 +476,16 @@ class _SupportScreenState extends ConsumerState<SupportScreen> {
               children: [
                 Padding(
                   padding: const EdgeInsetsDirectional.only(end: 8),
-                  child: ChoiceChip(
-                    label: Text(tr(context, 'الكل', 'All')),
-                    selected: _category == null,
-                    onSelected: (_) => setState(() => _category = null),
-                  ),
+                  child: AppPill(label: tr(context, 'الكل', 'All'), filled: _category == null, onTap: () => setState(() => _category = null)),
                 ),
                 for (final c in FaqCategory.values)
                   Padding(
                     padding: const EdgeInsetsDirectional.only(end: 8),
-                    child: ChoiceChip(
-                      avatar: Icon(c.icon, size: 16),
-                      label: Text(isAr ? c.ar : c.en),
-                      selected: _category == c,
-                      onSelected: (_) => setState(() => _category = _category == c ? null : c),
+                    child: AppPill(
+                      icon: c.icon,
+                      label: isAr ? c.ar : c.en,
+                      filled: _category == c,
+                      onTap: () => setState(() => _category = _category == c ? null : c),
                     ),
                   ),
               ],
@@ -518,11 +510,7 @@ class _SupportScreenState extends ConsumerState<SupportScreen> {
                     style: context.tt.bodyMedium?.copyWith(color: context.sem.mutedText),
                   ),
                   const SizedBox(height: 12),
-                  OutlinedButton.icon(
-                    onPressed: _openReport,
-                    icon: const Icon(Icons.edit_note_rounded),
-                    label: Text(tr(context, 'اكتب سؤالك', 'Write your question')),
-                  ),
+                  AppPill(label: tr(context, 'اكتب سؤالك', 'Write your question'), icon: Icons.edit_note_rounded, onTap: _openReport),
                 ],
               ),
             )
@@ -564,16 +552,18 @@ class _SupportScreenState extends ConsumerState<SupportScreen> {
                 const SizedBox(height: 12),
                 SizedBox(
                   width: double.infinity,
-                  child: OutlinedButton.icon(
-                    onPressed: _checking ? null : _runSelfCheck,
-                    icon: _checking
-                        ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                        : const Icon(Icons.play_arrow_rounded),
-                    label: Text(_checking
-                        ? tr(context, 'جاري الفحص...', 'Checking...')
-                        : tr(context, 'ابدأ الفحص', 'Start the check')),
+                  child: AppPill(
+                    filled: true,
+                    icon: _checking ? Icons.hourglass_top_rounded : Icons.play_arrow_rounded,
+                    label: _checking ? tr(context, 'جاري الفحص...', 'Checking...') : tr(context, 'ابدأ الفحص', 'Start the check'),
+                    onTap: _checking ? null : _runSelfCheck,
                   ),
                 ),
+                if (_checking)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 10),
+                    child: ClipRRect(borderRadius: BorderRadius.circular(6), child: const LinearProgressIndicator(minHeight: 6)),
+                  ),
                 if (_checks != null) ...[
                   const SizedBox(height: 12),
                   if (_checks!.isEmpty)
@@ -583,10 +573,10 @@ class _SupportScreenState extends ConsumerState<SupportScreen> {
                     const SizedBox(height: 6),
                     Align(
                       alignment: AlignmentDirectional.centerStart,
-                      child: TextButton.icon(
-                        onPressed: () => _copy(context, _checksToText(_checks!, isAr)),
-                        icon: const Icon(Icons.copy_rounded, size: 18),
-                        label: Text(tr(context, 'نسخ النتيجة', 'Copy the result')),
+                      child: AppPill(
+                        icon: Icons.copy_rounded,
+                        label: tr(context, 'نسخ النتيجة', 'Copy the result'),
+                        onTap: () => _copy(context, _checksToText(_checks!, isAr)),
                       ),
                     ),
                   ],
@@ -631,49 +621,80 @@ class _HeaderCard extends StatelessWidget {
   const _HeaderCard({required this.isAr});
   final bool isAr;
 
+  Widget _pill(BuildContext context, Widget child) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.2), borderRadius: BorderRadius.circular(14)),
+        child: child,
+      );
+
   @override
   Widget build(BuildContext context) {
     final open = _supportIsOpen();
-    final color = open ? context.sem.success : context.sem.warning;
-    return AppCard(
-      glow: true,
-      padding: const EdgeInsets.symmetric(vertical: 22, horizontal: 18),
-      child: Column(
+    final labelStyle = context.tt.labelMedium?.copyWith(color: Colors.white, fontWeight: FontWeight.w800);
+    return Container(
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(color: Tk.accent, borderRadius: BorderRadius.circular(Tk.r28)),
+      child: Stack(
         children: [
-          const IconBadge(icon: Icons.support_agent_rounded, size: 60),
-          const SizedBox(height: 12),
-          Text(
-            tr(context, 'إحنا هنا عشان نساعدك', 'We are here to help'),
-            textAlign: TextAlign.center,
-            style: context.tt.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+          PositionedDirectional(
+            end: -18,
+            bottom: -24,
+            child: Icon(Icons.support_agent_rounded, size: 150, color: Colors.white.withValues(alpha: 0.15)),
           ),
-          const SizedBox(height: 6),
-          Text(
-            tr(context, 'أي مشكلة أو سؤال أو اقتراح؟ ابعته لنا وهنرد عليك.', 'Any problem, question or suggestion? Send it and we will reply.'),
-            textAlign: TextAlign.center,
-            style: context.tt.bodyMedium?.copyWith(color: context.sem.mutedText, height: 1.6),
-          ),
-          const SizedBox(height: 12),
-          StatusTag(
-            label: open
-                ? tr(context, 'متاحين الآن', 'Available now')
-                : tr(context, 'خارج مواعيد العمل', 'Outside working hours'),
-            color: color,
-          ),
-          const SizedBox(height: 8),
-          Text(
-            tr(context, 'مواعيد الرد: يومياً من 10 ص إلى 6 م (بتوقيت القاهرة)', 'Reply hours: daily 10 AM to 6 PM (Cairo time)'),
-            textAlign: TextAlign.center,
-            style: context.tt.labelMedium?.copyWith(color: context.sem.mutedText),
-          ),
-          if (!open) ...[
-            const SizedBox(height: 4),
-            Text(
-              tr(context, 'رسالتك هتوصلنا وهنرد عليها أول ما نبدأ الشغل.', 'Your message will reach us and we will reply as soon as we start.'),
-              textAlign: TextAlign.center,
-              style: context.tt.labelMedium?.copyWith(color: context.sem.mutedText),
+          Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  tr(context, 'إحنا هنا عشان نساعدك', 'We are here to help'),
+                  style: context.tt.headlineSmall?.copyWith(color: Colors.white, fontWeight: FontWeight.w900, height: 1.3),
+                ),
+                const SizedBox(height: 6),
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(end: 60),
+                  child: Text(
+                    tr(context, 'أي مشكلة أو سؤال أو اقتراح؟ ابعته لنا وهنرد عليك.', 'Any problem, question or suggestion? Send it and we will reply.'),
+                    style: context.tt.bodyMedium?.copyWith(color: Colors.white.withValues(alpha: 0.94), height: 1.6),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    _pill(
+                      context,
+                      Row(mainAxisSize: MainAxisSize.min, children: [
+                        Container(
+                          width: 10,
+                          height: 10,
+                          decoration: BoxDecoration(shape: BoxShape.circle, color: open ? const Color(0xFF7CF2A8) : const Color(0xFFFFD166)),
+                        ),
+                        const SizedBox(width: 8),
+                        Text(open ? tr(context, 'متاحين الآن', 'Available now') : tr(context, 'خارج مواعيد العمل', 'Outside working hours'), style: labelStyle),
+                      ]),
+                    ),
+                    _pill(
+                      context,
+                      Row(mainAxisSize: MainAxisSize.min, children: [
+                        const Icon(Icons.schedule_rounded, size: 16, color: Colors.white),
+                        const SizedBox(width: 6),
+                        Text(tr(context, 'يوميا 10 ص – 6 م (القاهرة)', 'Daily 10 AM – 6 PM (Cairo)'), style: labelStyle),
+                      ]),
+                    ),
+                  ],
+                ),
+                if (!open) ...[
+                  const SizedBox(height: 10),
+                  Text(
+                    tr(context, 'رسالتك هتوصلنا وهنرد عليها أول ما نبدأ الشغل.', 'Your message will reach us and we will reply as soon as we start.'),
+                    style: context.tt.labelMedium?.copyWith(color: Colors.white.withValues(alpha: 0.92)),
+                  ),
+                ],
+              ],
             ),
-          ],
+          ),
         ],
       ),
     );
@@ -682,7 +703,7 @@ class _HeaderCard extends StatelessWidget {
 
 // ───────────────────────────── link tile ─────────────────────────────
 
-class _LinkTile extends StatelessWidget with BentoCell {
+class _LinkTile extends StatelessWidget {
   const _LinkTile({
     required this.icon,
     required this.title,
@@ -699,22 +720,38 @@ class _LinkTile extends StatelessWidget with BentoCell {
 
   @override
   Widget build(BuildContext context) {
-    return BentoTile(
-      leading: IconBadge(icon: icon, size: 44),
-      title: title,
-      subtitle: subtitle,
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
+    return AppCard(
+      glow: highlight,
+      radius: 22,
+      padding: const EdgeInsets.all(14),
+      onTap: () => _openLink(context, url),
+      child: Row(
         children: [
+          IconBadge(icon: icon, size: 50),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: context.tt.titleSmall?.copyWith(fontWeight: FontWeight.w900, height: 1.3)),
+                const SizedBox(height: 3),
+                Text(subtitle, maxLines: 2, overflow: TextOverflow.ellipsis, style: context.tt.bodySmall?.copyWith(color: context.sem.mutedText, height: 1.45)),
+              ],
+            ),
+          ),
           IconButton(
             tooltip: tr(context, 'نسخ الرابط', 'Copy link'),
-            icon: const Icon(Icons.copy_rounded, size: 18),
+            icon: const Icon(Icons.copy_rounded, size: 20),
             onPressed: () => _copy(context, url),
           ),
-          const Icon(Icons.open_in_new_rounded, size: 18),
+          Container(
+            width: 42,
+            height: 42,
+            decoration: BoxDecoration(color: highlight ? Tk.accent : context.sem.raised, borderRadius: BorderRadius.circular(14)),
+            child: Icon(Icons.open_in_new_rounded, size: 20, color: highlight ? Colors.white : context.sem.accentText),
+          ),
         ],
       ),
-      onTap: () => _openLink(context, url),
     );
   }
 }
@@ -737,7 +774,7 @@ class _FaqTile extends StatelessWidget {
           tilePadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
           childrenPadding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
           expandedCrossAxisAlignment: CrossAxisAlignment.start,
-          leading: Icon(item.category.icon, color: context.sem.accentText, size: 22),
+          leading: IconBadge(icon: item.category.icon, size: 40),
           title: Text(
             isAr ? item.qAr : item.qEn,
             style: context.tt.titleSmall?.copyWith(fontWeight: FontWeight.w700, height: 1.4),
@@ -769,30 +806,26 @@ class _CheckRow extends StatelessWidget {
       _Level.warn => (Icons.warning_amber_rounded, context.sem.warning),
       _Level.fail => (Icons.error_rounded, context.sem.danger),
     };
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
+    return Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(color: context.sem.raised, borderRadius: BorderRadius.circular(16)),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, color: color, size: 22),
+          Icon(icon, color: color, size: 24),
           const SizedBox(width: 10),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(isAr ? check.titleAr : check.titleEn,
-                    style: context.tt.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+                Text(isAr ? check.titleAr : check.titleEn, style: context.tt.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
                 const SizedBox(height: 2),
-                Text(isAr ? check.detailAr : check.detailEn,
-                    style: context.tt.bodySmall?.copyWith(color: context.sem.mutedText, height: 1.5)),
+                Text(isAr ? check.detailAr : check.detailEn, style: context.tt.bodySmall?.copyWith(color: context.sem.mutedText, height: 1.5)),
                 if (check.action != null)
                   Padding(
-                    padding: const EdgeInsets.only(top: 4),
-                    child: TextButton(
-                      style: TextButton.styleFrom(padding: EdgeInsets.zero, minimumSize: const Size(0, 32)),
-                      onPressed: () => onAction(check.action!),
-                      child: Text(tr(context, 'منح الإذن', 'Grant access')),
-                    ),
+                    padding: const EdgeInsets.only(top: 8),
+                    child: AppPill(label: tr(context, 'منح الإذن', 'Grant access'), icon: Icons.lock_open_rounded, filled: true, onTap: () => onAction(check.action!)),
                   ),
               ],
             ),
@@ -815,43 +848,46 @@ class _InfoCard extends StatelessWidget {
       future: _AppInfo.load(),
       builder: (context, snap) {
         final info = snap.data;
-        Widget row(String label, String value) => Padding(
-              padding: const EdgeInsets.symmetric(vertical: 5),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  SizedBox(
-                    width: 104,
-                    child: Text(label, style: context.tt.bodySmall?.copyWith(color: context.sem.mutedText)),
+        Widget row(IconData icon, String label, String value, {bool last = false}) => Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Icon(icon, size: 20, color: context.sem.accentText),
+                      const SizedBox(width: 10),
+                      SizedBox(width: 84, child: Text(label, style: context.tt.bodySmall?.copyWith(color: context.sem.mutedText))),
+                      Expanded(child: Text(value, style: context.tt.bodyMedium?.copyWith(fontWeight: FontWeight.w800, height: 1.4))),
+                    ],
                   ),
-                  Expanded(
-                    child: Text(value, style: context.tt.bodyMedium?.copyWith(fontWeight: FontWeight.w700)),
-                  ),
-                ],
-              ),
+                ),
+                if (!last) Container(height: 1, color: context.sem.softBorder),
+              ],
             );
         final loading = tr(context, 'جاري التحميل...', 'Loading...');
         return AppCard(
-          padding: const EdgeInsets.all(16),
+          radius: 22,
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              row(tr(context, 'التطبيق', 'App'), info == null ? loading : '${info.version} (${info.build})'),
-              row(tr(context, 'الجهاز', 'Device'), info?.device ?? loading),
-              row(tr(context, 'أندرويد', 'Android'), info?.androidLabel ?? loading),
-              row(tr(context, 'اللغة', 'Language'), lang),
-              const SizedBox(height: 6),
+              row(Icons.apps_rounded, tr(context, 'التطبيق', 'App'), info == null ? loading : '${info.version} (${info.build})'),
+              row(Icons.smartphone_rounded, tr(context, 'الجهاز', 'Device'), info?.device ?? loading),
+              row(Icons.android_rounded, tr(context, 'أندرويد', 'Android'), info?.androidLabel ?? loading),
+              row(Icons.language_rounded, tr(context, 'اللغة', 'Language'), lang, last: true),
+              const SizedBox(height: 4),
               Align(
                 alignment: AlignmentDirectional.centerStart,
-                child: TextButton.icon(
-                  onPressed: info == null
+                child: AppPill(
+                  icon: Icons.copy_rounded,
+                  label: tr(context, 'نسخ المعلومات', 'Copy the info'),
+                  onTap: info == null
                       ? null
                       : () => _copy(
                             context,
                             'Tawfeeri ${info.version} (${info.build})\n${info.device}\nAndroid ${info.androidLabel}\n$lang',
                           ),
-                  icon: const Icon(Icons.copy_rounded, size: 18),
-                  label: Text(tr(context, 'نسخ المعلومات', 'Copy the info')),
                 ),
               ),
             ],
@@ -1070,12 +1106,7 @@ class _ReportScreenState extends ConsumerState<_ReportScreen> {
               runSpacing: 8,
               children: [
                 for (final t in _ReportType.values)
-                  ChoiceChip(
-                    avatar: Icon(t.icon, size: 18),
-                    label: Text(isAr ? t.ar : t.en),
-                    selected: _type == t,
-                    onSelected: (_) => setState(() => _type = t),
-                  ),
+                  AppPill(icon: t.icon, label: isAr ? t.ar : t.en, filled: _type == t, onTap: () => setState(() => _type = t)),
               ],
             ),
             const SizedBox(height: Tk.s16),
@@ -1085,11 +1116,7 @@ class _ReportScreenState extends ConsumerState<_ReportScreen> {
               runSpacing: 8,
               children: [
                 for (final a in _ReportArea.values)
-                  ChoiceChip(
-                    label: Text(isAr ? a.ar : a.en),
-                    selected: _area == a,
-                    onSelected: (_) => setState(() => _area = a),
-                  ),
+                  AppPill(label: isAr ? a.ar : a.en, filled: _area == a, onTap: () => setState(() => _area = a)),
               ],
             ),
             const SizedBox(height: Tk.s16),
@@ -1165,12 +1192,10 @@ class _ReportScreenState extends ConsumerState<_ReportScreen> {
             const SizedBox(height: Tk.s12),
             Align(
               alignment: AlignmentDirectional.centerStart,
-              child: TextButton.icon(
-                onPressed: _togglePreview,
-                icon: Icon(_showPreview ? Icons.visibility_off_rounded : Icons.visibility_rounded, size: 18),
-                label: Text(_showPreview
-                    ? tr(context, 'إخفاء المعاينة', 'Hide preview')
-                    : tr(context, 'معاينة البلاغ', 'Preview the report')),
+              child: AppPill(
+                onTap: _togglePreview,
+                icon: _showPreview ? Icons.visibility_off_rounded : Icons.visibility_rounded,
+                label: _showPreview ? tr(context, 'إخفاء المعاينة', 'Hide preview') : tr(context, 'معاينة البلاغ', 'Preview the report'),
               ),
             ),
             if (_showPreview)
@@ -1187,31 +1212,18 @@ class _ReportScreenState extends ConsumerState<_ReportScreen> {
                 ),
               ),
             const SizedBox(height: Tk.s16),
-            FilledButton.icon(
-              onPressed: _busy ? null : _sendToGroup,
-              icon: _busy
-                  ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                  : const Icon(Icons.send_rounded),
-              label: Text(tr(context, 'نسخ وفتح مجموعة الدعم', 'Copy and open the support group')),
+            AppPill(
+              filled: true,
+              icon: _busy ? Icons.hourglass_top_rounded : Icons.send_rounded,
+              label: tr(context, 'نسخ وفتح مجموعة الدعم', 'Copy and open the support group'),
+              onTap: _busy ? null : _sendToGroup,
             ),
             const SizedBox(height: 8),
             Row(
               children: [
-                Expanded(
-                  child: OutlinedButton.icon(
-                    onPressed: _busy ? null : _share,
-                    icon: const Icon(Icons.share_rounded, size: 18),
-                    label: Text(tr(context, 'مشاركة', 'Share')),
-                  ),
-                ),
+                Expanded(child: AppPill(icon: Icons.share_rounded, label: tr(context, 'مشاركة', 'Share'), onTap: _busy ? null : _share)),
                 const SizedBox(width: 8),
-                Expanded(
-                  child: OutlinedButton.icon(
-                    onPressed: _busy ? null : _copyOnly,
-                    icon: const Icon(Icons.copy_rounded, size: 18),
-                    label: Text(tr(context, 'نسخ فقط', 'Copy only')),
-                  ),
-                ),
+                Expanded(child: AppPill(icon: Icons.copy_rounded, label: tr(context, 'نسخ فقط', 'Copy only'), onTap: _busy ? null : _copyOnly)),
               ],
             ),
             const SizedBox(height: 10),
