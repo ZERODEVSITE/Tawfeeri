@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:tawfeeri/undo.dart';
+import 'package:tawfeeri/about_details_screen.dart';
 import 'package:tawfeeri/add_forms.dart';
 import 'package:tawfeeri/app_localizations.dart';
 import 'package:tawfeeri/auto_backup.dart';
@@ -907,6 +908,33 @@ class AboutScreen extends StatelessWidget {
               children: [
                 Container(width: 5, height: 56, margin: const EdgeInsetsDirectional.only(end: 12), decoration: BoxDecoration(color: Tk.accent, borderRadius: BorderRadius.circular(4))),
                 Expanded(child: Text(l10n.aboutDescription, style: context.tt.bodyMedium?.copyWith(height: 1.75))),
+              ],
+            ),
+          ),
+          const SizedBox(height: Tk.s12),
+          AppCard(
+            glow: true,
+            radius: 22,
+            padding: const EdgeInsets.all(14),
+            onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const AboutAppScreen())),
+            child: Row(
+              children: [
+                const IconBadge(icon: LucideIcons.bookOpen, size: 52),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(tr(context, 'عن التطبيق بالتفصيل', 'About the app in detail'), style: context.tt.titleSmall?.copyWith(fontWeight: FontWeight.w900, fontSize: 16)),
+                      const SizedBox(height: 3),
+                      Text(
+                        tr(context, 'كل مميزاته وما يقدمه وأين تُحفظ بياناتك', 'All its features, what it offers and where your data lives'),
+                        style: context.tt.bodySmall?.copyWith(color: context.sem.mutedText, height: 1.5),
+                      ),
+                    ],
+                  ),
+                ),
+                Icon(LucideIcons.chevronRight, size: 20, color: context.sem.mutedText),
               ],
             ),
           ),
