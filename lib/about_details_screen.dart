@@ -66,8 +66,8 @@ class AboutAppScreen extends StatelessWidget {
                 Text(
                   tr(
                     context,
-                    'توفيري تطبيق أندرويد يساعدك على التحكم في ميزانية الأكل، وتخطيط وجبات الأسبوع، ومعرفة ما في مطبخك، وتجهيز قائمة التسوق. كل ذلك في مكان واحد ويعمل على هاتفك بدون إنترنت.',
-                    'Tawfeeri is an Android app that helps you control your food budget, plan the week\'s meals, know what is in your kitchen and prepare your shopping list, all in one place and working on your phone without internet.',
+                    'توفيري تطبيق أندرويد ينظّم ميزانية الطعام ومصروفاتك، ويخطط وجباتك، ويعرّفك بما في مطبخك، ويجهّز قائمة التسوق. بياناتك على هاتفك والتطبيق يعمل بدون إنترنت.',
+                    'Tawfeeri is an Android app that organises your food budget and spending, plans your meals, tracks what is in your kitchen and prepares your shopping list. Your data stays on your phone and the app works without internet.',
                   ),
                   style: context.tt.bodyMedium?.copyWith(height: 1.8),
                 ),
@@ -75,8 +75,8 @@ class AboutAppScreen extends StatelessWidget {
                 Text(
                   tr(
                     context,
-                    'الفكرة بسيطة: تحدد ميزانيتك، تختار وجباتك، فيحسب التطبيق ما ينقصك ويقدّر التكلفة، وتتابع مصروفك أولا بأول.',
-                    'The idea is simple: set your budget, pick your meals, and the app works out what you are missing and estimates the cost, while you track your spending as you go.',
+                    'الفكرة: تحدد ميزانيتك وتسجل مصروفاتك، وتولّد خطة وجبات من وصفات التطبيق، فيجهّز لك قائمة التسوق بعد خصم ما عندك في المخزون، وعند الشراء تنتقل الأصناف إلى مخزونك.',
+                    'The idea: set your budget and log your spending, generate a meal plan from the app\'s recipes, and it prepares your shopping list after subtracting what you already have; when you buy, the items move into your inventory.',
                   ),
                   style: context.tt.bodyMedium?.copyWith(height: 1.8, color: context.sem.mutedText),
                 ),
@@ -110,8 +110,8 @@ class AboutAppScreen extends StatelessWidget {
             title: tr(context, 'الميزانية والمصروفات', 'Budget and expenses'),
             body: tr(
               context,
-              'حدد ميزانية لفترة معينة وسجّل مصروفاتك بتصنيفاتها. يعرض لك التطبيق المتبقي ونسبة المستهلك ومتوسط الصرف اليومي والأسبوعي، ورسما لآخر 7 أيام، ويحذرك عندما تقترب من حد الميزانية أو تتجاوزه.',
-              'Set a budget for a period and log expenses by category. The app shows what is left, the share used, the daily and weekly averages and a chart of the last 7 days, and warns you when you near or pass the limit.',
+              'حدد ميزانية يومية أو أسبوعية أو شهرية، وسجّل مصروفاتك بتصنيفاتها. تعرض الشاشة المتبقي ونسبة المستهلك ومتوسط الصرف اليومي والأسبوعي ورسما لآخر 7 أيام، وحالة الميزانية (ممتاز، قريب من الحد، أو تجاوزت). ويمكنك التراجع عن حذف أي مصروف.',
+              'Set a daily, weekly or monthly budget and log expenses by category. The screen shows what is left, the share used, the daily and weekly averages, a chart of the last 7 days and the budget status (good, near the limit or exceeded). You can undo the deletion of any expense.',
             ),
           ),
           _Feature(
@@ -119,8 +119,8 @@ class AboutAppScreen extends StatelessWidget {
             title: tr(context, 'الفواتير', 'Invoices'),
             body: tr(
               context,
-              'صوّر فاتورتك فيقرأ التطبيق النص منها على هاتفك بدون إنترنت (عربي وإنجليزي)، وتراجع البنود وتعدلها بنفسك ثم تحفظ الفاتورة كمصروف. تُحفظ صور الفواتير في مجلد توفيري على الهاتف. القراءة الآلية قد تخطئ أحيانا، لذلك راجع الأرقام قبل الحفظ.',
-              'Photograph a receipt and the app reads its text on your phone without internet (Arabic and English). You review and edit the lines, then save the invoice as an expense. Photos are kept in the Tawfeeri folder on the phone. Automatic reading can make mistakes, so check the numbers before saving.',
+              'صوّر فاتورتك بالكاميرا أو اختر صورة من المعرض ورتّبها في تصنيف (بقالة، كهرباء، مياه، غاز، أخرى، أو تصنيف جديد تكتبه). اكتب الإجمالي إن أردت فيُسجَّل كمصروف. تعرض الشاشة ملخص كل شهر مقارنا بالشهر السابق وترتيب التصنيفات حسب الإنفاق، ويمكنك تعديل الفاتورة أو تغيير صورتها أو مشاركتها أو حذفها. التطبيق لا يقرأ نص الفاتورة تلقائيا، فالإجمالي تكتبه بنفسك.',
+              'Photograph a receipt with the camera or pick one from the gallery and file it under a category (groceries, electricity, water, gas, other, or a new one you type). Enter the total if you like and it is logged as an expense. The screen shows a monthly summary compared with the previous month and ranks categories by spending; you can edit an invoice, replace its photo, share it or delete it. The app does not read the receipt text automatically, so you type the total yourself.',
             ),
           ),
           _Feature(
@@ -128,8 +128,8 @@ class AboutAppScreen extends StatelessWidget {
             title: tr(context, 'الإدخال بالصوت', 'Voice input'),
             body: tr(
               context,
-              'في نماذج إضافة الصنف أو المخزون أو المصروف يمكنك أن تقول مثلا "لبن 2 لتر بـ 40 جنيه" فيملأ التطبيق الحقول. يستخدم خدمة التعرف على الصوت في هاتفك.',
-              'In the add-item, add-to-inventory and add-expense forms you can say something like "bought 2 kg rice for 60" and the app fills in the fields. It uses your phone\'s speech recognition.',
+              'في نماذج إضافة صنف للتسوق، وإضافة للمخزون، وتسجيل المصروف، قل مثلا "لبن 2 لتر بـ 40 جنيه" فيملأ التطبيق الاسم والكمية والوحدة والسعر. يستخدم خدمة التعرف على الصوت في هاتفك.',
+              'In the add-to-shopping, add-to-inventory and add-expense forms, say something like "bought 2 kg rice for 60" and the app fills in the name, quantity, unit and price. It uses your phone\'s speech recognition.',
             ),
           ),
 
@@ -137,29 +137,29 @@ class AboutAppScreen extends StatelessWidget {
           group(tr(context, 'مطبخك وأكلك', 'Your kitchen and food')),
           _Feature(
             icon: LucideIcons.utensils,
-            title: tr(context, 'تخطيط الوجبات', 'Meal planning'),
+            title: tr(context, 'مخطط الوجبات', 'Meal planner'),
             body: tr(
               context,
-              'خطط وجباتك أيام الأسبوع على مواعيد الفطور والغداء والعشاء والسناك، واختر لكل وجبة وصفة وعدد الأفراد.',
-              'Plan the week\'s meals into breakfast, lunch, dinner and snack slots, choosing a recipe and the number of servings for each.',
+              'ولّد خطة تلقائية ليوم أو أسبوع أو شهر تبدأ من اليوم، تراعي ميزانيتك وعدد حصص أسرتك وما في مخزونك، أو أضف وجباتك بنفسك على فطار وغداء وعشاء وسناك. تظهر لكل وجبة حصصها وتكلفتها التقديرية. وعند اختيار "تأكيد الطهي وخصم المكونات" يخصم التطبيق مكونات الوصفة من المخزون.',
+              'Generate an automatic plan for a day, a week or a month starting today, based on your budget, your household portions and what is in your inventory, or add meals yourself to breakfast, lunch, dinner and snack. Each meal shows its portions and estimated cost. Choosing "confirm cooking and deduct ingredients" removes the recipe\'s ingredients from your inventory.',
             ),
           ),
           _Feature(
             icon: LucideIcons.bookOpen,
-            title: tr(context, 'مكتبة الوصفات', 'Recipe library'),
+            title: tr(context, 'الوصفات', 'Recipes'),
             body: tr(
               context,
-              'أكثر من 200 وصفة مكتوبة بالعربية والإنجليزية بمقاديرها وخطواتها ووقت التحضير والطهي والتكلفة التقديرية، مقسمة إلى فطور وغداء وعشاء وشوربة ومأكولات بحرية وجانبية ومخبوزات وحلويات ومشروبات وسناك. يمكنك البحث وتفضيل ما يعجبك.',
-              'More than 200 recipes in Arabic and English with ingredients, steps, prep and cook time and an estimated cost, grouped into breakfast, lunch, dinner, soups, seafood, sides, bakery, desserts, drinks and snacks. Search them and mark your favourites.',
+              'أكثر من 200 وصفة بالعربية والإنجليزية، لكل وصفة مقاديرها وخطواتها ووقت التحضير ووقت الطهي وعدد الحصص والتكلفة التقديرية. صنّفها حسب المطبخ (مصري وعربي أو غربي) أو الفئة (فطار، غداء، عشاء، شوربة، مأكولات بحرية، سلطات وجنبات، معجنات وخبز، حلويات، مشروبات، سناكس) أو وسوم مثل رمضان وسحور وللأطفال وصحي واقتصادي ونباتي وسريع. ابحث وفضّل ما يعجبك، وأضف وصفاتك الخاصة، واشطب المكونات التي جهّزتها أثناء الطبخ.',
+              'More than 200 recipes in Arabic and English, each with ingredients, steps, prep time, cook time, servings and an estimated cost. Browse by cuisine (Egyptian and Arab, or Western), category (breakfast, lunch, dinner, soups, seafood, salads and sides, bakery, desserts, drinks, snacks) or tags such as Ramadan, suhoor, kids, healthy, budget, vegetarian and quick. Search, mark favourites, add your own recipes and tick off ingredients as you prepare them.',
             ),
           ),
           _Feature(
-            icon: LucideIcons.sparkles,
-            title: tr(context, 'الطبخ الذكي', 'Smart cook'),
+            icon: LucideIcons.chefHat,
+            title: tr(context, 'ماذا يمكنني أن أطبخ اليوم؟', 'What can I cook today?'),
             body: tr(
               context,
-              'يرتب لك الوصفات حسب أربعة عوامل: مناسبتها لميزانيتك، وتوفر مكوناتها في مطبخك، وتفضيلاتك، وتنوع وجباتك الأخيرة. ويوضح لك المكونات الناقصة وتكلفتها الإضافية. كل ذلك يُحسب على جهازك بدون إنترنت.',
-              'Ranks recipes by four things: how well they fit your budget, how many ingredients you already have, your preferences, and variety against recent meals. It shows the missing ingredients and their extra cost. It all runs on your device without internet.',
+              'اختر المكونات المتوفرة عندك أو فعّل استخدام مخزون المنزل، فيعرض لك الوصفات الممكنة مرتبة حسب ما تملكه منها، مع عدد المكونات المتوفرة والناقصة. لا يقترح وصفات تتعارض مع حساسية مسجلة. يُحسب كل ذلك على هاتفك بدون إنترنت.',
+              'Pick the ingredients you have or switch on "use home inventory" and it lists the recipes you can make, ranked by how much of each you already own, with the number of available and missing ingredients. It skips recipes that conflict with a registered allergy. Everything is worked out on your phone without internet.',
             ),
           ),
           _Feature(
@@ -167,8 +167,8 @@ class AboutAppScreen extends StatelessWidget {
             title: tr(context, 'المخزون', 'Inventory'),
             body: tr(
               context,
-              'سجل ما في مطبخك بكمياته ووحداته وتاريخ انتهاء صلاحيته. يميّز التطبيق الأصناف القريبة من الانتهاء أو المنتهية والأصناف التي قلّت كميتها.',
-              'Record what is in your kitchen with quantities, units and expiry dates. The app highlights items that are close to expiring or expired and items that are running low.',
+              'سجّل ما في مطبخك بكمياته ووحداته وتاريخ انتهاء صلاحيته. ابحث، وصفّ بين الكل والقليل والقريب من الانتهاء، وتظهر علامة على كل صنف منتهٍ أو قريب الانتهاء أو قليل الكمية.',
+              'Record what is in your kitchen with quantities, units and expiry dates. Search, and filter between all, low stock and expiring soon; each expired, expiring or low item carries a tag.',
             ),
           ),
           _Feature(
@@ -176,8 +176,8 @@ class AboutAppScreen extends StatelessWidget {
             title: tr(context, 'قوائم التسوق', 'Shopping lists'),
             body: tr(
               context,
-              'يجهّز لك القائمة من وجباتك المخططة بعد خصم ما عندك في المخزون، مع سعر تقديري واقتراح متجر لكل صنف. تضيف أصنافك بنفسك وتعلّم ما اشتريته.',
-              'Builds the list from your planned meals after subtracting what you already have, with an estimated price and a suggested store per item. You can add your own items and tick off what you bought.',
+              'ولّد القائمة من خطة وجباتك الحالية: يجمع التطبيق مكونات الوصفات ويخصم ما عندك في المخزون ويقدّر السعر ويقترح متجرا لكل صنف عندما يتوفر له سعر. أضف أصنافك بنفسك، وشارك القائمة كنص. وعند "تسجيل كمصروف" تنتقل الأصناف التي اشتريتها إلى المخزون وتُشطب من القائمة، ويمكنك إدخال المبلغ المدفوع ليُسجّل مصروفا.',
+              'Generate the list from your current meal plan: the app adds up the recipe ingredients, subtracts what you already have, estimates the price and suggests a store for each item when a price is known. Add your own items and share the list as text. With "record as expense", the items you bought move into your inventory and leave the list, and you can enter the amount paid to log it as an expense.',
             ),
           ),
           _Feature(
@@ -185,8 +185,8 @@ class AboutAppScreen extends StatelessWidget {
             title: tr(context, 'المتاجر والمنتجات', 'Stores and products'),
             body: tr(
               context,
-              'قائمة بأكثر من 400 منتج بأسعار تقريبية، وتسجّل سعر كل منتج في كل متجر وتقارن بينها لتعرف أين تشتري.',
-              'A list of more than 400 products with approximate prices. Record each product\'s price per store and compare them to see where to buy.',
+              'أضف محلاتك (سوبر ماركت، بقالة، خضار وفاكهة، جزار، دواجن، أسماك، مخبز) وعلّم المفضلة وما يوصّل. وفي قائمة المنتجات (أكثر من 400 منتج بتصنيفاتها وأسعارها التقريبية) سجّل سعر كل منتج في كل محل وقارن بينها، فيظهر لك الأرخص.',
+              'Add your stores (supermarket, grocery, produce, butcher, poultry, fish, bakery) and mark favourites and those that deliver. In the product list (more than 400 products with categories and approximate prices) record each product\'s price in each store and compare them; the cheapest is marked.',
             ),
           ),
           _Feature(
@@ -194,8 +194,8 @@ class AboutAppScreen extends StatelessWidget {
             title: tr(context, 'وضع رمضان', 'Ramadan mode'),
             body: tr(
               context,
-              'يحوّل المخطط إلى فترات الإفطار والحلويات والسحور، ويفتح شاشة لرمضان بميزانية شهرية تُحسب من أول يوم رمضان، ومصروف يومي، واختصارات لوصفات رمضان.',
-              'Switches the planner to iftar, sweets and suhoor slots and opens a Ramadan screen with a monthly budget counted from the first day of Ramadan, a daily allowance and shortcuts to Ramadan recipes.',
+              'عند تفعيله تتحول فترات الخطة إلى إفطار وسحور وحلو وفاصل، ويفتح شاشة لرمضان فيها ميزانية الشهر والمصروف منذ أول يوم والمتبقي والمتاح يوميا. تاريخ أول يوم رمضان مبدئي تقريبي وتعدله بنفسك. وفيها اختصارات لوصفات رمضان من شوربات وحلويات ومشروبات وسحور.',
+              'When on, plan slots become iftar, suhoor and sweets, and a Ramadan screen shows the month\'s budget, spending since the first day, what is left and the daily allowance. The first-day date is an approximate default that you can change, and there are shortcuts to Ramadan soups, sweets, drinks and suhoor recipes.',
             ),
           ),
           _Feature(
@@ -203,8 +203,8 @@ class AboutAppScreen extends StatelessWidget {
             title: tr(context, 'أدلة المطبخ', 'Kitchen guides'),
             body: tr(
               context,
-              'أزمنة السلق والشوي، وجدول حفظ الطعام، والسكاكين ودرجات الحرارة، ومواسم الخضار والفاكهة، ومحوّل المقادير بين الكوب والملعقة والجرام. كلها إرشادية، والأزمنة الفعلية تختلف حسب الفرن والحجم.',
-              'Boiling and grilling times, a food storage chart, knives and temperatures, seasonal produce, and a converter between cups, spoons and grams. They are guidelines; real times vary with your oven and the size of the food.',
+              'أزمنة السلق والشوي (بيض ولحوم ودجاج وأسماك وخضار وحبوب ومخبوزات وطنجرة ضغط وقلاية هوائية)، وجدول حفظ الطعام في الثلاجة والفريزر، والسكاكين ودرجات الحرارة، ومواسم الخضار والفاكهة، ومحوّل المقادير بين الكوب والملعقة والجرام. كلها إرشادية، والأزمنة الفعلية تختلف حسب الفرن والحجم.',
+              'Boiling and grilling times (eggs, meat, poultry, fish, vegetables, grains, baking, pressure cooker and air fryer), a food storage chart for fridge and freezer, knives and temperatures, seasonal produce, and a converter between cups, spoons and grams. They are guidelines; real times vary with your oven and the size of the food.',
             ),
           ),
 
@@ -215,8 +215,8 @@ class AboutAppScreen extends StatelessWidget {
             title: tr(context, 'أفراد الأسرة والحساسية', 'Household and allergies'),
             body: tr(
               context,
-              'أضف أفراد أسرتك بفئتهم العمرية ومعامل حصة كل فرد وحساسيتهم الغذائية. يستخدم التطبيق ذلك في حساب عدد الحصص، وينبهك إذا احتوت وصفة على ما قد يسبب الحساسية لأحدهم. التنبيه يعتمد على أسماء الوصفات ومكوناتها فقط، ولا يعرف محتوى الأطعمة المعبأة، فاقرأ الملصق دائما.',
-              'Add your family with age group, a portion factor and food allergies for each person. The app uses this to work out portions and warns you when a recipe may contain something one of them is allergic to. The warning only sees recipe names and ingredients, never what is inside packaged food, so always read the label.',
+              'أضف كل فرد بفئته العمرية ومعامل حصته وحساسيته الغذائية. يستخدم التطبيق معاملات الحصص لحساب عدد الحصص في الخطة والمشتريات، ويستبعد الوصفات التي قد تتعارض مع الحساسية من الخطة التلقائية ومن "ماذا يمكنني أن أطبخ اليوم؟"، ويحذّرك في وجبات الخطة. التنبيه يعتمد على أسماء الوصفات ومكوناتها فقط، فاقرأ ملصق المنتجات المعبأة دائما.',
+              'Add each person with an age group, a portion factor and food allergies. The app uses portion factors to work out servings in the plan and shopping, leaves out recipes that may conflict with an allergy from the automatic plan and from "What can I cook today?", and warns you on plan meals. The warning only sees recipe names and ingredients, so always read the label on packaged food.',
             ),
           ),
           _Feature(
@@ -224,8 +224,8 @@ class AboutAppScreen extends StatelessWidget {
             title: tr(context, 'التنبيهات', 'Reminders'),
             body: tr(
               context,
-              'تنبيهات على هاتفك يمكنك تشغيل كل نوع منها أو إيقافه: تخطيط الوجبات، قرب انتهاء الصلاحية، انخفاض المخزون، الميزانية، والتسوق.',
-              'Reminders on your phone, each of which you can turn on or off: meal planning, items about to expire, low stock, budget and shopping.',
+              'خمسة أنواع تشغّل كل نوع منها أو توقفه من الإعدادات: تذكير الوجبات (9 صباحا)، وقرب انتهاء الصلاحية (11 صباحا)، وانخفاض المخزون (5 مساء)، والتسوق (6 مساء)، وتنبيه الميزانية عند الاقتراب من حدها أو تجاوزه. تُجدول على هاتفك لأيام قادمة.',
+              'Five types, each of which you can switch on or off in Settings: meal reminder (9 AM), items about to expire (11 AM), low stock (5 PM), shopping (6 PM), and a budget alert when you near or pass the limit. They are scheduled on your phone for the coming days.',
             ),
           ),
 
@@ -233,11 +233,11 @@ class AboutAppScreen extends StatelessWidget {
           group(tr(context, 'بياناتك', 'Your data')),
           _Feature(
             icon: Icons.shield_rounded,
-            title: tr(context, 'تعمل على جهازك فقط', 'Stays on your device'),
+            title: tr(context, 'على هاتفك فقط', 'On your phone only'),
             body: tr(
               context,
-              'بياناتك مخزنة على هاتفك في قاعدة بيانات محلية. لا يحتاج التطبيق لحساب أو تسجيل دخول، ويعمل بالكامل بدون اتصال بالإنترنت. الروابط (الدعم والموقع) تُفتح في المتصفح أو التطبيق الذي تختاره.',
-              'Your data is stored on your phone in a local database. The app needs no account or sign-in and works entirely without an internet connection. Links (support and website) open in the browser or app you choose.',
+              'بياناتك في قاعدة بيانات على هاتفك. لا حساب ولا تسجيل دخول، ويعمل التطبيق بالكامل بدون اتصال بالإنترنت. يطلب منك اسمك وصورتك ليعرضهما في الشاشة الرئيسية. الروابط (الدعم والموقع) تُفتح في المتصفح أو التطبيق الذي تختاره.',
+              'Your data lives in a database on your phone. There is no account or sign-in and the app works entirely without an internet connection. It asks for your name and photo to show on the home screen. Links (support and website) open in the browser or app you choose.',
             ),
           ),
           _Feature(
@@ -245,17 +245,17 @@ class AboutAppScreen extends StatelessWidget {
             title: tr(context, 'النسخ الاحتياطي', 'Backups'),
             body: tr(
               context,
-              'يُنشأ مجلد Download/Tawfeeri على الهاتف فيه الفواتير والنسخ الاحتياطية. يمكنك حفظ نسخة واستعادتها، أو تفعيل النسخ التلقائي (يوميا أو أسبوعيا أو شهريا مع الاحتفاظ بآخر 10 نسخ)، أو تصدير بياناتك كملف JSON أو المصروفات كملف CSV لفتحها في Excel. الاستعادة تستبدل بياناتك الحالية.',
-              'A Download/Tawfeeri folder is created on the phone for invoices and backups. You can save and restore a backup, turn on automatic backups (daily, weekly or monthly, keeping the last 10), or export your data as JSON or your expenses as CSV for Excel. Restoring replaces your current data.',
+              'يحفظ التطبيق الفواتير والنسخ الاحتياطية في مجلد اسمه Tawfeeri APP في وحدة التخزين الداخلية للهاتف، وفيه المجلدات Invoices وBackups وProfile. لإنشائه يطلب التطبيق إذن الوصول إلى الملفات. من شاشة النسخ الاحتياطي: احفظ نسخة واستعدها من المجلد، أو فعّل النسخ التلقائي (يوميا أو أسبوعيا أو شهريا، مع الاحتفاظ بآخر 10 نسخ)، أو صدّر بياناتك كملف JSON وشاركه واستورده، أو صدّر المصروفات كملف CSV لفتحها في Excel. تشمل النسخة بيانات الأسرة والميزانيات والمخزون والخطط والقوائم والمصروفات والمتاجر والأسعار وسجلات الفواتير وما أضفته من منتجات ووصفات، ولا تشمل صور الفواتير. الاستعادة تستبدل بياناتك الحالية.',
+              'The app keeps invoices and backups in a folder named Tawfeeri APP in the phone\'s internal storage, with the folders Invoices, Backups and Profile. To create it the app asks for access to files. From the Backup screen you can save a backup and restore it from the folder, turn on automatic backups (daily, weekly or monthly, keeping the last 10), export your data as a JSON file to share and import, or export expenses as CSV for Excel. A backup covers household, budgets, inventory, plans, lists, expenses, stores, prices, invoice records and any products and recipes you added, but not invoice photos. Restoring replaces your current data.',
             ),
           ),
           _Feature(
             icon: Icons.palette_rounded,
-            title: tr(context, 'المظهر واللغة', 'Appearance and language'),
+            title: tr(context, 'اللغة والمظهر والعملة', 'Language, appearance and currency'),
             body: tr(
               context,
-              'مظهر فاتح أو داكن أو تلقائي حسب النظام، وواجهة عربية بالكامل من اليمين لليسار أو إنجليزية.',
-              'Light, dark or automatic by system, and a fully right-to-left Arabic interface or English.',
+              'واجهة عربية بالكامل من اليمين لليسار أو إنجليزية، ومظهر فاتح أو داكن أو حسب النظام. العملة الجنيه المصري.',
+              'A fully right-to-left Arabic interface or English, and a light, dark or system theme. The currency is the Egyptian pound.',
             ),
           ),
 
