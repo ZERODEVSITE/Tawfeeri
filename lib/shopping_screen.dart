@@ -76,7 +76,6 @@ class ShoppingScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppL10n.of(context);
-    final ds = DS.of(context);
     final shopAsync = ref.watch(activeShoppingListProvider);
 
     return AppPage(
@@ -112,101 +111,172 @@ class ShoppingScreen extends ConsumerWidget {
             );
           }
 
-          final boughtCount = data.items.where((i) => i.isBought).length;
+          final lang = Localizations.localeOf(context).languageCode;
+          String dg(Object v) => localizeDigits('$v', lang);
+          final bought = data.items.where((i) => i.isBought).toList();
+          final pending = data.items.where((i) => !i.isBought).toList();
+          final boughtCount = bought.length;
           final totalEst = data.items.fold<Money>(Money.zero, (s, i) => s + i.estPrice);
+          final pendingCost = pending.fold<Money>(Money.zero, (s, i) => s + i.estPrice);
+          final boughtCost = bought.fold<Money>(Money.zero, (s, i) => s + i.estPrice);
           final progress = data.items.isEmpty ? 0.0 : boughtCount / data.items.length;
 
-          return bentoList(
+          Widget itemRow(ShoppingListItem item) => Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: Opacity(
+                  opacity: item.isBought ? 0.7 : 1,
+                  child: AppCard(
+                    radius: 22,
+                    padding: const EdgeInsets.fromLTRB(14, 12, 6, 12),
+                    onTap: () async {
+                      if (item.id == null) return;
+                      await ref.read(shoppingRepoProvider).toggleBought(item.id!, !item.isBought);
+                      refreshAllData(ref);
+                    },
+                    child: Row(
+                      children: [
+                        AnimatedContainer(
+                          duration: const Duration(milliseconds: 200),
+                          width: 36,
+                          height: 36,
+                          decoration: BoxDecoration(
+                            color: item.isBought ? Tk.accent : Colors.transparent,
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: item.isBought ? Tk.accent : context.sem.mutedText, width: 2),
+                          ),
+                          child: item.isBought ? const Icon(LucideIcons.check, size: 20, color: Colors.white) : null,
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                item.name,
+                                style: context.tt.titleSmall?.copyWith(
+                                  fontWeight: FontWeight.w900,
+                                  height: 1.3,
+                                  decoration: item.isBought ? TextDecoration.lineThrough : null,
+                                ),
+                              ),
+                              const SizedBox(height: 6),
+                              Wrap(
+                                spacing: 6,
+                                runSpacing: 6,
+                                children: [
+                                  AppChip(label: '${dg(fmtNum(item.quantity))} ${localizedUnit(item.unit, l10n)}'),
+                                  AppChip(label: formatMoney(item.estPrice, context), icon: LucideIcons.wallet),
+                                  if (item.suggestedStoreName != null) AppChip(label: item.suggestedStoreName!, icon: LucideIcons.store),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                        if (item.productId != null)
+                          MiniAction(
+                            icon: LucideIcons.store,
+                            tooltip: l10n.recordStorePrice,
+                            onTap: () async {
+                              final product = await ref.read(storeProductRepoProvider).getProduct(item.productId!);
+                              if (product != null && context.mounted) await showStorePrices(context, product);
+                            },
+                          ),
+                        MiniAction(
+                          icon: LucideIcons.trash2,
+                          color: context.sem.danger,
+                          onTap: () async {
+                            if (item.id == null) return;
+                            await deleteWithUndo(context, ref, 'shopping_list_items', item.id!);
+                          },
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              );
+
+          Widget sectionTitle(String title, int count, {Color color = Tk.accent}) => Padding(
+                padding: const EdgeInsets.only(top: Tk.s8, bottom: 10),
+                child: Row(
+                  children: [
+                    Container(width: 5, height: 24, decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(4))),
+                    const SizedBox(width: 10),
+                    Expanded(child: Text(title, style: context.tt.titleMedium?.copyWith(fontWeight: FontWeight.w900))),
+                    Container(
+                      constraints: const BoxConstraints(minWidth: 34),
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                      decoration: BoxDecoration(color: context.sem.raised, borderRadius: BorderRadius.circular(12)),
+                      child: Text(dg(count), textAlign: TextAlign.center, style: context.tt.labelMedium?.copyWith(fontWeight: FontWeight.w900)),
+                    ),
+                  ],
+                ),
+              );
+
+          return ListView(
             padding: const EdgeInsets.fromLTRB(Tk.s16, 4, Tk.s16, 110),
             children: [
               Reveal(
-                child: AppCard(
-                  glow: true,
+                child: HeroCard(
+                  padding: const EdgeInsets.all(20),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      CardEyebrow(l10n.estCost),
-                      const SizedBox(height: 4),
-                      Text(
-                        formatMoney(totalEst, context),
-                        style: context.tt.headlineMedium?.copyWith(fontWeight: FontWeight.w800, color: context.sem.accentText),
-                      ),
-                      const SizedBox(height: Tk.s12),
-                      AppProgress(value: progress),
-                      const SizedBox(height: 8),
-                      Text(
-                        '$boughtCount / ${data.items.length} • ${l10n.bought}',
-                        style: context.tt.labelMedium?.copyWith(color: context.sem.mutedText),
+                      Text(l10n.estCost, style: context.tt.bodySmall?.copyWith(color: context.sem.mutedText)),
+                      const SizedBox(height: 2),
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: AlignmentDirectional.centerStart,
+                        child: Text(formatMoney(totalEst, context), style: context.tt.displaySmall?.copyWith(fontSize: 46, fontWeight: FontWeight.w900, height: 1.1)),
                       ),
                       const SizedBox(height: Tk.s16),
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
+                      AppProgress(value: progress, height: 14),
+                      const SizedBox(height: 8),
+                      Text('${dg(boughtCount)} / ${dg(data.items.length)} • ${l10n.bought}', style: context.tt.labelLarge?.copyWith(fontWeight: FontWeight.w800)),
+                      const SizedBox(height: Tk.s16),
+                      Row(
                         children: [
-                          AppPill(
-                            label: l10n.generateFromPlan,
-                            icon: LucideIcons.sparkles,
-                            onTap: () => _generateFromMealPlan(context, ref),
-                          ),
-                          if (boughtCount > 0)
-                            AppPill(
-                              label: l10n.confirmPurchase,
-                              icon: LucideIcons.check,
-                              filled: true,
-                              onTap: () => _recordPurchase(context, ref, data.items),
+                          Expanded(child: _ListStat(icon: LucideIcons.shoppingCart, label: tr(context, 'لسه هتشتريه', 'Still to buy'), value: formatMoney(pendingCost, context))),
+                          const SizedBox(width: 10),
+                          Expanded(child: _ListStat(icon: LucideIcons.check, label: tr(context, 'اشتريته', 'Bought'), value: formatMoney(boughtCost, context))),
+                        ],
+                      ),
+                      const SizedBox(height: Tk.s16),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: AppPill(
+                              label: l10n.generateFromPlan,
+                              icon: LucideIcons.sparkles,
+                              onTap: () => _generateFromMealPlan(context, ref),
                             ),
+                          ),
+                          if (boughtCount > 0) ...[
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: AppPill(
+                                label: l10n.confirmPurchase,
+                                icon: LucideIcons.check,
+                                filled: true,
+                                onTap: () => _recordPurchase(context, ref, data.items),
+                              ),
+                            ),
+                          ],
                         ],
                       ),
                     ],
                   ),
                 ),
               ),
-              const SizedBox(height: Tk.s16),
-              AppSection(ds.itemsInList),
-              for (final item in data.items)
-                BentoTile(
-                  onTap: () async {
-                    if (item.id == null) return;
-                    await ref.read(shoppingRepoProvider).toggleBought(item.id!, !item.isBought);
-                    refreshAllData(ref);
-                  },
-                  leading: AnimatedContainer(
-                    duration: const Duration(milliseconds: 220),
-                    width: 34,
-                    height: 34,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: item.isBought ? Tk.accent : Colors.transparent,
-                      border: Border.all(color: item.isBought ? Tk.accent : context.sem.softBorder, width: 2),
-                    ),
-                    child: item.isBought ? const Icon(LucideIcons.check, size: 18, color: Tk.onAccent) : null,
-                  ),
-                  title: item.name,
-                  subtitle: '${fmtNum(item.quantity)} ${localizedUnit(item.unit, l10n)} • ${formatMoney(item.estPrice, context)}'
-                      '${item.suggestedStoreName != null ? ' • ${item.suggestedStoreName}' : ''}',
-                  trailing: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      if (item.productId != null)
-                        MiniAction(
-                          icon: LucideIcons.store,
-                          tooltip: l10n.recordStorePrice,
-                          onTap: () async {
-                            final product = await ref.read(storeProductRepoProvider).getProduct(item.productId!);
-                            if (product != null && context.mounted) await showStorePrices(context, product);
-                          },
-                        ),
-                      MiniAction(
-                        icon: LucideIcons.trash2,
-                        color: context.sem.danger,
-                        onTap: () async {
-                          if (item.id == null) return;
-                          await deleteWithUndo(context, ref, 'shopping_list_items', item.id!);
-                        },
-                      ),
-                    ],
-                  ),
-                ),
+              const SizedBox(height: Tk.s20),
+              if (pending.isNotEmpty) ...[
+                sectionTitle(tr(context, 'للشراء', 'To buy'), pending.length),
+                for (final item in pending) itemRow(item),
+              ],
+              if (bought.isNotEmpty) ...[
+                const SizedBox(height: Tk.s8),
+                sectionTitle(l10n.bought, bought.length, color: context.sem.success),
+                for (final item in bought) itemRow(item),
+              ],
             ],
           );
         },
@@ -288,6 +358,37 @@ class _PaidDialogState extends State<_PaidDialog> {
         TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l10n.cancel)),
         FilledButton(onPressed: _confirm, child: Text(l10n.confirm)),
       ],
+    );
+  }
+}
+
+/// A figure with an icon and caption, in a solid box.
+class _ListStat extends StatelessWidget {
+  const _ListStat({required this.icon, required this.label, required this.value});
+  final IconData icon;
+  final String label;
+  final String value;
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(color: context.sem.raised, borderRadius: BorderRadius.circular(16)),
+      child: Row(
+        children: [
+          Icon(icon, size: 20, color: context.sem.accentText),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.tt.labelSmall?.copyWith(color: context.sem.mutedText)),
+                const SizedBox(height: 2),
+                Text(value, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.tt.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

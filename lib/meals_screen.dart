@@ -141,18 +141,11 @@ class _MealPlannerScreenState extends ConsumerState<MealPlannerScreen> {
             const SizedBox(height: 10),
             SizedBox(
               width: double.infinity,
-              child: FilledButton.icon(
-                onPressed: _generating ? null : _generatePlan,
-                style: FilledButton.styleFrom(
-                  backgroundColor: Tk.accent,
-                  foregroundColor: Tk.onAccent,
-                  minimumSize: const Size(64, 54),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-                ),
-                icon: _generating
-                    ? const Shimmer(child: SkeletonBox(width: 18, height: 18, radius: 9))
-                    : const Icon(LucideIcons.sparkles, size: 20),
-                label: Text(l10n.generatePlan, style: const TextStyle(fontWeight: FontWeight.w800)),
+              child: AppPill(
+                filled: true,
+                icon: _generating ? Icons.hourglass_top_rounded : LucideIcons.sparkles,
+                label: l10n.generatePlan,
+                onTap: _generating ? null : _generatePlan,
               ),
             ),
             const SizedBox(height: 10),
@@ -202,82 +195,120 @@ class _MealPlannerScreenState extends ConsumerState<MealPlannerScreen> {
             grouped.putIfAbsent(item.day, () => []).add(item);
           }
           final days = grouped.keys.toList()..sort();
+          const order = {'breakfast': 0, 'lunch': 1, 'dinner': 2, 'snack': 3};
+          for (final list in grouped.values) {
+            list.sort((a, b) => (order[a.mealType] ?? 9).compareTo(order[b.mealType] ?? 9));
+          }
+          final total = data.items.fold<Money>(Money.zero, (s, i) => s + i.estCost);
+          final cookedCount = data.items.where((i) => i.cooked).length;
+          final plan = data.plan;
+          final periodName = switch (plan?.period) {
+            'daily' => l10n.periodDaily,
+            'monthly' => l10n.periodMonthly,
+            _ => l10n.periodWeekly,
+          };
+          String dg(Object v) => localizeDigits('$v', lang);
 
           return ListView.builder(
             padding: const EdgeInsets.fromLTRB(Tk.s16, 4, Tk.s16, 110),
-            itemCount: days.length,
+            itemCount: days.length + 1,
             itemBuilder: (context, idx) {
-              final day = days[idx];
+              // First row: the plan at a glance.
+              if (idx == 0) {
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: Tk.s16),
+                  child: Reveal(
+                    child: HeroCard(
+                      padding: const EdgeInsets.all(20),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Expanded(child: Text(periodName, style: context.tt.titleMedium?.copyWith(fontWeight: FontWeight.w900))),
+                              if (plan != null) AppChip(label: '${dg(plan.startDate)}  ←  ${dg(plan.endDate)}', icon: LucideIcons.calendarDays),
+                            ],
+                          ),
+                          const SizedBox(height: Tk.s16),
+                          Row(
+                            children: [
+                              Expanded(child: _PlanStat(icon: LucideIcons.wallet, label: tr(context, 'التكلفة التقديرية', 'Estimated cost'), value: formatMoney(total, context))),
+                              const SizedBox(width: 10),
+                              Expanded(child: _PlanStat(icon: LucideIcons.utensils, label: tr(context, 'عدد الوجبات', 'Meals'), value: dg(data.items.length))),
+                            ],
+                          ),
+                          const SizedBox(height: Tk.s16),
+                          Row(
+                            children: [
+                              Text(tr(context, 'تم طهي ${dg(cookedCount)} من ${dg(data.items.length)}', '$cookedCount of ${data.items.length} cooked'),
+                                  style: context.tt.labelLarge?.copyWith(fontWeight: FontWeight.w800)),
+                            ],
+                          ),
+                          const SizedBox(height: 8),
+                          AppProgress(value: data.items.isEmpty ? 0 : cookedCount / data.items.length, height: 12, color: context.sem.success),
+                        ],
+                      ),
+                    ),
+                  ),
+                );
+              }
+              final day = days[idx - 1];
               final dayItems = grouped[day]!;
               final isToday = day == todayStr;
               final dayCost = dayItems.fold<Money>(Money.zero, (s, i) => s + i.estCost);
+              final dayCooked = dayItems.where((i) => i.cooked).length;
               return Reveal(
-                delayMs: (idx.clamp(0, 6)) * 60,
+                delayMs: ((idx - 1).clamp(0, 6)) * 60,
                 child: Padding(
-                  padding: const EdgeInsets.only(bottom: Tk.s16),
+                  padding: const EdgeInsets.only(bottom: Tk.s20),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Padding(
-                        padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
+                        padding: const EdgeInsets.fromLTRB(2, 0, 2, 10),
                         child: Row(
                           children: [
-                            Text(day, style: context.tt.titleSmall?.copyWith(fontWeight: FontWeight.w800, color: isToday ? context.sem.accentText : null)),
+                            Container(width: 5, height: 24, decoration: BoxDecoration(color: isToday ? Tk.accent : context.sem.softBorder, borderRadius: BorderRadius.circular(4))),
+                            const SizedBox(width: 10),
+                            Text(_dayName(day, lang), style: context.tt.titleMedium?.copyWith(fontWeight: FontWeight.w900)),
+                            const SizedBox(width: 8),
+                            Text(dg(day.length >= 10 ? day.substring(5) : day), style: context.tt.labelMedium?.copyWith(color: context.sem.mutedText)),
                             if (isToday) ...[const SizedBox(width: 8), StatusTag(label: ds.today, color: Tk.accent)],
                             const Spacer(),
-                            Text(formatMoney(dayCost, context), style: context.tt.labelMedium?.copyWith(color: context.sem.mutedText)),
+                            Text('${dg(dayCooked)}/${dg(dayItems.length)}', style: context.tt.labelMedium?.copyWith(color: context.sem.mutedText, fontWeight: FontWeight.w800)),
+                            const SizedBox(width: 10),
+                            Text(formatMoney(dayCost, context), style: context.tt.labelLarge?.copyWith(fontWeight: FontWeight.w900)),
                           ],
                         ),
                       ),
-                      AppCard(
-                        glow: isToday,
-                        radius: 24,
-                        padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 6),
-                        child: Column(
-                          children: dayItems.map((item) {
-                            return ListTile(
-                              contentPadding: const EdgeInsets.symmetric(horizontal: 10),
-                              leading: IconBadge(
-                                icon: item.cooked ? LucideIcons.checkCircle2 : LucideIcons.utensils,
-                                size: 44,
-                                color: item.cooked ? context.sem.success : Tk.accent,
-                              ),
-                              title: Text(item.displayTitle(lang), style: context.tt.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
-                              subtitle: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    '${_mealTypeLabel(item.mealType, l10n, ramadan)} • ${l10n.servingsCount(item.servings)} • ${formatMoney(item.estCost, context)}',
-                                    style: context.tt.bodySmall?.copyWith(color: context.sem.mutedText),
-                                  ),
-                                  if (hitsFor(item).isNotEmpty)
-                                    Text(
-                                      '${tr(context, 'حساسية', 'Allergy')}: ${hitsFor(item).map((h) => h.label).join(' • ')}',
-                                      style: context.tt.labelMedium?.copyWith(color: context.sem.danger, fontWeight: FontWeight.w800),
-                                    ),
-                                  if (item.reason != null && item.reason!.isNotEmpty)
-                                    Text(item.reason!, style: context.tt.labelSmall?.copyWith(color: context.sem.accentText)),
-                                ],
-                              ),
-                              onTap: item.recipeId != null ? () => context.push('/recipes/${item.recipeId}') : null,
-                              trailing: PopupMenuButton<String>(
-                                icon: Icon(LucideIcons.moreVertical, color: context.sem.mutedText),
-                                onSelected: (v) async {
-                                  if (v == 'cook') {
-                                    await _markCooked(item);
-                                  } else if (v == 'delete' && item.id != null) {
-                                    await deleteWithUndo(context, ref, 'meal_plan_items', item.id!);
-                                  }
-                                },
-                                itemBuilder: (_) => [
-                                  if (!item.cooked) PopupMenuItem(value: 'cook', child: Text(l10n.markCooked)),
-                                  PopupMenuItem(value: 'delete', child: Text(l10n.delete)),
-                                ],
-                              ),
-                            );
-                          }).toList(),
+                      for (final item in dayItems) ...[
+                        _MealRow(
+                          title: item.displayTitle(lang),
+                          typeLabel: _mealTypeLabel(item.mealType, l10n, ramadan),
+                          typeIcon: _mealIcon(item.mealType),
+                          meta: '${l10n.servingsCount(item.servings)}  •  ${formatMoney(item.estCost, context)}',
+                          cooked: item.cooked,
+                          today: isToday,
+                          allergy: hitsFor(item).isEmpty ? null : '${tr(context, 'حساسية', 'Allergy')}: ${hitsFor(item).map((h) => h.label).join(' • ')}',
+                          reason: item.reason,
+                          onTap: item.recipeId != null ? () => context.push('/recipes/${item.recipeId}') : null,
+                          menu: PopupMenuButton<String>(
+                            icon: Icon(LucideIcons.moreVertical, color: context.sem.mutedText),
+                            onSelected: (v) async {
+                              if (v == 'cook') {
+                                await _markCooked(item);
+                              } else if (v == 'delete' && item.id != null) {
+                                await deleteWithUndo(context, ref, 'meal_plan_items', item.id!);
+                              }
+                            },
+                            itemBuilder: (_) => [
+                              if (!item.cooked) PopupMenuItem(value: 'cook', child: Text(l10n.markCooked)),
+                              PopupMenuItem(value: 'delete', child: Text(l10n.delete)),
+                            ],
+                          ),
                         ),
-                      ),
+                        const SizedBox(height: 10),
+                      ],
                     ],
                   ),
                 ),
@@ -288,6 +319,22 @@ class _MealPlannerScreenState extends ConsumerState<MealPlannerScreen> {
       ),
     );
   }
+
+  /// Weekday name for a yyyy-MM-dd day string.
+  String _dayName(String day, String lang) {
+    final d = DateTime.tryParse(day);
+    if (d == null) return day;
+    const ar = ['الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت', 'الأحد'];
+    const en = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+    return (lang == 'ar' ? ar : en)[d.weekday - 1];
+  }
+
+  IconData _mealIcon(String t) => switch (t) {
+        'breakfast' => Icons.free_breakfast_rounded,
+        'lunch' => Icons.lunch_dining_rounded,
+        'dinner' => Icons.dinner_dining_rounded,
+        _ => Icons.cookie_rounded,
+      };
 
   String _mealTypeLabel(String t, AppL10n l10n, bool ramadan) {
     if (ramadan) {
@@ -345,5 +392,120 @@ class _MealPlannerScreenState extends ConsumerState<MealPlannerScreen> {
       );
     }
     refreshAllData(ref);
+  }
+}
+
+/// A figure with an icon and caption, in a solid box.
+class _PlanStat extends StatelessWidget {
+  const _PlanStat({required this.icon, required this.label, required this.value});
+  final IconData icon;
+  final String label;
+  final String value;
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(color: context.sem.raised, borderRadius: BorderRadius.circular(16)),
+      child: Row(
+        children: [
+          Icon(icon, size: 20, color: context.sem.accentText),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.tt.labelSmall?.copyWith(color: context.sem.mutedText)),
+                const SizedBox(height: 2),
+                Text(value, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.tt.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// One planned meal: a coloured meal-type tile, the title, details, and a menu.
+class _MealRow extends StatelessWidget {
+  const _MealRow({
+    required this.title,
+    required this.typeLabel,
+    required this.typeIcon,
+    required this.meta,
+    required this.cooked,
+    required this.today,
+    required this.menu,
+    this.allergy,
+    this.reason,
+    this.onTap,
+  });
+  final String title;
+  final String typeLabel;
+  final IconData typeIcon;
+  final String meta;
+  final bool cooked;
+  final bool today;
+  final String? allergy;
+  final String? reason;
+  final VoidCallback? onTap;
+  final Widget menu;
+
+  @override
+  Widget build(BuildContext context) {
+    final sem = context.sem;
+    return Opacity(
+      opacity: cooked ? 0.72 : 1,
+      child: AppCard(
+        radius: 22,
+        glow: today && !cooked,
+        padding: const EdgeInsets.fromLTRB(12, 12, 4, 12),
+        onTap: onTap,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              width: 52,
+              height: 52,
+              decoration: BoxDecoration(color: cooked ? sem.success : Tk.accent, borderRadius: BorderRadius.circular(16)),
+              child: Icon(cooked ? Icons.check_rounded : typeIcon, color: Colors.white, size: 26),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(typeLabel, style: context.tt.labelMedium?.copyWith(color: sem.accentText, fontWeight: FontWeight.w800)),
+                  const SizedBox(height: 2),
+                  Text(title, style: context.tt.titleSmall?.copyWith(fontWeight: FontWeight.w900, height: 1.35, decoration: cooked ? TextDecoration.lineThrough : null)),
+                  const SizedBox(height: 4),
+                  Text(meta, style: context.tt.bodySmall?.copyWith(color: sem.mutedText)),
+                  if (allergy != null) ...[
+                    const SizedBox(height: 8),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                      decoration: BoxDecoration(color: sem.danger.withValues(alpha: 0.14), borderRadius: BorderRadius.circular(10)),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(Icons.warning_amber_rounded, size: 16, color: sem.danger),
+                          const SizedBox(width: 6),
+                          Flexible(child: Text(allergy!, style: context.tt.labelMedium?.copyWith(color: sem.danger, fontWeight: FontWeight.w800))),
+                        ],
+                      ),
+                    ),
+                  ],
+                  if (reason != null && reason!.isNotEmpty) ...[
+                    const SizedBox(height: 6),
+                    Text(reason!, style: context.tt.labelSmall?.copyWith(color: sem.accentText, height: 1.4)),
+                  ],
+                ],
+              ),
+            ),
+            menu,
+          ],
+        ),
+      ),
+    );
   }
 }
